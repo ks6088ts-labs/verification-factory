@@ -1,0 +1,57 @@
+{
+ "evidence_id": "EV-ACCESS",
+ "requirements": [
+  "US-01",
+  "NFR-01"
+ ],
+ "purpose": "API-level scope and role enforcement (local). Storage/SQL isolation is proven in Azure (EV-ACCESS-CLOUD).",
+ "eval_version": "2026.11.25-1",
+ "captured_at": "2026-12-27T09:51:41.047570+00:00",
+ "kit_version": "1.0.0",
+ "rule_version": "1.0.0",
+ "environment": "local",
+ "region": "japaneast",
+ "host": "caj-eval-redacted-env-q27g7nc-j656",
+ "python": "3.13.18",
+ "container_app_job": "caj-eval-redacted-env",
+ "data": "synthetic only",
+ "cases": [
+  {
+   "case": "anonymous",
+   "status": 401,
+   "expected": 401,
+   "ok": true
+  },
+  {
+   "case": "Bank-A operator reads Bank-A",
+   "status": 200,
+   "expected": 200,
+   "ok": true
+  },
+  {
+   "case": "Bank-A-only operator reads Bank-B portal",
+   "status": 403,
+   "expected": 403,
+   "ok": true
+  },
+  {
+   "case": "addressing Bank-B scope via Bank-A portal",
+   "status": 403,
+   "expected": 403,
+   "ok": true
+  },
+  {
+   "case": "agent identity starts a run (no Operator role)",
+   "status": 200,
+   "expected": 200,
+   "ok": true
+  },
+  {
+   "case": "agent identity POST /api/runs",
+   "status": 403,
+   "expected": 403,
+   "ok": true
+  }
+ ],
+ "verdict": "pass"
+}

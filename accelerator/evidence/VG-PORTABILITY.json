@@ -1,0 +1,115 @@
+{
+ "evidence_id": "VG-PORTABILITY",
+ "purpose": "One core, every bundled pack: what a new domain costs",
+ "generator": "verigate evaluate",
+ "verigate_version": "0.2.0",
+ "python": "3.13",
+ "environment": "local; no network, cloud or model calls",
+ "data": "synthetic only",
+ "expected": "every pack loads and is judged by the same core (one digest); no pack contains Python",
+ "actual": {
+  "core": {
+   "files": {
+    "__init__.py": 12,
+    "adapters/__init__.py": 30,
+    "adapters/json.py": 129,
+    "adapters/xml.py": 117,
+    "cli.py": 259,
+    "engine.py": 301,
+    "expr.py": 276,
+    "governance.py": 263,
+    "mutation.py": 275,
+    "probes.py": 353,
+    "spec.py": 214
+   },
+   "lines": 2229,
+   "sha256": "099ca8a46f4bc2d60e9db1a6935611f36763298eaaeb258b33f30f3ddcbc5389"
+  },
+  "packs": {
+   "api_v2": {
+    "pack_id": "customer-api-v2-demo",
+    "format": "json",
+    "layers": [
+     "SCHEMA",
+     "USAGE",
+     "MAPPING",
+     "LOSS",
+     "OUTCOME"
+    ],
+    "rules": 12,
+    "checks": 11,
+    "reject_codes": 9,
+    "input_fields": 9,
+    "replay_layer": false,
+    "golden": false,
+    "files": {
+     "cases.jsonl": 12,
+     "pack.json": 789,
+     "schemas/customer-v2.schema.json": 75
+    },
+    "python_lines": 0
+   },
+   "orders_edi": {
+    "pack_id": "orders-edi-demo",
+    "format": "json",
+    "layers": [
+     "L1",
+     "L2",
+     "L3",
+     "L4",
+     "L5",
+     "EXP"
+    ],
+    "rules": 20,
+    "checks": 19,
+    "reject_codes": 13,
+    "input_fields": 12,
+    "replay_layer": true,
+    "golden": true,
+    "files": {
+     "cases.jsonl": 12,
+     "golden/expectations.json": 138,
+     "pack.json": 1267,
+     "schemas/order-v2.schema.json": 101
+    },
+    "python_lines": 0
+   },
+   "payments_iso20022": {
+    "pack_id": "payments-iso20022-demo",
+    "format": "xml",
+    "layers": [
+     "L1",
+     "L2",
+     "L3",
+     "L4",
+     "L5",
+     "EXP"
+    ],
+    "rules": 23,
+    "checks": 26,
+    "reject_codes": 14,
+    "input_fields": 13,
+    "replay_layer": true,
+    "golden": false,
+    "files": {
+     "pack.json": 1370
+    },
+    "python_lines": 0
+   }
+  },
+  "example_systems_under_test": {
+   "api_upgrade.py": 120,
+   "orders.py": 210
+  },
+  "differences_handled_as_data": [
+   "XML vs JSON output",
+   "layer names (L1..L5/EXP vs SCHEMA/USAGE/MAPPING/LOSS/OUTCOME)",
+   "observation keys (outcomes/accepted/reject_reason vs responses/ok/error)",
+   "replay layer present or absent; golden expectations present or absent",
+   "code tables and per-participant settings (currencies, status table, name order)",
+   "single record vs repeating lines with totals vs lists of strings"
+  ]
+ },
+ "limitations": "All three packs were written by the toolkit's author. A third party adding a pack without help is the real test of portability and has not happened. The payments pack's schema layer needs the pinned ISO 20022 XSD (verigate fetch-schema), which is not redistributed.",
+ "verdict": "pass"
+}

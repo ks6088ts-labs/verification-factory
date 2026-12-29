@@ -1,0 +1,1267 @@
+{
+ "schema": "verigate.pack/v1",
+ "pack_id": "orders-edi-demo",
+ "version": "1.0.0",
+ "status": "example (synthetic; not any real EDI standard or vendor API)",
+ "description": "Fixed-width legacy order export (ORD-1: H/D/T records) converted to a JSON order API (Order API v2), with asynchronous RECEIVED/CONFIRMED statuses.",
+ "settings": {
+  "currencies": {
+   "JPY": 0,
+   "USD": 2
+  },
+  "max_lines": 50
+ },
+ "rules": [
+  {
+   "rule_id": "SCH-01",
+   "layer": "L1",
+   "severity": "critical",
+   "text": "Produced order validates against the pinned Order API v2 JSON Schema"
+  },
+  {
+   "rule_id": "O-UR-01",
+   "layer": "L2",
+   "severity": "critical",
+   "text": "Mandatory fields present: orderId, customerId, orderDate, currency, shipTo.name, at least one line"
+  },
+  {
+   "rule_id": "O-UR-02",
+   "layer": "L2",
+   "severity": "critical",
+   "text": "totalAmount uses exactly the currency's minor-unit decimals"
+  },
+  {
+   "rule_id": "O-UR-03",
+   "layer": "L2",
+   "severity": "major",
+   "text": "No control characters in any text value"
+  },
+  {
+   "rule_id": "O-UR-04",
+   "layer": "L2",
+   "severity": "major",
+   "text": "At most 50 order lines"
+  },
+  {
+   "rule_id": "O-MAP-ID-01",
+   "layer": "L3",
+   "severity": "critical",
+   "text": "orderId = order_no and customerId = customer_id"
+  },
+  {
+   "rule_id": "O-MAP-DT-01",
+   "layer": "L3",
+   "severity": "critical",
+   "text": "orderDate is order_date (YYYYMMDD) rendered as ISO 8601 YYYY-MM-DD"
+  },
+  {
+   "rule_id": "O-MAP-CUR-01",
+   "layer": "L3",
+   "severity": "critical",
+   "text": "currency unchanged"
+  },
+  {
+   "rule_id": "O-MAP-POST-01",
+   "layer": "L3",
+   "severity": "critical",
+   "text": "postalCode is the 7-digit postcode as NNN-NNNN, leading zeros kept"
+  },
+  {
+   "rule_id": "O-MAP-LINE-01",
+   "layer": "L3",
+   "severity": "critical",
+   "text": "Lines in input order, lineNo 1..n, sku and quantity unchanged"
+  },
+  {
+   "rule_id": "O-MAP-AMT-01",
+   "layer": "L3",
+   "severity": "critical",
+   "text": "unitPrice and amount (quantity x unit price) per line, exact decimal in currency minor units"
+  },
+  {
+   "rule_id": "O-MAP-TOT-01",
+   "layer": "L3",
+   "severity": "critical",
+   "text": "totalAmount equals the exact sum of quantity x unit price over all input lines"
+  },
+  {
+   "rule_id": "O-INV-01",
+   "layer": "L3",
+   "severity": "critical",
+   "text": "totalAmount equals the sum of the produced line amounts (internal consistency)"
+  },
+  {
+   "rule_id": "O-LOSS-01",
+   "layer": "L4",
+   "severity": "critical",
+   "text": "Ship-to name preserved after NFKC normalisation (no truncation or alteration)"
+  },
+  {
+   "rule_id": "O-LOSS-02",
+   "layer": "L4",
+   "severity": "major",
+   "text": "Delivery note preserved after NFKC normalisation"
+  },
+  {
+   "rule_id": "O-LOSS-03",
+   "layer": "L4",
+   "severity": "major",
+   "text": "Line descriptions preserved after NFKC normalisation"
+  },
+  {
+   "rule_id": "O-RPL-01",
+   "layer": "L5",
+   "severity": "critical",
+   "text": "An order is created at most once per orderId, including identical resubmissions"
+  },
+  {
+   "rule_id": "O-RPL-02",
+   "layer": "L5",
+   "severity": "critical",
+   "text": "A confirmed order is never regressed by a late RECEIVED status"
+  },
+  {
+   "rule_id": "O-RPL-03",
+   "layer": "L5",
+   "severity": "critical",
+   "text": "Every accepted order is correlated to the final status CONFIRMED"
+  },
+  {
+   "rule_id": "O-V-01",
+   "layer": "EXP",
+   "severity": "critical",
+   "text": "Acceptance and rejection code match the golden expectation, or the reference model where there is none"
+  }
+ ],
+ "layers": [
+  "L1",
+  "L2",
+  "L3",
+  "L4",
+  "L5",
+  "EXP"
+ ],
+ "observation": {
+  "outcomes": "outcomes",
+  "accepted": "accepted",
+  "reason": "reject_reason",
+  "output": "order_json"
+ },
+ "output": {
+  "format": "json",
+  "aliases": {},
+  "schema": {
+   "layer": "L1",
+   "rule_id": "SCH-01",
+   "path": "schemas/order-v2.schema.json",
+   "sha256": "b578587e724bb577dfdaece2c00ba4343e00655b285603244a8077bbb050cfa4"
+  }
+ },
+ "expectation": {
+  "layer": "EXP",
+  "rule_id": "O-V-01",
+  "reject_when": [
+   {
+    "code": "E-CUR",
+    "when": {
+     "fn": "not_in",
+     "args": [
+      {
+       "input": "currency"
+      },
+      {
+       "param": "currencies"
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-ORD",
+    "when": {
+     "fn": "not",
+     "args": [
+      {
+       "fn": "matches",
+       "args": [
+        {
+         "input": "order_no"
+        },
+        "^[A-Z0-9]{10}\\Z"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-CUS",
+    "when": {
+     "fn": "not",
+     "args": [
+      {
+       "fn": "matches",
+       "args": [
+        {
+         "input": "customer_id"
+        },
+        "^C[0-9]{7}\\Z"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-DATE",
+    "when": {
+     "fn": "not",
+     "args": [
+      {
+       "fn": "valid_date_yyyymmdd",
+       "args": [
+        {
+         "input": "order_date"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-NAME",
+    "when": {
+     "fn": "or",
+     "args": [
+      {
+       "fn": "not",
+       "args": [
+        {
+         "fn": "nfkc",
+         "args": [
+          {
+           "input": "ship_to.name"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "fn": "gt",
+       "args": [
+        {
+         "fn": "len",
+         "args": [
+          {
+           "fn": "nfkc",
+           "args": [
+            {
+             "input": "ship_to.name"
+            }
+           ]
+          }
+         ]
+        },
+        40
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-POST",
+    "when": {
+     "fn": "not",
+     "args": [
+      {
+       "fn": "all",
+       "args": [
+        [
+         {
+          "fn": "eq",
+          "args": [
+           {
+            "fn": "len",
+            "args": [
+             {
+              "input": "ship_to.postcode"
+             }
+            ]
+           },
+           7
+          ]
+         },
+         {
+          "fn": "digits",
+          "args": [
+           {
+            "input": "ship_to.postcode"
+           }
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-CHAR",
+    "when": {
+     "fn": "has_control",
+     "args": [
+      {
+       "concat": [
+        [
+         {
+          "input": "ship_to.name"
+         }
+        ],
+        [
+         {
+          "input": "note",
+          "default": ""
+         }
+        ],
+        {
+         "map": {
+          "over": {
+           "input": "lines"
+          },
+          "do": {
+           "item": "description"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-NOTE",
+    "when": {
+     "fn": "gt",
+     "args": [
+      {
+       "fn": "len",
+       "args": [
+        {
+         "fn": "nfkc",
+         "args": [
+          {
+           "input": "note",
+           "default": ""
+          }
+         ]
+        }
+       ]
+      },
+      200
+     ]
+    }
+   },
+   {
+    "code": "E-LINES",
+    "when": {
+     "fn": "or",
+     "args": [
+      {
+       "fn": "lt",
+       "args": [
+        {
+         "fn": "len",
+         "args": [
+          {
+           "input": "lines"
+          }
+         ]
+        },
+        1
+       ]
+      },
+      {
+       "fn": "gt",
+       "args": [
+        {
+         "fn": "len",
+         "args": [
+          {
+           "input": "lines"
+          }
+         ]
+        },
+        {
+         "param": "max_lines"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-SKU",
+    "when": {
+     "fn": "any",
+     "args": [
+      {
+       "map": {
+        "over": {
+         "input": "lines"
+        },
+        "do": {
+         "fn": "not",
+         "args": [
+          {
+           "fn": "matches",
+           "args": [
+            {
+             "item": "sku"
+            },
+            "^SKU-[0-9]{4}-[A-Z]{2}\\Z"
+           ]
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-QTY",
+    "when": {
+     "fn": "any",
+     "args": [
+      {
+       "map": {
+        "over": {
+         "input": "lines"
+        },
+        "do": {
+         "fn": "or",
+         "args": [
+          {
+           "fn": "lt",
+           "args": [
+            {
+             "item": "qty"
+            },
+            1
+           ]
+          },
+          {
+           "fn": "gt",
+           "args": [
+            {
+             "item": "qty"
+            },
+            99999
+           ]
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-PRICE",
+    "when": {
+     "fn": "any",
+     "args": [
+      {
+       "map": {
+        "over": {
+         "input": "lines"
+        },
+        "do": {
+         "fn": "or",
+         "args": [
+          {
+           "fn": "lt",
+           "args": [
+            {
+             "item": "unit_price_minor"
+            },
+            0
+           ]
+          },
+          {
+           "fn": "gt",
+           "args": [
+            {
+             "item": "unit_price_minor"
+            },
+            999999999
+           ]
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-DESC",
+    "when": {
+     "fn": "any",
+     "args": [
+      {
+       "map": {
+        "over": {
+         "input": "lines"
+        },
+        "do": {
+         "fn": "gt",
+         "args": [
+          {
+           "fn": "len",
+           "args": [
+            {
+             "fn": "nfkc",
+             "args": [
+              {
+               "item": "description"
+              }
+             ]
+            }
+           ]
+          },
+          30
+         ]
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "idempotency": {
+   "key": {
+    "input": "order_no"
+   },
+   "conflict_code": "E-DUP"
+  }
+ },
+ "derive": {
+  "OrderId": {
+   "input": "order_no"
+  },
+  "CustomerId": {
+   "input": "customer_id"
+  },
+  "OrderDate": {
+   "fn": "iso_date_from_yyyymmdd",
+   "args": [
+    {
+     "input": "order_date"
+    }
+   ]
+  },
+  "Currency": {
+   "input": "currency"
+  },
+  "PostalCode": {
+   "fn": "join",
+   "args": [
+    [
+     {
+      "fn": "slice",
+      "args": [
+       {
+        "input": "ship_to.postcode"
+       },
+       0,
+       3
+      ]
+     },
+     {
+      "fn": "slice",
+      "args": [
+       {
+        "input": "ship_to.postcode"
+       },
+       3,
+       7
+      ]
+     }
+    ],
+    "-"
+   ]
+  },
+  "LineNos": {
+   "fn": "range",
+   "args": [
+    1,
+    {
+     "fn": "add",
+     "args": [
+      {
+       "fn": "len",
+       "args": [
+        {
+         "input": "lines"
+        }
+       ]
+      },
+      1
+     ]
+    }
+   ]
+  },
+  "Skus": {
+   "map": {
+    "over": {
+     "input": "lines"
+    },
+    "do": {
+     "item": "sku"
+    }
+   }
+  },
+  "Quantities": {
+   "map": {
+    "over": {
+     "input": "lines"
+    },
+    "do": {
+     "item": "qty"
+    }
+   }
+  },
+  "UnitPrices": {
+   "map": {
+    "over": {
+     "input": "lines"
+    },
+    "do": {
+     "fn": "format_minor",
+     "args": [
+      {
+       "item": "unit_price_minor"
+      },
+      {
+       "fn": "lookup",
+       "args": [
+        {
+         "input": "currency"
+        },
+        {
+         "param": "currencies"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "Amounts": {
+   "map": {
+    "over": {
+     "input": "lines"
+    },
+    "do": {
+     "fn": "format_minor",
+     "args": [
+      {
+       "fn": "mul",
+       "args": [
+        {
+         "item": "qty"
+        },
+        {
+         "item": "unit_price_minor"
+        }
+       ]
+      },
+      {
+       "fn": "lookup",
+       "args": [
+        {
+         "input": "currency"
+        },
+        {
+         "param": "currencies"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "Total": {
+   "fn": "decimal_minor",
+   "args": [
+    {
+     "fn": "sum",
+     "args": [
+      {
+       "map": {
+        "over": {
+         "input": "lines"
+        },
+        "do": {
+         "fn": "mul",
+         "args": [
+          {
+           "item": "qty"
+          },
+          {
+           "item": "unit_price_minor"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "fn": "lookup",
+     "args": [
+      {
+       "input": "currency"
+      },
+      {
+       "param": "currencies"
+      }
+     ]
+    }
+   ]
+  },
+  "Name": {
+   "fn": "nfkc",
+   "args": [
+    {
+     "input": "ship_to.name"
+    }
+   ]
+  },
+  "Note": {
+   "fn": "nfkc",
+   "args": [
+    {
+     "input": "note",
+     "default": ""
+    }
+   ]
+  },
+  "Descriptions": {
+   "map": {
+    "over": {
+     "input": "lines"
+    },
+    "do": {
+     "fn": "nfkc",
+     "args": [
+      {
+       "item": "description"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "stages": [
+  {
+   "name": "usage",
+   "checks": [
+    {
+     "type": "present",
+     "rule_id": "O-UR-01",
+     "layer": "L2",
+     "fields": {
+      "orderId": {
+       "out": "orderId"
+      },
+      "customerId": {
+       "out": "customerId"
+      },
+      "orderDate": {
+       "out": "orderDate"
+      },
+      "currency": {
+       "out": "currency"
+      },
+      "shipTo.name": {
+       "out": "shipTo.name"
+      },
+      "lines": {
+       "out": "lines"
+      }
+     }
+    },
+    {
+     "type": "decimal_places",
+     "rule_id": "O-UR-02",
+     "layer": "L2",
+     "field": "totalAmount",
+     "value": {
+      "out": "totalAmount"
+     },
+     "places": {
+      "fn": "get",
+      "args": [
+       {
+        "param": "currencies"
+       },
+       {
+        "fn": "or",
+        "args": [
+         {
+          "out": "currency"
+         },
+         ""
+        ]
+       },
+       2
+      ]
+     }
+    },
+    {
+     "type": "no_control_chars",
+     "rule_id": "O-UR-03",
+     "layer": "L2"
+    },
+    {
+     "type": "max_count",
+     "rule_id": "O-UR-04",
+     "layer": "L2",
+     "field": "lines",
+     "values": {
+      "out_all": "lines[]"
+     },
+     "max": {
+      "param": "max_lines"
+     }
+    }
+   ]
+  },
+  {
+   "name": "invariants",
+   "derive": true,
+   "checks": [
+    {
+     "type": "equals",
+     "rule_id": "O-MAP-ID-01",
+     "layer": "L3",
+     "field": "orderId",
+     "expected": {
+      "ref": "OrderId"
+     },
+     "actual": {
+      "out": "orderId"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "O-MAP-ID-01",
+     "layer": "L3",
+     "field": "customerId",
+     "expected": {
+      "ref": "CustomerId"
+     },
+     "actual": {
+      "out": "customerId"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "O-MAP-DT-01",
+     "layer": "L3",
+     "field": "orderDate",
+     "expected": {
+      "ref": "OrderDate"
+     },
+     "actual": {
+      "out": "orderDate"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "O-MAP-CUR-01",
+     "layer": "L3",
+     "field": "currency",
+     "expected": {
+      "ref": "Currency"
+     },
+     "actual": {
+      "out": "currency"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "O-MAP-POST-01",
+     "layer": "L3",
+     "field": "shipTo.postalCode",
+     "expected": {
+      "ref": "PostalCode"
+     },
+     "actual": {
+      "out": "shipTo.postalCode"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "O-MAP-LINE-01",
+     "layer": "L3",
+     "field": "lines[].lineNo",
+     "expected": {
+      "ref": "LineNos"
+     },
+     "actual": {
+      "out_all": "lines[].lineNo"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "O-MAP-LINE-01",
+     "layer": "L3",
+     "field": "lines[].sku",
+     "expected": {
+      "ref": "Skus"
+     },
+     "actual": {
+      "out_all": "lines[].sku"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "O-MAP-LINE-01",
+     "layer": "L3",
+     "field": "lines[].quantity",
+     "expected": {
+      "ref": "Quantities"
+     },
+     "actual": {
+      "out_all": "lines[].quantity"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "O-MAP-AMT-01",
+     "layer": "L3",
+     "field": "lines[].unitPrice",
+     "expected": {
+      "ref": "UnitPrices"
+     },
+     "actual": {
+      "out_all": "lines[].unitPrice"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "O-MAP-AMT-01",
+     "layer": "L3",
+     "field": "lines[].amount",
+     "expected": {
+      "ref": "Amounts"
+     },
+     "actual": {
+      "out_all": "lines[].amount"
+     }
+    },
+    {
+     "type": "decimal_equals",
+     "rule_id": "O-MAP-TOT-01",
+     "layer": "L3",
+     "field": "totalAmount",
+     "amount": {
+      "out": "totalAmount"
+     },
+     "currency": {
+      "out": "currency"
+     },
+     "expected_amount": {
+      "ref": "Total"
+     },
+     "expected_currency": {
+      "ref": "Currency"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "O-INV-01",
+     "layer": "L3",
+     "field": "totalAmount",
+     "expected": {
+      "fn": "sum",
+      "args": [
+       {
+        "map": {
+         "over": {
+          "out_all": "lines[].amount"
+         },
+         "do": {
+          "fn": "decimal",
+          "args": [
+           {
+            "item": ""
+           }
+          ]
+         }
+        }
+       }
+      ]
+     },
+     "actual": {
+      "fn": "decimal",
+      "args": [
+       {
+        "out": "totalAmount"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "loss",
+   "derive": true,
+   "checks": [
+    {
+     "type": "preserved",
+     "rule_id": "O-LOSS-01",
+     "layer": "L4",
+     "field": "shipTo.name",
+     "expected": {
+      "ref": "Name"
+     },
+     "actual": {
+      "fn": "or",
+      "args": [
+       {
+        "out": "shipTo.name"
+       },
+       ""
+      ]
+     }
+    },
+    {
+     "type": "preserved",
+     "rule_id": "O-LOSS-02",
+     "layer": "L4",
+     "field": "note",
+     "expected": {
+      "ref": "Note"
+     },
+     "actual": {
+      "fn": "or",
+      "args": [
+       {
+        "out": "note"
+       },
+       ""
+      ]
+     }
+    },
+    {
+     "type": "preserved",
+     "rule_id": "O-LOSS-03",
+     "layer": "L4",
+     "field": "lines[].description",
+     "expected": {
+      "ref": "Descriptions"
+     },
+     "actual": {
+      "out_all": "lines[].description"
+     }
+    }
+   ]
+  }
+ ],
+ "replay": {
+  "layer": "L5",
+  "ledger": "orders",
+  "statuses": "statuses_by_key",
+  "max_settlements": 1,
+  "key_display_len": 10,
+  "final_status": "CONFIRMED",
+  "intermediate": {
+   "RECEIVED": "O-RPL-02"
+  },
+  "settled_twice_rule": "O-RPL-01",
+  "uncorrelated_rule": "O-RPL-03",
+  "final_status_rule": "O-RPL-03",
+  "scenarios": [
+   "duplicate_response",
+   "reordered_responses"
+  ]
+ },
+ "inputs": {
+  "base": {
+   "order_no": "ORD2026001",
+   "customer_id": "C0001234",
+   "order_date": "20261102",
+   "currency": "JPY",
+   "ship_to": {
+    "name": "Seto Ceramics",
+    "postcode": "1500001"
+   },
+   "note": "Deliver to loading bay 2",
+   "lines": [
+    {
+     "sku": "SKU-0001-AB",
+     "qty": 3,
+     "unit_price_minor": 1200,
+     "description": "Glazed bowl"
+    }
+   ]
+  },
+  "resend_change": "lines[].qty",
+  "fields": {
+   "order_no": {
+    "type": "pattern",
+    "valid": [
+     "ORD2026999"
+    ],
+    "invalid": [
+     "ORD26",
+     "ord2026001",
+     "ORD20260001"
+    ],
+    "rules": [
+     "O-V-01",
+     "O-MAP-ID-01"
+    ]
+   },
+   "customer_id": {
+    "type": "pattern",
+    "valid": [
+     "C9999999"
+    ],
+    "invalid": [
+     "C123",
+     "X0001234"
+    ],
+    "rules": [
+     "O-V-01",
+     "O-MAP-ID-01"
+    ]
+   },
+   "order_date": {
+    "type": "date",
+    "valid": [
+     "20240229",
+     "20261231"
+    ],
+    "invalid": [
+     "20250229",
+     "20261301",
+     "2026110"
+    ],
+    "rules": [
+     "O-V-01",
+     "O-MAP-DT-01"
+    ]
+   },
+   "currency": {
+    "type": "enum",
+    "values": [
+     "JPY",
+     "USD"
+    ],
+    "invalid": [
+     "EUR"
+    ],
+    "rules": [
+     "O-V-01",
+     "O-MAP-CUR-01",
+     "O-UR-02"
+    ]
+   },
+   "ship_to.name": {
+    "type": "text",
+    "min_len": 1,
+    "max_len": 40,
+    "charsets": [
+     "ascii",
+     "fullwidth-kana",
+     "halfwidth-kana",
+     "latin-accented"
+    ],
+    "rules": [
+     "O-V-01",
+     "O-LOSS-01"
+    ]
+   },
+   "ship_to.postcode": {
+    "type": "digits",
+    "len": 7,
+    "rules": [
+     "O-V-01",
+     "O-MAP-POST-01"
+    ]
+   },
+   "note": {
+    "type": "text",
+    "min_len": 0,
+    "max_len": 200,
+    "charsets": [
+     "ascii",
+     "fullwidth-kana"
+    ],
+    "rules": [
+     "O-V-01",
+     "O-LOSS-02"
+    ]
+   },
+   "lines": {
+    "type": "list",
+    "min_items": 1,
+    "max_items": 50,
+    "rules": [
+     "O-V-01",
+     "O-UR-04",
+     "O-MAP-TOT-01",
+     "O-INV-01"
+    ]
+   },
+   "lines[].sku": {
+    "type": "pattern",
+    "valid": [
+     "SKU-9999-ZZ"
+    ],
+    "invalid": [
+     "SKU-1-AB",
+     "sku-0001-ab"
+    ],
+    "rules": [
+     "O-V-01",
+     "O-MAP-LINE-01"
+    ]
+   },
+   "lines[].qty": {
+    "type": "int",
+    "min": 1,
+    "max": 99999,
+    "rules": [
+     "O-V-01",
+     "O-MAP-AMT-01"
+    ]
+   },
+   "lines[].unit_price_minor": {
+    "type": "int",
+    "min": 0,
+    "max": 999999999,
+    "rules": [
+     "O-V-01",
+     "O-MAP-AMT-01"
+    ]
+   },
+   "lines[].description": {
+    "type": "text",
+    "min_len": 0,
+    "max_len": 30,
+    "charsets": [
+     "ascii",
+     "fullwidth-kana",
+     "latin-accented"
+    ],
+    "rules": [
+     "O-V-01",
+     "O-LOSS-03"
+    ]
+   }
+  }
+ }
+}

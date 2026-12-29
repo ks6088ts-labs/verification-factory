@@ -1,0 +1,39 @@
+{
+ "evidence_id": "EV-API",
+ "requirements": [
+  "NFR-04"
+ ],
+ "purpose": "Read API latency at B0 concurrency",
+ "eval_version": "2026.11.25-1",
+ "captured_at": "2026-12-27T10:22:56.100123+00:00",
+ "kit_version": "1.0.0",
+ "rule_version": "1.0.0",
+ "environment": "azure",
+ "region": "japaneast",
+ "host": "caj-eval-redacted-env-q27g7nc-j656",
+ "python": "3.13.18",
+ "container_app_job": "caj-eval-redacted-env",
+ "data": "synthetic only",
+ "where": "azure (Container Apps, through Easy Auth, from a job inside the environment)",
+ "targets": [
+  "api/runs",
+  "api/runs",
+  "api/readiness",
+  "api/alerts"
+ ],
+ "concurrency": 10,
+ "seconds": 30,
+ "requests": 3001,
+ "errors": 0,
+ "status_counts": {
+  "200": 3001
+ },
+ "latency_ms": {
+  "p50": 22.85,
+  "p95": 462.6,
+  "p99": 945.34,
+  "max": 1451.2
+ },
+ "expected": "p95 <= 1000 ms, errors = 0",
+ "verdict": "pass"
+}

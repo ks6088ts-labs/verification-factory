@@ -1,0 +1,3 @@
+# Components replaced by the migration (others are unchanged but may still be on the path)
+src/LGWCNV01.cbl
+src/LGWRMT02.cbl

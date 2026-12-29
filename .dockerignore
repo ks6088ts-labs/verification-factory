@@ -1,0 +1,15 @@
+.venv
+.local
+.azure
+.git
+.pytest_cache
+.ruff_cache
+**/__pycache__
+infra
+docs
+tests
+tools
+scripts
+kit/schemas/iso20022
+accelerator/tests
+accelerator/packs

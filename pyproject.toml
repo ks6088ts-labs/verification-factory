@@ -1,0 +1,115 @@
+[project]
+name = "migration-resilience-factory"
+version = "0.1.0"
+description = "Reference MVP: migration & resilience verification factory for a regional bank consortium (synthetic data only)"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+license = { text = "MIT" }
+dependencies = [
+    "azure-identity>=1.27.0",
+    "azure-keyvault-keys>=4.11.3",
+    "azure-mgmt-appcontainers>=5.1.0",
+    "azure-monitor-opentelemetry>=1.8.11",
+    "azure-storage-blob>=12.31.1",
+    "azure-storage-queue>=12.18.1",
+    "cryptography>=50.0.2",
+    "defusedxml>=0.7.1",
+    "fastapi>=0.162.0",
+    "httpx>=0.28.1",
+    "jinja2>=3.1.6",
+    "lxml>=6.1.3",
+    "mcp==2.3.0",
+    "microsoft-copilot-sdk==2.0.1",
+    "openai>=3.42.1",
+    "opentelemetry-api>=1.45.2",
+    "opentelemetry-sdk>=1.45.2",
+    "pydantic>=2.14.2",
+    "pydantic-settings>=2.16.2",
+    "pyodbc>=5.3.0",
+    "python-multipart>=0.0.33",
+    "pyyaml==6.0.4",
+    "sqlalchemy>=2.1.6",
+    "typer>=0.27.3",
+    "uvicorn[standard]>=0.54.0",
+    "verigate",
+]
+
+[project.optional-dependencies]
+# Opt-in, not installed by default (CI uses the default set). See ADR-I09. The hosted-agent server needs no extra:
+# factory.hosted.server implements the Foundry runtime contract itself (ADR-I08).
+sandbox = ["azure-containerapps-sandbox>=0.1.0b4"]  # Azure Container Apps Sandboxes SDK (preview)
+
+[project.scripts]
+factory = "factory.cli:app"
+
+[tool.uv.workspace]
+# The domain-neutral oracle/probe/mutation toolkit (ADR-I11). It never imports factory; factory depends on it.
+members = ["accelerator"]
+
+[tool.uv.sources]
+verigate = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/factory"]
+
+[tool.hatch.build.targets.wheel.force-include]
+".github/agents" = "factory/_harness_bundle/agents"
+".github/skills" = "factory/_harness_bundle/skills"
+".github/harness" = "factory/_harness_bundle/harness"
+".github/mcp.json" = "factory/_harness_bundle/mcp.json"
+
+[dependency-groups]
+dev = [
+    "actionlint-py>=1.7.12.25",
+    "hypothesis>=6.170.14",
+    "pip-audit>=2.10.1",
+    "prek>=0.5.10",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.4.1.post1",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.3",
+    "shellcheck-py>=0.11.0.1",
+    "zizmor>=1.32.0",
+]
+
+[tool.ruff]
+line-length = 200
+target-version = "py313"
+src = ["src", "tests", "tools", "accelerator/src", "accelerator/tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101", "S311", "RUF001", "RUF002", "RUF003", "B008", "S104", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B"]
+"accelerator/tests/**" = ["S", "B"]
+"tools/**" = ["S"]
+
+[tool.pyright]
+include = ["src", "accelerator/src"]
+pythonVersion = "3.13"
+typeCheckingMode = "standard"
+reportMissingTypeStubs = false
+reportAttributeAccessIssue = "warning"
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "accelerator/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q"
+markers = ["slow: longer end-to-end tests"]
+
+[tool.coverage.run]
+source = ["factory", "verigate"]
+
+[tool.coverage.report]
+# Regression floor, below the measured baseline (83%). Raise it as coverage improves; never lower it to pass CI.
+fail_under = 80
+show_missing = true
+skip_covered = true

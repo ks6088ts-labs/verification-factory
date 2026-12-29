@@ -1,0 +1,41 @@
+name: lint
+# Workflows (actionlint, zizmor), shell scripts (shellcheck), the Dockerfile (hadolint) and the Git hooks that no
+# other CI check covers (file hygiene: YAML/JSON/TOML syntax, whitespace, large files, private keys).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Superseded pull request runs are cancelled; every main commit keeps a complete result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  lint:
+    name: workflows, scripts, Dockerfile and Git hooks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: make install-deps-dev
+      - name: GitHub workflows (actionlint, zizmor)
+        run: make workflow-lint
+      - name: Shell scripts (shellcheck)
+        run: make shell-lint
+      - name: Dockerfile (hadolint)
+        run: make docker-lint
+      - name: Remaining Git hooks on all files; fail if any hook changes a file
+        run: make hooks-check
+        env:
+          # Hooks that dedicated CI checks already run: uv-lock, ruff, pyright and check-docs (ci.yml python),
+          # terraform-fmt (ci.yml iac), actionlint, zizmor and shellcheck (above), and gitleaks (security.yml scans
+          # the full history; the hook only scans staged changes, so it is a no-op here).
+          SKIP: uv-lock,ruff-check,ruff-format,pyright,check-docs,terraform-fmt,actionlint,zizmor,shellcheck,gitleaks

@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% import "_ui.html" as ui with context %}{% block content %}
+{% set title_text = {"Ready": "Every bank is ready", "NotReady": "Not every bank is ready"}.get(readiness.value, "Readiness is unknown") %}
+{% set side %}{% set banks = [] %}{% for s in statuses %}{% set _ = banks.append((s.display_name, s.readiness.value)) %}{% endfor %}{{ ui.bank_states(banks) }}{% endset %}
+{# A stopped wave must not look like an all-clear, even when every bank is ready. #}
+{% call ui.hero(tone(wave.status) if readiness.value == "Ready" and tone(wave.status) in ("warn", "bad") else tone(readiness.value), side) %}<div class="head"><h1>{{ title_text }}</h1>{{ badge(readiness.value)|safe }}</div>
+<p class="lead">Wave {{ wave.wave_id }} {{ badge(wave.status)|safe }}{% if wave.irreversible_point_passed %} · simulated irreversible point passed{% endif %} · All banks switch together. Unknown never counts as ready.</p>{% endcall %}
+
+{% call ui.next_step(next) %}
+  {% if next.action == "freeze" %}<form method="post" action="{{ prefix }}/waves/{{ wave.wave_id }}/snapshots"><input type="hidden" name="state_version" value="{{ wave.state_version }}"><button>Freeze a new snapshot for CAB</button></form>
+  {% elif next.action == "decide" and current %}<a class="btn" href="{{ prefix }}/snapshots/{{ current.snapshot_id }}">Open snapshot v{{ current.version }}</a>
+  {% elif next.action == "monitor" %}<a class="btn" href="{{ prefix }}/monitor">Open Monitoring</a>{% endif %}
+{% endcall %}
+
+<h2>Banks</h2><div class="grid">
+{% for s in statuses %}<section class="card" aria-label="{{ s.display_name }}"><div class="head">{{ ui.tile("bank", tone(s.readiness.value)) }}<h3 style="margin:0">{{ s.display_name }}</h3>{{ badge(s.readiness.value)|safe }}{% set counts = shared_counts(s.mandatory) %}{% if counts %}<b class="score" aria-hidden="true">{{ counts[0] }} / {{ counts[2] }}</b>{% endif %}</div>
+{% if counts %}{{ ui.meter(*counts) }}{% endif %}
+{% if s.reasons %}<div class="why {{ tone(s.readiness.value) }}"><p><b>What is missing</b></p>{{ ui.reasons(s.reasons) }}</div>{% else %}<p>All conditions are met.</p>{% endif %}
+<dl class="facts"><dt>Mandatory tests</dt><dd><span class="mark {{ ("bad" if counts[1] else "ok" if counts[0] == counts[2] else "unk") if counts else "unk" }}" aria-hidden="true"></span>{{ s.mandatory }}</dd>{% for name, value in [("Failure drills", s.drill), ("Review in the bank", s.review), ("Shared result", s.freshness)] %}<dt>{{ name }}</dt><dd><span class="mark {{ {"passed": "ok", "accepted": "ok", "valid": "ok", "failed": "bad"}.get(value, "unk") }}" aria-hidden="true"></span>{{ value }}</dd>{% endfor %}<dt>Participant ID</dt><dd>{{ s.participant_id }}</dd></dl></section>{% endfor %}
+</div>
+{% if readiness.value != "Ready" %}<p class="muted">Details stay inside each bank; ask the bank's reviewer. Leaving a bank out needs a new wave, not a smaller count.</p>{% endif %}
+{% if can_snapshot and next.action != "freeze" %}<details class="fold" data-key="freeze"><summary>Freeze a snapshot now</summary><form method="post" action="{{ prefix }}/waves/{{ wave.wave_id }}/snapshots"><input type="hidden" name="state_version" value="{{ wave.state_version }}"><p>{% if readiness.value != "Ready" %}The board can then record a hold or a rejection, but it cannot approve. {% endif %}A new snapshot replaces the earlier one and its decisions.</p><button class="secondary">Freeze a new snapshot for CAB</button></form></details>{% endif %}
+
+<h2>Snapshots</h2>
+{% if snapshots %}<div class="scroll"><table><thead><tr><th>Snapshot</th><th>Readiness when frozen</th><th>Status</th><th>Expires (UTC)</th></tr></thead><tbody>
+{% for sn in snapshots %}<tr><td class="nowrap"><a href="{{ prefix }}/snapshots/{{ sn.snapshot_id }}">v{{ sn.version }}</a>{% if sn.snapshot_id == wave.current_snapshot_id %} (current){% endif %}<div class="muted">{{ sn.snapshot_id }}</div></td><td>{{ badge(sn.payload.readiness)|safe }}</td><td>{{ badge(sn.status)|safe }}{% if sn.status_reason %}<div class="muted">{{ explain(sn.status_reason) or sn.status_reason }}</div>{% endif %}</td><td class="nowrap">{{ sn.expires_at.strftime("%m-%d %H:%M") }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">No snapshot yet. The PMO freezes one when the board should decide.</div>{% endif %}
+<h2>Decisions</h2>
+{% if decisions %}<div class="scroll"><table><thead><tr><th>When (UTC)</th><th>Decision</th><th>By</th><th>Reason</th><th>Snapshot</th><th>Still valid</th></tr></thead><tbody>
+{% for d in decisions %}<tr><td class="nowrap">{{ d.created_at.strftime("%m-%d %H:%M") }}</td><td>{{ badge({"Approve":"Approved","Reject":"Rejected","Hold":"Hold"}[d.outcome])|safe }}</td><td>{{ d.approver_name.split(" (")[0] }}</td><td>{{ d.reason }}</td><td>v{{ d.snapshot_version }}</td><td>{% if d.valid %}Yes{% else %}No<div class="muted">{{ explain(d.invalidated_reason) or d.invalidated_reason or "" }}</div>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">No decisions yet.</div>{% endif %}
+{% endblock %}

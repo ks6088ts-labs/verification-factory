@@ -1,0 +1,75 @@
+{
+ "evidence_id": "EV-PORTABILITY",
+ "requirements": [
+  "ADR-I11"
+ ],
+ "purpose": "One engine, two domains: what a new domain costs",
+ "eval_version": "2026.11.25-1",
+ "captured_at": "2026-11-25T00:36:46+00:00",
+ "environment": "local",
+ "base_commit": "8c0a872",
+ "python": "3.13.12",
+ "data": "synthetic only",
+ "expected": "both packs judged by the same core (identical digest); a pack contains no Python",
+ "actual": {
+  "core": {
+   "files": {
+    "__init__.py": 12,
+    "adapters/__init__.py": 30,
+    "adapters/json.py": 129,
+    "adapters/xml.py": 117,
+    "cli.py": 150,
+    "engine.py": 301,
+    "expr.py": 276,
+    "governance.py": 263,
+    "mutation.py": 273,
+    "probes.py": 353,
+    "spec.py": 214
+   },
+   "sha256": "362b1b532cf169fcfb85cab112e302e74ec9ee9421f167c768d2de8969788d82",
+   "lines": 2118
+  },
+  "packs": {
+   "payments_iso20022": {
+    "pack_id": "payments-iso20022-demo",
+    "rules": 23,
+    "checks": 26,
+    "reject_codes": 14,
+    "input_fields": 13,
+    "format": "xml",
+    "files": {
+     "pack.json": 1370
+    },
+    "python_lines": 0
+   },
+   "orders_edi": {
+    "pack_id": "orders-edi-demo",
+    "rules": 20,
+    "checks": 19,
+    "reject_codes": 13,
+    "input_fields": 12,
+    "format": "json",
+    "files": {
+     "cases.jsonl": 12,
+     "golden/expectations.json": 138,
+     "pack.json": 1267,
+     "schemas/order-v2.schema.json": 101
+    },
+    "python_lines": 0
+   }
+  },
+  "host_code": {
+   "case6_oracle_adapter": 43,
+   "orders_example_sut_and_twin": 210
+  },
+  "differences_handled_as_data": [
+   "XML vs JSON output",
+   "single transaction vs repeating lines with totals",
+   "pacs.002 vs order-status replay",
+   "currency decimals",
+   "reject codes and their order"
+  ]
+ },
+ "limitations": "Both packs were written by the author of the engine, and the orders pack was written alongside it; a third party adding a pack without help is the real test of portability and has not happened.",
+ "verdict": "pass"
+}

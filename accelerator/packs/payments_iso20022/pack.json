@@ -1,0 +1,1370 @@
+{
+ "schema": "verigate.pack/v1",
+ "pack_id": "payments-iso20022-demo",
+ "profile_id": "DemoProfile",
+ "version": "1.0.0",
+ "status": "approved-for-mvp (synthetic; not a rail usage guideline)",
+ "description": "Synthetic legacy LGW-1 credit transfer -> ISO 20022 pacs.008.001.08, with pacs.002 status handling. DemoProfile v1 is this project's own usage profile, not CBPR+ or any rail usage guideline.",
+ "settings": {
+  "currency": "JPY",
+  "currency_decimals": {
+   "JPY": 0,
+   "USD": 2,
+   "SGD": 2,
+   "AUD": 2,
+   "THB": 2
+  },
+  "limits": {
+   "name_max": 140,
+   "address_lines_max": 7,
+   "address_line_max": 70,
+   "ustrd_max_occurrences": 1,
+   "ustrd_max": 140,
+   "addtl_rmt_inf_max_occurrences": 3,
+   "remittance_total_max": 560,
+   "max_amount_minor": 999999999999
+  },
+  "charge_map": {
+   "SHA": "SHAR",
+   "OUR": "DEBT",
+   "BEN": "CRED"
+  }
+ },
+ "rules": [
+  {
+   "rule_id": "XSD-008",
+   "layer": "L1",
+   "severity": "critical",
+   "text": "pacs.008.001.08 output validates against the pinned official XSD"
+  },
+  {
+   "rule_id": "UR-01",
+   "layer": "L2",
+   "severity": "critical",
+   "text": "Mandatory elements present: MsgId, CreDtTm, NbOfTxs=1, SttlmMtd=CLRG, EndToEndId, TxId, UETR, InstgAgt, InstdAgt, DbtrAcct, CdtrAcct, Dbtr/Nm, Cdtr/Nm"
+  },
+  {
+   "rule_id": "UR-02",
+   "layer": "L2",
+   "severity": "critical",
+   "text": "Settlement currency equals the deployment's single settlement currency"
+  },
+  {
+   "rule_id": "UR-03",
+   "layer": "L2",
+   "severity": "critical",
+   "text": "Amount uses exactly the currency's minor-unit decimals (JPY: 0)"
+  },
+  {
+   "rule_id": "UR-04",
+   "layer": "L2",
+   "severity": "major",
+   "text": "No control characters in any text element"
+  },
+  {
+   "rule_id": "UR-05",
+   "layer": "L2",
+   "severity": "major",
+   "text": "RmtInf/Ustrd at most 1 occurrence; overflow only in Strd/AddtlRmtInf (max 3)"
+  },
+  {
+   "rule_id": "MAP-ID-01",
+   "layer": "L3",
+   "severity": "critical",
+   "text": "EndToEndId=e2e_ref, TxId=txn_id, UETR=uetr (lower case), InstrId=sender_ref"
+  },
+  {
+   "rule_id": "MAP-AMT-01",
+   "layer": "L3",
+   "severity": "critical",
+   "text": "IntrBkSttlmAmt = amount_minor scaled by currency decimals, compared as exact Decimal"
+  },
+  {
+   "rule_id": "MAP-DT-01",
+   "layer": "L3",
+   "severity": "major",
+   "text": "IntrBkSttlmDt = value_date"
+  },
+  {
+   "rule_id": "MAP-CHG-01",
+   "layer": "L3",
+   "severity": "major",
+   "text": "ChrgBr mapped SHA->SHAR, OUR->DEBT, BEN->CRED"
+  },
+  {
+   "rule_id": "MAP-AGT-01",
+   "layer": "L3",
+   "severity": "critical",
+   "text": "DbtrAgt/InstgAgt = debtor BIC; CdtrAgt/InstdAgt = creditor BIC"
+  },
+  {
+   "rule_id": "MAP-ACCT-01",
+   "layer": "L3",
+   "severity": "critical",
+   "text": "Account identifiers preserved"
+  },
+  {
+   "rule_id": "MAP-PURP-01",
+   "layer": "L3",
+   "severity": "minor",
+   "text": "Purpose code preserved when present"
+  },
+  {
+   "rule_id": "MAP-NAME-01",
+   "layer": "L4",
+   "severity": "critical",
+   "text": "Party names NFKC-normalised and preserved without truncation"
+  },
+  {
+   "rule_id": "MAP-ADR-01",
+   "layer": "L4",
+   "severity": "major",
+   "text": "Address lines NFKC-normalised and preserved"
+  },
+  {
+   "rule_id": "MAP-RMT-01",
+   "layer": "L4",
+   "severity": "critical",
+   "text": "Remittance lines joined by single space; Ustrd + AddtlRmtInf reproduce the full text (no loss, no truncation)"
+  },
+  {
+   "rule_id": "INV-LOSS-02",
+   "layer": "L4",
+   "severity": "critical",
+   "text": "No information stuffed into unrelated elements"
+  },
+  {
+   "rule_id": "RPL-01",
+   "layer": "L5",
+   "severity": "critical",
+   "text": "Identical resend never settles twice"
+  },
+  {
+   "rule_id": "RPL-02",
+   "layer": "L5",
+   "severity": "critical",
+   "text": "Same UETR with different content is rejected as DUPL"
+  },
+  {
+   "rule_id": "RPL-03",
+   "layer": "L5",
+   "severity": "major",
+   "text": "Duplicate status responses are idempotent"
+  },
+  {
+   "rule_id": "RPL-04",
+   "layer": "L5",
+   "severity": "critical",
+   "text": "Final status (ACSC/RJCT) never regresses"
+  },
+  {
+   "rule_id": "RPL-05",
+   "layer": "L5",
+   "severity": "critical",
+   "text": "Each status response is correlated to its own original payment (by UETR)"
+  },
+  {
+   "rule_id": "V-01",
+   "layer": "EXP",
+   "severity": "critical",
+   "text": "Invalid input rejected with the expected reason code (AM12, AM02, AM03, AC01, RC01, DT01, RR02, RR03, CH16, DUPL)"
+  }
+ ],
+ "layers": [
+  "L1",
+  "L2",
+  "L3",
+  "L4",
+  "L5",
+  "EXP"
+ ],
+ "observation": {
+  "outcomes": "outcomes",
+  "accepted": "accepted",
+  "reason": "reject_reason",
+  "output": "pacs008_xml"
+ },
+ "output": {
+  "format": "xml",
+  "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08",
+  "aliases": {
+   "grp": "FIToFICstmrCdtTrf/GrpHdr",
+   "tx": "FIToFICstmrCdtTrf/CdtTrfTxInf"
+  },
+  "schema": {
+   "layer": "L1",
+   "rule_id": "XSD-008",
+   "ref": "pacs.008.001.08",
+   "path": "schemas/pacs.008.001.08.xsd",
+   "sha256": "cf048155f70cacd03f1f1dfadf66cba8752be93c249c267351782fd6adb023f7",
+   "url": "https://www.iso20022.org/sites/default/files/documents/messages/pacs/schemas/pacs.008.001.08.xsd"
+  }
+ },
+ "expectation": {
+  "layer": "EXP",
+  "rule_id": "V-01",
+  "reject_when": [
+   {
+    "code": "AM03",
+    "when": {
+     "fn": "ne",
+     "args": [
+      {
+       "input": "currency"
+      },
+      {
+       "param": "currency"
+      }
+     ]
+    }
+   },
+   {
+    "code": "AM12",
+    "when": {
+     "fn": "le",
+     "args": [
+      {
+       "input": "amount_minor"
+      },
+      0
+     ]
+    }
+   },
+   {
+    "code": "AM02",
+    "when": {
+     "fn": "gt",
+     "args": [
+      {
+       "input": "amount_minor"
+      },
+      {
+       "param": "limits.max_amount_minor"
+      }
+     ]
+    }
+   },
+   {
+    "code": "AC01",
+    "when": {
+     "fn": "not",
+     "args": [
+      {
+       "fn": "all",
+       "args": [
+        [
+         {
+          "fn": "eq",
+          "args": [
+           {
+            "fn": "len",
+            "args": [
+             {
+              "input": "debtor.account"
+             }
+            ]
+           },
+           7
+          ]
+         },
+         {
+          "fn": "digits",
+          "args": [
+           {
+            "input": "debtor.account"
+           }
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "RC01",
+    "when": {
+     "fn": "not",
+     "args": [
+      {
+       "fn": "matches",
+       "args": [
+        {
+         "input": "debtor.bic"
+        },
+        "^[A-Z0-9]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "AC01",
+    "when": {
+     "fn": "not",
+     "args": [
+      {
+       "fn": "all",
+       "args": [
+        [
+         {
+          "fn": "eq",
+          "args": [
+           {
+            "fn": "len",
+            "args": [
+             {
+              "input": "creditor.account"
+             }
+            ]
+           },
+           7
+          ]
+         },
+         {
+          "fn": "digits",
+          "args": [
+           {
+            "input": "creditor.account"
+           }
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "RC01",
+    "when": {
+     "fn": "not",
+     "args": [
+      {
+       "fn": "matches",
+       "args": [
+        {
+         "input": "creditor.bic"
+        },
+        "^[A-Z0-9]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "DT01",
+    "when": {
+     "fn": "not",
+     "args": [
+      {
+       "fn": "valid_date_yyyymmdd",
+       "args": [
+        {
+         "input": "value_date"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "RR02",
+    "when": {
+     "fn": "not",
+     "args": [
+      {
+       "fn": "nfkc",
+       "args": [
+        {
+         "input": "debtor.name"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "RR03",
+    "when": {
+     "fn": "not",
+     "args": [
+      {
+       "fn": "nfkc",
+       "args": [
+        {
+         "input": "creditor.name"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "CH16",
+    "when": {
+     "fn": "has_control",
+     "args": [
+      {
+       "concat": [
+        [
+         {
+          "input": "debtor.name"
+         }
+        ],
+        [
+         {
+          "input": "creditor.name"
+         }
+        ],
+        {
+         "input": "debtor.address",
+         "default": []
+        },
+        {
+         "input": "creditor.address",
+         "default": []
+        },
+        {
+         "input": "remittance",
+         "default": []
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "CH16",
+    "when": {
+     "fn": "gt",
+     "args": [
+      {
+       "fn": "max",
+       "args": [
+        [
+         {
+          "fn": "len",
+          "args": [
+           {
+            "fn": "nfkc",
+            "args": [
+             {
+              "input": "debtor.name"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "fn": "len",
+          "args": [
+           {
+            "fn": "nfkc",
+            "args": [
+             {
+              "input": "creditor.name"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "param": "limits.name_max"
+      }
+     ]
+    }
+   },
+   {
+    "code": "CH16",
+    "when": {
+     "fn": "gt",
+     "args": [
+      {
+       "fn": "len",
+       "args": [
+        {
+         "fn": "join",
+         "args": [
+          {
+           "map": {
+            "over": {
+             "input": "remittance",
+             "default": []
+            },
+            "do": {
+             "fn": "nfkc",
+             "args": [
+              {
+               "item": ""
+              }
+             ]
+            }
+           }
+          },
+          " "
+         ]
+        }
+       ]
+      },
+      {
+       "param": "limits.remittance_total_max"
+      }
+     ]
+    }
+   },
+   {
+    "code": "CH16",
+    "when": {
+     "fn": "not_in",
+     "args": [
+      {
+       "input": "charge_code",
+       "default": "SHA"
+      },
+      {
+       "param": "charge_map"
+      }
+     ]
+    }
+   }
+  ],
+  "idempotency": {
+   "key": {
+    "fn": "lower",
+    "args": [
+     {
+      "input": "uetr"
+     }
+    ]
+   },
+   "conflict_code": "DUPL"
+  }
+ },
+ "derive": {
+  "InstrId": {
+   "input": "sender_ref"
+  },
+  "EndToEndId": {
+   "input": "e2e_ref"
+  },
+  "TxId": {
+   "input": "txn_id"
+  },
+  "UETR": {
+   "fn": "lower",
+   "args": [
+    {
+     "input": "uetr"
+    }
+   ]
+  },
+  "Amount": {
+   "fn": "decimal_minor",
+   "args": [
+    {
+     "input": "amount_minor"
+    },
+    {
+     "fn": "get",
+     "args": [
+      {
+       "param": "currency_decimals"
+      },
+      {
+       "input": "currency"
+      },
+      2
+     ]
+    }
+   ]
+  },
+  "Ccy": {
+   "input": "currency"
+  },
+  "Decimals": {
+   "fn": "get",
+   "args": [
+    {
+     "param": "currency_decimals"
+    },
+    {
+     "input": "currency"
+    },
+    2
+   ]
+  },
+  "IntrBkSttlmDt": {
+   "fn": "iso_date_from_yyyymmdd",
+   "args": [
+    {
+     "input": "value_date"
+    }
+   ]
+  },
+  "ChrgBr": {
+   "fn": "lookup",
+   "args": [
+    {
+     "input": "charge_code",
+     "default": "SHA"
+    },
+    {
+     "param": "charge_map"
+    }
+   ]
+  },
+  "DbtrAgt": {
+   "input": "debtor.bic"
+  },
+  "CdtrAgt": {
+   "input": "creditor.bic"
+  },
+  "InstgAgt": {
+   "input": "debtor.bic"
+  },
+  "InstdAgt": {
+   "input": "creditor.bic"
+  },
+  "DbtrAcct": {
+   "input": "debtor.account"
+  },
+  "CdtrAcct": {
+   "input": "creditor.account"
+  },
+  "DbtrNm": {
+   "fn": "nfkc",
+   "args": [
+    {
+     "input": "debtor.name"
+    }
+   ]
+  },
+  "CdtrNm": {
+   "fn": "nfkc",
+   "args": [
+    {
+     "input": "creditor.name"
+    }
+   ]
+  },
+  "DbtrAdr": {
+   "fn": "slice",
+   "args": [
+    {
+     "map": {
+      "over": {
+       "input": "debtor.address",
+       "default": []
+      },
+      "do": {
+       "fn": "nfkc",
+       "args": [
+        {
+         "item": ""
+        }
+       ]
+      }
+     }
+    },
+    0,
+    7
+   ]
+  },
+  "CdtrAdr": {
+   "fn": "slice",
+   "args": [
+    {
+     "map": {
+      "over": {
+       "input": "creditor.address",
+       "default": []
+      },
+      "do": {
+       "fn": "nfkc",
+       "args": [
+        {
+         "item": ""
+        }
+       ]
+      }
+     }
+    },
+    0,
+    7
+   ]
+  },
+  "Purp": {
+   "fn": "or",
+   "args": [
+    {
+     "input": "purpose",
+     "default": null
+    },
+    null
+   ]
+  },
+  "Remittance": {
+   "fn": "join",
+   "args": [
+    {
+     "map": {
+      "over": {
+       "input": "remittance",
+       "default": []
+      },
+      "do": {
+       "fn": "nfkc",
+       "args": [
+        {
+         "item": ""
+        }
+       ]
+      }
+     }
+    },
+    " "
+   ]
+  }
+ },
+ "stages": [
+  {
+   "name": "usage",
+   "checks": [
+    {
+     "type": "present",
+     "rule_id": "UR-01",
+     "layer": "L2",
+     "fields": {
+      "GrpHdr/MsgId": {
+       "out": "grp:MsgId"
+      },
+      "GrpHdr/CreDtTm": {
+       "out": "grp:CreDtTm"
+      },
+      "PmtId/EndToEndId": {
+       "out": "tx:PmtId/EndToEndId"
+      },
+      "PmtId/TxId": {
+       "out": "tx:PmtId/TxId"
+      },
+      "PmtId/UETR": {
+       "out": "tx:PmtId/UETR"
+      },
+      "InstgAgt": {
+       "out": "tx:InstgAgt/FinInstnId/BICFI"
+      },
+      "InstdAgt": {
+       "out": "tx:InstdAgt/FinInstnId/BICFI"
+      },
+      "DbtrAcct": {
+       "out": "tx:DbtrAcct/Id/Othr/Id"
+      },
+      "CdtrAcct": {
+       "out": "tx:CdtrAcct/Id/Othr/Id"
+      },
+      "Dbtr/Nm": {
+       "out": "tx:Dbtr/Nm"
+      },
+      "Cdtr/Nm": {
+       "out": "tx:Cdtr/Nm"
+      }
+     }
+    },
+    {
+     "type": "all_equal",
+     "rule_id": "UR-01",
+     "layer": "L2",
+     "field": "GrpHdr",
+     "kind": "header_invalid",
+     "pairs": [
+      [
+       {
+        "out": "grp:NbOfTxs"
+       },
+       "1"
+      ],
+      [
+       {
+        "out": "grp:SttlmInf/SttlmMtd"
+       },
+       "CLRG"
+      ]
+     ]
+    },
+    {
+     "type": "equals",
+     "rule_id": "UR-02",
+     "layer": "L2",
+     "field": "IntrBkSttlmAmt/@Ccy",
+     "kind": "currency",
+     "render": "raw",
+     "expected": {
+      "param": "currency"
+     },
+     "actual": {
+      "out_attr": [
+       "tx:IntrBkSttlmAmt",
+       "Ccy"
+      ]
+     }
+    },
+    {
+     "type": "decimal_places",
+     "rule_id": "UR-03",
+     "layer": "L2",
+     "field": "IntrBkSttlmAmt",
+     "value": {
+      "out": "tx:IntrBkSttlmAmt"
+     },
+     "places": {
+      "fn": "get",
+      "args": [
+       {
+        "param": "currency_decimals"
+       },
+       {
+        "fn": "or",
+        "args": [
+         {
+          "out_attr": [
+           "tx:IntrBkSttlmAmt",
+           "Ccy"
+          ]
+         },
+         ""
+        ]
+       },
+       2
+      ]
+     }
+    },
+    {
+     "type": "no_control_chars",
+     "rule_id": "UR-04",
+     "layer": "L2"
+    },
+    {
+     "type": "max_count",
+     "rule_id": "UR-05",
+     "layer": "L2",
+     "field": "RmtInf/Ustrd",
+     "values": {
+      "out_all": "tx:RmtInf/Ustrd"
+     },
+     "max": {
+      "param": "limits.ustrd_max_occurrences"
+     }
+    },
+    {
+     "type": "max_count",
+     "rule_id": "UR-05",
+     "layer": "L2",
+     "field": "RmtInf/Strd/AddtlRmtInf",
+     "values": {
+      "out_all": "tx:RmtInf/Strd/AddtlRmtInf"
+     },
+     "max": {
+      "param": "limits.addtl_rmt_inf_max_occurrences"
+     },
+     "report": false
+    }
+   ]
+  },
+  {
+   "name": "invariants",
+   "derive": true,
+   "checks": [
+    {
+     "type": "equals",
+     "rule_id": "MAP-ID-01",
+     "layer": "L3",
+     "field": "PmtId/InstrId",
+     "expected": {
+      "ref": "InstrId"
+     },
+     "actual": {
+      "out": "tx:PmtId/InstrId"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "MAP-ID-01",
+     "layer": "L3",
+     "field": "PmtId/EndToEndId",
+     "expected": {
+      "ref": "EndToEndId"
+     },
+     "actual": {
+      "out": "tx:PmtId/EndToEndId"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "MAP-ID-01",
+     "layer": "L3",
+     "field": "PmtId/TxId",
+     "expected": {
+      "ref": "TxId"
+     },
+     "actual": {
+      "out": "tx:PmtId/TxId"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "MAP-ID-01",
+     "layer": "L3",
+     "field": "PmtId/UETR",
+     "expected": {
+      "ref": "UETR"
+     },
+     "actual": {
+      "out": "tx:PmtId/UETR"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "MAP-DT-01",
+     "layer": "L3",
+     "field": "IntrBkSttlmDt",
+     "expected": {
+      "ref": "IntrBkSttlmDt"
+     },
+     "actual": {
+      "out": "tx:IntrBkSttlmDt"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "MAP-CHG-01",
+     "layer": "L3",
+     "field": "ChrgBr",
+     "expected": {
+      "ref": "ChrgBr"
+     },
+     "actual": {
+      "out": "tx:ChrgBr"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "MAP-AGT-01",
+     "layer": "L3",
+     "field": "DbtrAgt",
+     "expected": {
+      "ref": "DbtrAgt"
+     },
+     "actual": {
+      "out": "tx:DbtrAgt/FinInstnId/BICFI"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "MAP-AGT-01",
+     "layer": "L3",
+     "field": "CdtrAgt",
+     "expected": {
+      "ref": "CdtrAgt"
+     },
+     "actual": {
+      "out": "tx:CdtrAgt/FinInstnId/BICFI"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "MAP-AGT-01",
+     "layer": "L3",
+     "field": "InstgAgt",
+     "expected": {
+      "ref": "InstgAgt"
+     },
+     "actual": {
+      "out": "tx:InstgAgt/FinInstnId/BICFI"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "MAP-AGT-01",
+     "layer": "L3",
+     "field": "InstdAgt",
+     "expected": {
+      "ref": "InstdAgt"
+     },
+     "actual": {
+      "out": "tx:InstdAgt/FinInstnId/BICFI"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "MAP-ACCT-01",
+     "layer": "L3",
+     "field": "DbtrAcct",
+     "expected": {
+      "ref": "DbtrAcct"
+     },
+     "actual": {
+      "out": "tx:DbtrAcct/Id/Othr/Id"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "MAP-ACCT-01",
+     "layer": "L3",
+     "field": "CdtrAcct",
+     "expected": {
+      "ref": "CdtrAcct"
+     },
+     "actual": {
+      "out": "tx:CdtrAcct/Id/Othr/Id"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "MAP-PURP-01",
+     "layer": "L3",
+     "field": "Purp/Cd",
+     "expected": {
+      "ref": "Purp"
+     },
+     "actual": {
+      "out": "tx:Purp/Cd"
+     }
+    },
+    {
+     "type": "decimal_equals",
+     "rule_id": "MAP-AMT-01",
+     "layer": "L3",
+     "field": "IntrBkSttlmAmt",
+     "amount": {
+      "out": "tx:IntrBkSttlmAmt"
+     },
+     "currency": {
+      "out_attr": [
+       "tx:IntrBkSttlmAmt",
+       "Ccy"
+      ]
+     },
+     "expected_amount": {
+      "ref": "Amount"
+     },
+     "expected_currency": {
+      "ref": "Ccy"
+     }
+    }
+   ]
+  },
+  {
+   "name": "loss",
+   "derive": true,
+   "checks": [
+    {
+     "type": "preserved",
+     "rule_id": "MAP-NAME-01",
+     "layer": "L4",
+     "field": "Dbtr/Nm",
+     "expected": {
+      "ref": "DbtrNm"
+     },
+     "actual": {
+      "fn": "or",
+      "args": [
+       {
+        "out": "tx:Dbtr/Nm"
+       },
+       ""
+      ]
+     }
+    },
+    {
+     "type": "preserved",
+     "rule_id": "MAP-NAME-01",
+     "layer": "L4",
+     "field": "Cdtr/Nm",
+     "expected": {
+      "ref": "CdtrNm"
+     },
+     "actual": {
+      "fn": "or",
+      "args": [
+       {
+        "out": "tx:Cdtr/Nm"
+       },
+       ""
+      ]
+     }
+    },
+    {
+     "type": "preserved",
+     "rule_id": "MAP-ADR-01",
+     "layer": "L4",
+     "field": "Dbtr/PstlAdr",
+     "expected": {
+      "ref": "DbtrAdr"
+     },
+     "actual": {
+      "out_all": "tx:Dbtr/PstlAdr/AdrLine"
+     }
+    },
+    {
+     "type": "preserved",
+     "rule_id": "MAP-ADR-01",
+     "layer": "L4",
+     "field": "Cdtr/PstlAdr",
+     "expected": {
+      "ref": "CdtrAdr"
+     },
+     "actual": {
+      "out_all": "tx:Cdtr/PstlAdr/AdrLine"
+     }
+    },
+    {
+     "type": "preserved",
+     "rule_id": "MAP-RMT-01",
+     "layer": "L4",
+     "field": "RmtInf",
+     "expected": {
+      "ref": "Remittance"
+     },
+     "actual": {
+      "fn": "join",
+      "args": [
+       {
+        "concat": [
+         {
+          "out_all": "tx:RmtInf/Ustrd"
+         },
+         {
+          "out_all": "tx:RmtInf/Strd/AddtlRmtInf"
+         }
+        ]
+       },
+       ""
+      ]
+     },
+     "stuffing": {
+      "rule_id": "INV-LOSS-02",
+      "min_len": 8,
+      "exclude": [
+       "Ustrd",
+       "AddtlRmtInf"
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "replay": {
+  "layer": "L5",
+  "ledger": "ledger",
+  "statuses": "statuses_by_uetr",
+  "max_settlements": 1,
+  "key_display_len": 8,
+  "final_status": "ACSC",
+  "intermediate": {
+   "ACSP": "RPL-04"
+  },
+  "settled_twice_rule": "RPL-01",
+  "uncorrelated_rule": "RPL-05",
+  "final_status_rule": "RPL-05",
+  "scenarios": [
+   "duplicate_response",
+   "reorder_responses"
+  ]
+ },
+ "inputs": {
+  "base": {
+   "msg_type": "CT01",
+   "sender_ref": "LGW20261102999001",
+   "e2e_ref": "E2E-999001",
+   "txn_id": "TX20261102999001",
+   "uetr": "3f1c2a9e-7b4d-4e8a-9c21-5d6e7f809a1b",
+   "value_date": "20261102",
+   "amount_minor": 125000,
+   "currency": "JPY",
+   "debtor": {
+    "name": "Sato Aoi",
+    "address": [
+     "1-2 Chuo Ward"
+    ],
+    "account": "1234567",
+    "bic": "BKAAJPJTXXX"
+   },
+   "creditor": {
+    "name": "Seto Ceramics",
+    "address": [],
+    "account": "7654321",
+    "bic": "CNTRJPJTXXX"
+   },
+   "remittance": [
+    "INVOICE20261102 SUPPLY 4471 ORDER77"
+   ],
+   "charge_code": "SHA",
+   "purpose": null
+  },
+  "resend_change": "amount_minor",
+  "fields": {
+   "amount_minor": {
+    "type": "int",
+    "min": 1,
+    "max": 999999999999,
+    "rules": [
+     "V-01",
+     "MAP-AMT-01",
+     "UR-03"
+    ]
+   },
+   "currency": {
+    "type": "enum",
+    "values": [
+     "JPY"
+    ],
+    "invalid": [
+     "USD",
+     "EUR"
+    ],
+    "rules": [
+     "V-01",
+     "UR-02"
+    ]
+   },
+   "value_date": {
+    "type": "date",
+    "valid": [
+     "20240229",
+     "20261231"
+    ],
+    "invalid": [
+     "20250229",
+     "20261301",
+     "2026110"
+    ],
+    "rules": [
+     "V-01",
+     "MAP-DT-01"
+    ]
+   },
+   "e2e_ref": {
+    "type": "text",
+    "min_len": 1,
+    "max_len": 35,
+    "charsets": [
+     "ascii"
+    ],
+    "rules": [
+     "MAP-ID-01"
+    ]
+   },
+   "debtor.name": {
+    "type": "text",
+    "min_len": 1,
+    "max_len": 140,
+    "charsets": [
+     "ascii",
+     "halfwidth-kana",
+     "fullwidth-kana",
+     "latin-accented"
+    ],
+    "rules": [
+     "V-01",
+     "MAP-NAME-01"
+    ]
+   },
+   "creditor.name": {
+    "type": "text",
+    "min_len": 1,
+    "max_len": 140,
+    "charsets": [
+     "ascii",
+     "halfwidth-kana",
+     "fullwidth-kana",
+     "latin-accented"
+    ],
+    "rules": [
+     "V-01",
+     "MAP-NAME-01"
+    ]
+   },
+   "debtor.account": {
+    "type": "digits",
+    "len": 7,
+    "rules": [
+     "V-01",
+     "MAP-ACCT-01"
+    ]
+   },
+   "creditor.account": {
+    "type": "digits",
+    "len": 7,
+    "rules": [
+     "V-01",
+     "MAP-ACCT-01"
+    ]
+   },
+   "creditor.bic": {
+    "type": "pattern",
+    "valid": [
+     "CNTRJPJT",
+     "CNTRJPJTXXX"
+    ],
+    "invalid": [
+     "CNTR",
+     "cntrjpjtxxx",
+     "CNTRJPJTXX"
+    ],
+    "rules": [
+     "V-01",
+     "MAP-AGT-01"
+    ]
+   },
+   "debtor.address": {
+    "type": "list",
+    "min_items": 0,
+    "max_items": 7,
+    "rules": [
+     "MAP-ADR-01"
+    ]
+   },
+   "debtor.address[]": {
+    "type": "text",
+    "min_len": 0,
+    "max_len": 70,
+    "charsets": [
+     "ascii",
+     "fullwidth-kana"
+    ],
+    "rules": [
+     "MAP-ADR-01"
+    ]
+   },
+   "remittance": {
+    "type": "list",
+    "min_items": 0,
+    "max_items": 15,
+    "rules": [
+     "V-01",
+     "MAP-RMT-01",
+     "UR-05"
+    ]
+   },
+   "charge_code": {
+    "type": "enum",
+    "values": [
+     "SHA",
+     "OUR",
+     "BEN"
+    ],
+    "invalid": [
+     "XXX"
+    ],
+    "rules": [
+     "V-01",
+     "MAP-CHG-01"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+  "currency": "JPY",
+  "deployment_profile_id": "JP-*",
+  "remittance_line_length": 35,
+  "bank_id": "bank-a",
+  "participant_id": "P-7F3A",
+  "display_name": "Bank-A",
+  "profile_version": "2026.11.1",
+  "remittance_max_lines": 4,
+  "legacy_charset": "ascii",
+  "bic": "BKAAJPJTXXX",
+  "gateway_build": "gw-a-2.1",
+  "available_gateway_builds": [
+    "gw-a-2.1"
+  ],
+  "failover_seconds": 20,
+  "secondary_capacity_tps": 150,
+  "fallback_capacity_tps": 160,
+  "sim_environments": [
+    "sim-bank-a-01"
+  ],
+  "sensitive_terms": [
+    "Kitakami Fisheries"
+  ]
+}

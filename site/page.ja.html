@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>移行してよいかを、証拠で決める：4つの境界による設計パターン</title>
+<meta name="description" content="多くの組織が一斉に切り替える移行で、準備ができたかを証拠で判断するための設計パターンを提案するホワイトペーパーです。既存手法との差、Azureでの実装、結果と限界、代替案、使いどころをまとめています。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="移行してよいかを、証拠で決める：4つの境界による設計パターン">
+<meta property="og:description" content="多くの組織が一斉に切り替える移行で、準備ができたかを証拠で判断するための設計パターンを提案するホワイトペーパーです。既存手法との差、Azureでの実装、結果と限界、代替案、使いどころをまとめています。">
+<meta property="og:image" content="https://ks6088ts-labs.github.io/verification-factory/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<div class="bar">
+<span>検証ファクトリー：ホワイトペーパー</span>
+<label class="switch"><input type="checkbox" id="theme-light" autocomplete="off"> ライト表示</label>
+<a href="../" hreflang="en" lang="en" data-language="en">English</a>
+<a href="repo:">GitHub</a>
+</div>
+<header class="hero" style="background-image:url('{{asset:site/images/hero-wave.jpg}}')">
+<div class="inner">
+<div>
+<p class="kicker">ホワイトペーパー</p>
+<h1>移行してよいかを、証拠で決める<span>多くの組織が一斉に切り替える移行のための、4つの境界による設計パターン</span></h1>
+<dl class="meta">
+<div><dt>版</dt><dd>2026年12月29日</dd></div>
+<div><dt>読者</dt><dd>移行の可否を判断する方と、その試験を設計するアーキテクト。決済の知識は不要</dd></div>
+<div><dt>対象</dt><dd>架空の銀行2行が共同の決済ゲートウェイを入れ替える例。Azureで動かした参照実装と、合成データによる測定</dd></div>
+</dl>
+</div>
+<img src="{{asset:site/images/ring-unknown.webp}}" width="760" height="760" alt="中央の共用ゲートウェイに9つの銀行がつながっている。どの銀行にも「？」が付いていて、準備ができているかどうか分からない。">
+</div>
+<ul class="kpi">
+<li><b>{{kpi.defects_found}}／{{kpi.defects}}</b><span>意図的に仕込んだ欠陥を検出。正しい版の誤った拒否は{{kpi.false_rejects}}件</span></li>
+<li><b>{{kpi.forbidden_refused}}／{{kpi.forbidden}}</b><span>ほかの銀行と共有環境に対する、禁止された要求を拒否</span></li>
+<li><b>{{kpi.ai}}%対{{kpi.random}}%</b><span>新しい欠陥の検出率。AIの試験選びは無作為な選択に負けた</span></li>
+<li><b>不合格</b><span>12月27日にAzureで行った全体検証の総合判定。理由は6章に記載</span></li>
+</ul>
+</header>
+<div class="layout">
+<nav aria-label="目次">
+<p>目次</p>
+<ol>
+<li><a href="#summary">1. エグゼクティブサマリー</a></li>
+<li><a href="#problem">2. 解決したい課題</a></li>
+<li><a href="#gap">3. 既存の手法と残る課題</a></li>
+<li><a href="#pattern">4. 提案するパターン</a></li>
+<li><a href="#architecture">5. アーキテクチャと実装</a></li>
+<li><a href="#evidence">6. 証拠と結果</a></li>
+<li><a href="#tradeoffs">7. トレードオフと代替案</a></li>
+<li><a href="#fit">8. 向いている場合、向かない場合</a></li>
+<li><a href="#lessons">9. 得られた教訓</a></li>
+<li><a href="#conclusion">10. 結論</a></li>
+<li><a href="#references">参考文献</a></li>
+</ol>
+</nav>
+<main>
+<p class="notice">この文書のデータはすべて合成で、銀行も架空です。結果から分かるのは、設計した仕組みがこの条件で動いたかどうかまでで、実在の銀行での効果、工数の削減、規制への適合は示していません。</p>
+
+<section>
+<h2 id="summary">1. エグゼクティブサマリー</h2>
+<p>多くの組織が同じ仕組みへ一斉に移るとき、準備のできていない組織が1つあるだけで、全員に被害が及ぶことがあります。ところが、準備ができたかどうかは、日程や合格数の報告で判断されることが少なくありません。合格数だけを見ていると、期待値の誤り、試験の抜け、途中で止まった試験に気づけません。</p>
+<p class="claim">移行してよいかは、日程や合格数ではなく、4つの境界で守られた証拠で決めるべきです。</p>
+<ul class="cards">
+<li><b>1. 本番から切り離す</b><span>障害を防ぐための試験が、障害の原因にならないようにする</span></li>
+<li><b>2. AIに判定させない</b><span>独立した規則が判定し、同じ入力には同じ結果を返す</span></li>
+<li><b>3. 詳細を外に出さない</b><span>各組織が外に出すのは、署名付きの要約だけにする</span></li>
+<li><b>4. 固定した版を人が承認する</b><span>証拠が変わったら、承認を取り直す</span></li>
+</ul>
+<p>このパターンをAzureに実装し、架空の銀行2行が共同の決済ゲートウェイを入れ替える例で試しました。データの一部を失うゲートウェイを切り替え前に止め、ほかの銀行への禁止された要求もすべて拒否できました。一方で、途中で止まった試験が承認まで通ってしまう欠陥も見つかり、修正しています。</p>
+<p>設計に持ち帰れる点は3つあります。</p>
+<ol>
+<li><strong>境界は、AIへの指示文ではなく、ID、ネットワーク、サーバーで守ります。</strong>規則を破ろうとしても破れない場所に置くほど、AIや担当者の振る舞いに左右されにくくなります。</li>
+<li><strong>「不明」という状態は、承認の画面だけでなく、承認を受け付けるサーバーまで届けます。</strong>部品が個々に正しくても、受け渡しの途中で状態は失われます（<a href="#evidence">6章</a>）。</li>
+<li><strong>AIは、外しても判断が成り立つ位置に置きます。</strong>同じ試験数で比べると、AIによる試験選びは無作為な選択に及びませんでした。</li>
+</ol>
+</section>
+
+<section>
+<h2 id="problem">2. 解決したい課題</h2>
+<h3>2.1 業務の課題：準備状況を、日程と報告で判断している</h3>
+<div class="media">
+<img src="{{asset:site/images/ring-failed.webp}}" width="760" height="760" loading="lazy" alt="1つの銀行とのつながりで起きた障害が中央の共用ゲートウェイに及び、9つの銀行すべてが赤くなっている。">
+<div>
+<p>決済ゲートウェイは、銀行のシステムと全国の決済網の間で電文を変換して中継する仕組みです。小さな銀行は、1つを共同で使うことがあります。</p>
+<p>共用の仕組みで起きた障害は、広い範囲に及びます。2023年10月には、共用の接続機器の更新をきっかけに、<a href="https://www.zengin-net.jp/announcement/pdf/announcement_20231201.pdf">日本の10の金融機関で振込に障害が起き</a>ました。反対に、欧州中央銀行は2022年、利用者が試験を終える時間を確保するため、<a href="https://www.ecb.europa.eu/press/pr/date/2022/html/ecb.pr221020~432ea01228.en.html">新しい決済システムの稼働を4か月延期</a>しています。どちらも、本稿の設計が有効だという証拠ではありません。</p>
+</div>
+</div>
+<p>共同で行う移行には、判断を誤りやすくする条件が重なります。</p>
+<div class="scroll" role="region" aria-label="判断を誤りやすくする条件" tabindex="0"><table class="slim">
+<thead><tr><th>条件</th><th>問題になる理由</th></tr></thead>
+<tbody>
+<tr><th scope="row">障害の影響を共有する</th><td>1つの組織が切り替えに失敗しただけで、全員に影響が及び得る</td></tr>
+<tr><th scope="row">期限を動かせない</th><td>期限を外部が決めるため、「準備完了」と報告させる圧力がかかる</td></tr>
+<tr><th scope="row">知識が偏っている</th><td>旧システムの規則が、コード、設定、担当者の記憶に散らばっている</td></tr>
+<tr><th scope="row">試験の方法が違う</th><td>組織ごとに試験の方法が違い、結果を比べられない</td></tr>
+<tr><th scope="row">戻す手順を試していない</th><td>手順書はあるが、動くことも、負荷に耐えることも確かめていない</td></tr>
+</tbody></table></div>
+<p>しかも、間違いに気づいても、いつでも元に戻せるわけではありません。</p>
+<figure class="wide">
+<div class="timeline"><div class="before"><b>決済が確定する前</b>古いゲートウェイに戻せる</div><div class="point">確定</div><div class="after"><b>決済が確定した後</b>戻せない。記録を突き合わせ、進みながら直す</div></div>
+<figcaption>図1　切り替えた後にできること。戻せるうちに気づく必要があります。</figcaption>
+</figure>
+
+<h3>2.2 技術の課題：よくある方法では、条件を同時に満たせない</h3>
+<div class="scroll" role="region" aria-label="制約と、よくある方法で起きること" tabindex="0"><table>
+<thead><tr><th>制約</th><th>よくある方法</th><th>起きること</th></tr></thead>
+<tbody>
+<tr><th scope="row">形式は正しいまま、内容が変わる</th><td>スキーマで形式を検査する</td><td>内容の欠落に気づけない（図2）</td></tr>
+<tr><th scope="row">組織ごとに正解が違う</th><td>既定の設定で一律に判定する</td><td>正しいシステムが不合格になる。別の例では、<a href="repo:accelerator/docs/verification.md#4-参加者ごとにその参加者の設定で判定する">12件中8件が誤って不合格</a>になった</td></tr>
+<tr><th scope="row">詳細なデータを外に出せない</th><td>1か所に集めて比べる</td><td>データを外に出さないという条件に反する</td></tr>
+<tr><th scope="row">同じ判定を後から再現する</th><td>AIに合否を判定させる</td><td>答えが変わり得るため、監査で説明できない</td></tr>
+<tr><th scope="row">証拠は欠けたり、古くなったりする</th><td>合格数だけを報告する</td><td>未完了や期限切れが、合格に見える</td></tr>
+</tbody></table></div>
+<p>1つ目の制約は、次のような形で現れます。振込には、何の代金かを書いた説明文が付きます。試験したゲートウェイの1つは、この説明文を途中で切っていました。</p>
+<figure class="wide">
+<div class="letters">
+<div class="letter"><b>送った説明文</b><em>{{note.full_length}}文字</em><p class="mono">{{note.kept}}{{note.lost}}</p></div>
+<div class="through"><img src="{{asset:docs/images/icons/container-apps.svg}}" alt=""><b>新しいゲートウェイ</b></div>
+<div class="letter"><b>届いた説明文</b><em>{{note.kept_length}}文字</em><p class="mono">{{note.kept}}<s>{{note.lost}}</s></p></div>
+</div>
+<div class="checks"><p class="yes"><b>✓</b>形式の検査：合格</p><p class="nope"><b>✕</b>内容：{{note.lost_length}}文字が消えた。受取人には、何の代金か分からない</p></div>
+<figcaption>図2　実際に使った試験データの1つ（合成データ）。形式だけを見ていると、この欠陥に気づけません。</figcaption>
+</figure>
+
+<h3>2.3 答えるべき問い</h3>
+<p class="question">各組織の詳細なデータを見ずに、準備ができていない組織を見つけ、切り替えを止められるか。</p>
+</section>
+
+<section>
+<h2 id="gap">3. 既存の手法と残る課題</h2>
+<p>個々の対策には、すでに優れた指針があります。次の表は、2026年12月に確認した範囲で筆者が整理したもので、網羅的な調査ではありません。</p>
+<div class="scroll" role="region" aria-label="既存の指針と足りない点" tabindex="0"><table>
+<thead><tr><th>既存の指針</th><th>扱っていること</th><th>この課題で足りない点</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="https://learn.microsoft.com/azure/well-architected/operational-excellence/testing">テストの戦略</a><small>Azure Well-Architected Framework</small></th><td>テストの種類と優先順位、テスト自体の検証</td><td>正解が異なる組織どうしの結果を、詳細を見せ合わずに比べる方法</td></tr>
+<tr><th scope="row"><a href="https://learn.microsoft.com/dotnet/core/testing/mutation-testing">ミューテーションテスト</a><small>.NET</small></th><td>小さな誤りを入れて、テストが見逃すかどうかを調べる方法</td><td>見逃しのうち、テストの追加ではなく規則の決定が必要なものを、誰に渡すか</td></tr>
+<tr><th scope="row"><a href="https://learn.microsoft.com/azure/devops/pipelines/release/approvals/gates?view=azure-devops">デプロイゲート</a><small>Azure Pipelines</small></th><td>設定したゲートがすべて成功するまで、リリースを進めない仕組み</td><td>確認するよう設定していない事柄に気づく方法</td></tr>
+<tr><th scope="row"><a href="https://learn.microsoft.com/azure/architecture/ai-ml/guide/ai-agent-design-patterns">AIエージェントの設計パターン</a><small>Azure Architecture Center</small></th><td>エージェントの連携、反復の上限、エラーを隠さず伝えること</td><td>上限で止まったという事実を、業務の承認まで届ける方法</td></tr>
+<tr><th scope="row"><a href="https://learn.microsoft.com/azure/cloud-adoption-framework/migration/preparation-compatibility">移行の準備</a><small>Cloud Adoption Framework</small></th><td>準備完了の条件と、条件ごとに必要な証拠</td><td>「証拠がない」と「合格」を区別し、複数の組織で共有する方法</td></tr>
+</tbody></table></div>
+<p>いずれも、部品の使い方や守るべき原則は詳しく説明しています。ただ、確認した範囲では、<strong>複数の組織が詳細を見せ合わずに準備状況を比べ、その証拠を承認まで途切れずに届ける方法</strong>を、1つの型として示したものは見つかりませんでした。本稿が扱うのはこの部分です。</p>
+<p>なお、合格数が誤解を招く3つの原因と見分け方は、別の<a href="repo:accelerator/docs/white-paper.md">verigateのホワイトペーパー</a>で詳しく説明しています。</p>
+</section>
+
+<section>
+<h2 id="pattern">4. 提案するパターン</h2>
+<h3>4.1 判断の証拠を守る4つの境界</h3>
+<p>提案するのは、試験から承認までの間に4つの境界を置く設計です。境界ごとに、破ろうとしても破れない仕組みを割り当てます。「4つの境界」は、本稿で説明するための呼び名です。</p>
+<div class="scroll" role="region" aria-label="4つの境界" tabindex="0"><table class="wide-table">
+<thead><tr><th>境界</th><th>原則</th><th>守る仕組み</th><th>破れたときに起きること</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. 本番</th><td>本番を操作する経路、認証情報、ボタンを用意しない</td><td>接続先は模擬システムだけにし、インターネットへの通信を遮断する。障害の訓練は、人が発行した許可証の範囲に限る</td><td>障害を防ぐための試験が、障害を起こす</td></tr>
+<tr><th scope="row">2. 判定</th><td>合否は規則が決め、AIには期待値を見せない</td><td>判定サービスを、別のイメージと専用のIDで動かす。AIには、入力の型が決まったツールと使用量の上限だけを与える</td><td>試験を作る側が、合格も作れてしまう</td></tr>
+<tr><th scope="row">3. 共有</th><td>組織の外に出すのは、判断に必要な要約だけにする</td><td>組織ごとに環境、データ、鍵を分け、送る前に項目を検査して署名する</td><td>詳細が漏れる。または、送り主や内容を信頼できない</td></tr>
+<tr><th scope="row">4. 承認</th><td>固定した版の証拠を、人が承認する</td><td>サーバーが、権限、版、期限、準備状況を確かめる。変更があれば承認を無効にする</td><td>古い証拠や、終わっていない試験をもとに承認する</td></tr>
+</tbody></table></div>
+<p>3つ目の境界を越えるのは、次のような要約です。決済データも、試験1件ごとの記録も、銀行の中に残ります。</p>
+<figure class="wide">
+<div class="share">
+<div class="inside"><b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg>銀行の中に残るもの</b><ul><li>決済データ</li><li>試験1件ごとの記録</li><li>設定と、古いシステムの資料</li></ul></div>
+<div class="receipt"><b>署名付きの要約（銀行B）</b><dl><div><dt>必須試験</dt><dd>{{kpi.mandatory}}件中{{kpi.bank_b_passed}}件合格</dd></div><div><dt>状態</dt><dd class="nope">準備未完了</dd></div><div><dt>理由</dt><dd>必須試験に不合格</dd></div></dl></div>
+<div class="board"><b>変更委員会</b><span>全行が準備完了のときだけ、サーバーが承認を受け付ける</span></div>
+</div>
+<figcaption>図3　銀行の外に出るもの。このほか、切り替え中は、許可された集計値だけを監視のために送ります。</figcaption>
+</figure>
+
+<h3>4.2 AI、規則、人の分担</h3>
+<p>作業を誰に任せるかは、<strong>結果が毎回同じで、監査に耐える必要があるか</strong>という問いで決めます。必要があれば規則か人が受け持ち、なければAIに手伝わせることができます。</p>
+<ul class="roles">
+<li class="ai"><b>AIが探す</b><span>古い仕組みの説明、追加の試験の選択、報告の下書き</span><em>合否も承認も決められない</em></li>
+<li class="rule"><b>規則が判定する</b><span>すべての出力の検査、準備状況の判定、アラート</span><em>切り替えの承認はできない</em></li>
+<li class="man"><b>人が決める</b><span>説明の確認、証拠の受理、切り替えの承認</span><em>準備不足の銀行があると、承認できない</em></li>
+</ul>
+
+<h3>4.3 「不明」を、合格とも不合格とも分けて扱う</h3>
+<p>証拠が欠けている状態は、不合格とは違います。まして合格ではありません。そこで、準備状況を3つの値に分け、次の順に当てはめます。</p>
+<figure class="wide">
+<ol class="flow three"><li class="nope"><b>準備未完了</b>必須の試験や訓練が不合格、または証拠が却下された</li><li class="unk"><b>不明</b>試験や確認が終わっていない。または、版、期限、署名のどれかを確かめられない</li><li class="yes"><b>準備完了</b>どちらにも当てはまらない。人が承認、保留、却下から選ぶ</li></ol>
+<figcaption>図4　準備状況の決め方。矢印の順に確かめ、最初に当てはまったものを採用します。「準備未完了」と「不明」では承認できません。</figcaption>
+</figure>
+
+<h3>4.4 ほかの移行への読み替え</h3>
+<p>決済は題材の1つです。同じ構造の移行であれば、言葉を読み替えて使えます。</p>
+<div class="scroll" role="region" aria-label="ほかの移行への読み替え" tabindex="0"><table>
+<thead><tr><th>一般的な言葉</th><th>この例</th><th>受発注をAPIに移す</th><th>顧客APIの版を上げる</th></tr></thead>
+<tbody>
+<tr><th scope="row">参加者</th><td>銀行</td><td>取引先</td><td>顧客企業</td></tr>
+<tr><th scope="row">入れ替える共通の仕組み</th><td>決済ゲートウェイ</td><td>注文API</td><td>顧客API</td></tr>
+<tr><th scope="row">参加者ごとの設定</th><td>銀行ごとの設定</td><td>通貨の小数桁、明細の上限</td><td>姓名の順序、状態の対応表</td></tr>
+<tr><th scope="row">形式は正しいが、内容が違う例</th><td>説明文が途中で切れる</td><td>郵便番号の先頭の0が消える</td><td>長い名前が切れる</td></tr>
+<tr><th scope="row">戻せなくなる時点</th><td>決済の確定</td><td>規則の責任者と決める</td><td>規則の責任者と決める</td></tr>
+</tbody></table></div>
+<p class="fine">受発注と顧客APIで試したのは、手元の環境での判定の仕組みだけです。基盤全体を決済以外で動かしたことはありません。</p>
+</section>
+
+<section>
+<h2 id="architecture">5. アーキテクチャと実装</h2>
+<h3>5.1 全体構成</h3>
+<p>銀行ごとに同じ構成の環境をAzureに置き、試験と判定をその中で済ませます。共有の環境に届くのは、署名付きの要約と、切り替え中の集計値だけです。図の番号は、1回の試験が進む順番を表します。</p>
+<figure class="wide">
+<div class="arch">
+<div class="row three">
+<div class="node man"><div class="name"><img src="{{asset:docs/images/icons/entra-id.svg}}" alt=""><b>人</b></div><span>自分の役割でサインインする</span><small>Microsoft Entra ID</small></div>
+<div class="node gray"><div class="name"><img src="{{asset:docs/images/icons/github.svg}}" alt=""><b>コードと配置</b></div><span>GitHub Actionsが変更を検査する</span><small>作業端末からazdとTerraformで配置</small></div>
+<div class="node no"><div class="name"><b>本番の決済</b></div><span>接続も認証情報もない</span><small>この基盤の対象外</small></div>
+</div>
+<div class="azure"><p class="tag">Azure 東日本リージョン</p>
+<div class="net"><p class="tag">閉域ネットワーク：データはプライベートエンドポイントの内側、インターネットへの外向き通信は遮断</p>
+<div class="sides">
+<div class="banks">
+<div class="bank"><p class="tag">銀行A：専用の環境</p>
+<div class="parts">
+<div class="node gray to-right"><i class="num">1</i><div class="name"><img src="{{asset:docs/images/icons/container-apps.svg}}" alt=""><b>銀行のポータル</b></div><span>開始、確認、送信</span><small>Container Apps</small></div>
+<div class="node gray to-right"><div class="name"><img src="{{asset:docs/images/icons/storage-queue.svg}}" alt=""><b>キュー</b></div><span>実行の依頼をためる</span><small>Azure Storage</small></div>
+<div class="node ai to-down"><i class="num">2</i><div class="name"><img src="{{asset:docs/images/icons/container-apps.svg}}" alt=""><b>試験ジョブ</b></div><span>試験とAIエージェント</span><small>Container Appsジョブ</small></div>
+<div class="node gray to-up"><i class="num">4</i><div class="name"><img src="{{asset:docs/images/icons/key-vault.svg}}" alt=""><b>署名の鍵</b></div><span>証拠と要約に署名</span><small>Azure Key Vault</small></div>
+<div class="node gray"><div class="name"><img src="{{asset:docs/images/icons/sql-database.svg}}" alt=""><b>実行のデータ</b></div><span>状態と証拠を保存</span><small>Azure SQL、Blob Storage</small></div>
+<div class="node rule"><i class="num">3</i><div class="name"><img src="{{asset:docs/images/icons/container-apps.svg}}" alt=""><b>判定</b></div><span>規則を当てはめる</span><small>Container Apps、専用ID</small></div>
+</div></div>
+<div class="bank small"><p class="tag">銀行B：同じ構成で、データ、鍵、IDは別</p></div>
+</div>
+<div class="export"><b>署名付きの<br>要約だけ</b><small>切り替え中は<br>集計値も</small></div>
+<div class="bank shared"><p class="tag">連合：銀行が共有する環境</p>
+<div class="stackv">
+<div class="node man"><i class="num">5</i><div class="name"><img src="{{asset:docs/images/icons/container-apps.svg}}" alt=""><b>準備状況と承認</b></div><span>規則が確かめ、人が決める</span><small>Container Apps</small></div>
+<div class="node gray"><div class="name"><img src="{{asset:docs/images/icons/sql-database.svg}}" alt=""><b>記録</b></div><span>要約、投票、アラート</span><small>Azure SQL</small></div>
+<div class="node rule"><i class="num">6</i><div class="name"><img src="{{asset:docs/images/icons/container-apps.svg}}" alt=""><b>監視</b></div><span>集計値を固定の規則で見る</span><small>Container Apps</small></div>
+</div></div>
+</div></div>
+<div class="row four">
+<div class="node ai"><div class="name"><img src="{{asset:docs/images/icons/azure-openai.svg}}" alt=""><b>AIモデル</b></div><span>エージェントだけが使う</span><small>Microsoft Foundry、同じ地域</small></div>
+<div class="node gray"><div class="name"><img src="{{asset:docs/images/icons/container-registry.svg}}" alt=""><b>イメージ</b></div><span>アプリと判定を分ける</span><small>Azure Container Registry</small></div>
+<div class="node gray"><div class="name"><img src="{{asset:docs/images/icons/monitor.svg}}" alt=""><b>ログとアラート</b></div><span>基盤の状態を見る</span><small>Azure Monitor</small></div>
+<div class="node gray"><div class="name"><img src="{{asset:docs/images/icons/policy.svg}}" alt=""><b>場所の制限</b></div><span>許可した地域だけ</span><small>Azure Policy</small></div>
+</div></div>
+</div>
+<ul class="legend"><li class="ai">AIが探す</li><li class="rule">規則が判定する</li><li class="man">人が決める</li><li class="gray">支える部品</li></ul>
+<figcaption>図5　Azureで動かした基盤の全体。試験するゲートウェイはシミュレーターです。評価用のジョブは省いています。</figcaption>
+</figure>
+<ol class="steps">
+<li><b>始める</b>担当者が、試験する新しいゲートウェイの版を選びます。</li>
+<li><b>試験する</b>AIが古いゲートウェイの動きを説明し、専門家が確認します。その後、{{kpi.mandatory}}件の必須試験、AIが選ぶ追加の試験、障害への対応の訓練を行います。</li>
+<li><b>判定する</b>独立したサービスが、すべての出力を固定の規則と照らし合わせます。AIに正解は見えません。</li>
+<li><b>署名して送る</b>銀行の監査担当が証拠を確認し、件数、状態、理由だけの要約を送ります。</li>
+<li><b>決める</b>変更委員会が、承認、保留、却下のどれかを選びます。</li>
+<li><b>監視する</b>模擬の切り替え中に異常が出たら、止めて、まだ選べる対応を示します。</li>
+</ol>
+
+<h3>5.2 境界とAzureサービスの対応</h3>
+<div class="scroll" role="region" aria-label="境界とAzureサービスの対応" tabindex="0"><table>
+<thead><tr><th>境界</th><th>主なAzureサービス</th><th>役割</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. 本番</th><td>仮想ネットワーク、ネットワークセキュリティグループ、プライベートエンドポイント</td><td>データを閉域に置き、外向きの通信を遮断する。本番への接続は作らない</td></tr>
+<tr><th scope="row">2. 判定</th><td>Container Apps、マネージドID、Azure Container Registry、Microsoft Foundry</td><td>判定サービスと、AIを使う試験ジョブとで、イメージとIDを分ける。モデルは同じ地域のものだけを使う</td></tr>
+<tr><th scope="row">3. 共有</th><td>Azure SQL、Blob Storage、Key Vault</td><td>銀行ごとに専用のものを置く。要約には、その銀行の鍵で署名する</td></tr>
+<tr><th scope="row">4. 承認</th><td>Microsoft Entra ID、共有環境のContainer AppsとAzure SQL</td><td>役割を確かめ、固定した版に対する投票と理由を記録する</td></tr>
+<tr><th scope="row">共通</th><td>Storageのキュー、Azure Monitor、Azure Policy</td><td>時間のかかる試験を画面から切り離す。基盤の状態を監視し、使える地域を制限する</td></tr>
+</tbody></table></div>
+<p>銀行に固有の判定規則は、プログラムではなく設定ファイルに書きます。規則を変えるときにコードを読む必要がなく、同じ判定の仕組みをほかの題材にも使えます。</p>
+
+<h3>5.3 コードの見取り図</h3>
+<p>ソースコードは<a href="repo:">GitHub</a>で公開しています（MITライセンス）。番号は図5と同じです。</p>
+<ul class="modules">
+<li><i class="num">1</i><b>銀行のポータル</b><span>試験の受付、確認、要約の送信</span><code><a href="repo:src/factory/web">src/factory/web/</a></code></li>
+<li><i class="num">2</i><b>試験の進行とAI</b><span>工程を順に進め、AIの役割を呼び出す</span><code><a href="repo:src/factory/orchestrator.py">orchestrator.py</a> <a href="repo:src/factory/agents">agents/</a></code></li>
+<li><i class="num">3</i><b>判定</b><span>規則を読み込み、合否を決める</span><code><a href="repo:src/factory/oracle">src/factory/oracle/</a></code></li>
+<li><i class="num">4</i><b>証拠と署名</b><span>記録をまとめ、鍵で署名する</span><code><a href="repo:src/factory/evidence.py">evidence.py</a> <a href="repo:src/factory/signing.py">signing.py</a></code></li>
+<li><i class="num">5</i><b>準備状況と承認</b><span>要約を確かめ、委員会の判断を受け付ける</span><code><a href="repo:src/factory/federation">src/factory/federation/</a></code></li>
+<li><i class="num">6</i><b>監視</b><span>切り替え中の集計値を見る</span><code><a href="repo:src/factory/monitor">src/factory/monitor/</a></code></li>
+<li><b>判定ライブラリ</b><span>決済に依存しない判定の仕組み（verigate）</span><code><a href="repo:accelerator">accelerator/</a></code></li>
+<li><b>試験の材料</b><span>試験、正解、銀行ごとの設定</span><code><a href="repo:kit">kit/</a> <a href="repo:golden">golden/</a> <a href="repo:banks">banks/</a></code></li>
+<li><b>Azureの構成</b><span>環境一式を作るTerraform</span><code><a href="repo:infra">infra/</a></code></li>
+<li><b>テスト</b><span>変更のたびに動く、AIを使わない検査</span><code><a href="repo:tests">tests/</a></code></li>
+<li><b>測定の記録</b><span>このページの数値の出どころ</span><code><a href="repo:docs/evidence/README.md">docs/evidence/</a></code></li>
+<li><b>要求と設計の理由</b><span>何を作るか、なぜそうしたか</span><code><a href="repo:docs/prd.md">PRD</a> <a href="repo:docs/adr/README.md">ADR</a></code></li>
+</ul>
+</section>
+
+<section>
+<h2 id="evidence">6. 証拠と結果</h2>
+<h3>6.1 境界ごとの結果</h3>
+<p>現在の版の4つの境界は、合成データを使った試験では設計どおりに働きました。ただし、12月12日の最初の実行では4つ目の境界に抜けがあり（6.3節）、どの結果にも条件があります。</p>
+<div class="scroll" role="region" aria-label="境界ごとの結果" tabindex="0"><table class="wide-table">
+<thead><tr><th>境界</th><th>確かめたこと</th><th>結果</th><th>条件と限界</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. 本番</th><td>インターネットへの通信を遮断できるか</td><td><a href="repo:docs/evidence/azure/EV-EGRESS.20261227.json">遮断中は2回とも接続できず</a>、一時的に許可した間だけ接続できた</td><td>1つのホストとポートだけで確認</td></tr>
+<tr><th scope="row">2. 判定</th><td>欠陥を見つけ、正しい版を誤って拒否しないか</td><td><a href="repo:docs/evidence/azure/EV-ORACLE.20261227.json">{{kpi.defects}}件中{{kpi.defects_found}}件を検出</a>。誤った拒否は{{kpi.false_rejects}}件で、3回とも同じ判定</td><td>欠陥と規則を同じ作者が書いた。未知の欠陥を見つけられる根拠にはならない</td></tr>
+<tr><th scope="row">3. 共有</th><td>ほかの銀行や共有環境への禁止された要求を拒否するか</td><td><a href="repo:docs/evidence/azure/EV-ACCESS-CLOUD.20261227.json">{{kpi.forbidden}}件中{{kpi.forbidden_refused}}件を拒否</a></td><td>銀行Aからだけ試した。2行は同じテナントにある。集計値から個人や取引を推測できないかは未審査</td></tr>
+<tr><th scope="row">4. 承認</th><td>自己承認、AIによる承認、古い版の承認などを拒否するか</td><td><a href="repo:docs/evidence/azure/EV-APPROVAL.20261227.json">{{kpi.approval}}件中{{kpi.approval_ok}}件が期待どおり</a></td><td>1つのプロセス内での試験。Azure上では、1つのアカウントが全役割を兼ねた</td></tr>
+<tr><th scope="row">切り替え中の監視</th><td>異常に気づくまでの時間</td><td><a href="repo:docs/evidence/azure/EV-MONITOR-CLOUD.20261227.json">{{kpi.monitor_problems}}件の異常をすべて検出</a>。検出時間の95パーセンタイルは約{{kpi.monitor_p95_s}}秒で、誤報はなし</td><td>目標の約4分の1の負荷で測定</td></tr>
+</tbody></table></div>
+<p>12月25日の実行では、2行とも準備完了になり、<a href="repo:docs/evidence/azure/EV-CLOUD-E2E.20261225.json">切り替えの承認まで進みました</a>（1人の承認で足りるデモ用の設定）。ただし、この回に行ったのは通しの検証だけで、全体検証としては未完了です。また、12月12日と27日の<a href="repo:docs/evidence/azure/EV-RUN.20261227.json">全体検証の総合判定は不合格</a>です。理由は2つあります。1つは、アクセスの検査のうち、インターネット接続の1件が判定不能だったことです。もう1つは、一部の試験が途中で止まり、すべて完了することを前提にした検証スクリプトの期待と合わなかったことです。</p>
+
+<h3>6.2 問題のある切り替えを、データを見ずに止めた</h3>
+<p>説明文を切ったゲートウェイは、銀行Bの必須試験{{kpi.mandatory}}件のうち{{kpi.bank_b_failed}}件で不合格になりました。サーバーは承認を拒否しました。委員会に見えるのは状態と理由だけで、決済の中身は1件も見えません。</p>
+<figure class="wide"><img class="shot" src="{{asset:docs/images/ui-wave-not-ready.png}}" width="1280" height="860" loading="lazy" alt="委員会の画面。銀行Aは200件すべてに合格して準備完了、銀行Bは180件に合格、20件に不合格で準備未完了。まだ承認できないと表示されている。">
+<figcaption>図6　委員会の画面（手元の環境で表示、画面は英語）。</figcaption></figure>
+
+<h3>6.3 正しい部品の間で、「不明」が失われた</h3>
+<p>最も重要な発見は、失敗から得られました。2026年12月12日、銀行Bの修正版は{{kpi.mandatory}}件の必須試験すべてに合格しましたが、実行は途中で止まっていました。要約にそのことが書かれていなかったため、<a href="repo:docs/evidence/azure/EV-CLOUD-E2E-FIRST.20261212.json">承認できてしまいました</a>。証拠が足りなければ「不明」にするという規則はありましたが、足りないことが規則に伝わっていなかったのです。同じ日に、試験が終わったかどうかも要約に含めるように直しました。</p>
+<figure class="wide">
+<div class="cases">
+<p class="when">修正前</p>
+<ol class="flow four"><li class="unk">試験は未完了</li><li class="nope">要約に書かれない</li><li class="nope">「準備完了」と表示</li><li class="nope">承認が通った</li></ol>
+<p class="when">修正後</p>
+<ol class="flow four"><li class="unk">試験は未完了</li><li class="yes">要約に書かれる</li><li class="yes">「不明」と表示</li><li class="yes">承認を拒否した</li></ol>
+</div>
+<figcaption>図7　未完了の試験が、承認までどう伝わったか。修正後の動きは、12月12日と27日にAzureで確かめました。</figcaption>
+</figure>
+
+<h3>6.4 AIの効果と費用</h3>
+<div class="pair">
+<div><h4>AIの試験選びは、無作為な選択に負けた</h4>
+<div class="bars"><span>AIが選ぶ</span><div style="--v:{{kpi.ai}}"><i class="ai"></i><b>{{kpi.ai}}%</b></div><span>無作為に選ぶ</span><div style="--v:{{kpi.random}}"><i></i><b>{{kpi.random}}%</b></div></div>
+<p class="fine">新しい欠陥20個を見つけた割合です（<a href="repo:docs/evidence/azure/EV-HOLDOUT.20261227.json">記録</a>）。追加する試験の数はそろえました。無作為の値は計算値で、AIは小型モデル1つと指示1種類だけです。それ以前の比較では、AIを加えたほうが多く見つけた回もありましたが、その優位は続きませんでした。</p></div>
+<div><h4>費用は、見積もりの約2倍だった</h4>
+<p class="big"><b>{{kpi.cost}}</b>米ドル／日</p>
+<p class="fine">2行分の環境に対する、12月26日の請求額です（<a href="repo:docs/evidence/azure/EV-COST.20261227.json">記録</a>）。大きいのはコンテナーの{{kpi.cost_containers}}ドルとログの{{kpi.cost_logs}}ドルで、AIモデルは定価で1回の試験あたり数セントでした。人の作業、サポート、税は含みません。</p></div>
+</div>
+
+<h3>6.5 まだ示せていないこと</h3>
+<ul>
+<li>実在の銀行や、作者以外の人による利用</li>
+<li>Azureでの、別々の人による承認</li>
+<li>Azureでの、3つ以上の銀行</li>
+<li>決済以外の題材での、基盤全体の動作</li>
+<li>「試験が終わった」の厳密な定義（AIが最後の報告を出さなくても、終わったと数えることがある）</li>
+<li>工数の削減効果</li>
+</ul>
+</section>
+
+<section>
+<h2 id="tradeoffs">7. トレードオフと代替案</h2>
+<h3>7.1 全体の方法を比べる</h3>
+<div class="scroll" role="region" aria-label="方法の比較" tabindex="0"><table class="matrix">
+<thead><tr><th>方法</th><th>組織どうしを比べる</th><th>データを外に出さない</th><th>同じ結果を再現する</th></tr></thead>
+<tbody>
+<tr><th scope="row">手作業の試験を増やす</th><td class="nope">✕ できない</td><td class="yes">✓ できる</td><td class="nope">✕ できない</td></tr>
+<tr><th scope="row">試験データを1か所に集める</th><td class="yes">✓ できる</td><td class="nope">✕ できない</td><td class="yes">✓ できる</td></tr>
+<tr><th scope="row">AIに判定させる</th><td class="nope">✕ できない</td><td class="yes">✓ できる</td><td class="nope">✕ できない</td></tr>
+<tr class="chosen"><th scope="row">各組織で同じ試験を動かす（採用）</th><td class="yes">✓ できる</td><td class="yes">✓ できる</td><td class="yes">✓ できる</td></tr>
+</tbody></table></div>
+<p class="fine">測定ではなく、設計上の判断です。</p>
+
+<h3>7.2 主な決定と、採用しなかった案</h3>
+<div class="scroll" role="region" aria-label="主な決定と採用しなかった案" tabindex="0"><table class="wide-table">
+<thead><tr><th>決定</th><th>得られるもの</th><th>代償</th><th>採用しなかった案と理由</th></tr></thead>
+<tbody>
+<tr><th scope="row">試験、規則、評価をコードとして管理する</th><td>どの版でどの結果が出たかを、後から示せる</td><td>承認、状態、監視を自分で作り、保守する</td><td>中央のエージェント基盤：銀行の詳細が1か所に集まる。ローコード製品：処理される場所と総費用を確認しきれていない</td></tr>
+<tr><th scope="row">銀行ごとに環境と判定サービスを置く</th><td>銀行どうしを分離でき、AIから期待値が見えない</td><td>銀行が増えるたびに、環境一式と運用が増える</td><td>共用の判定サービス：安く単純だが、銀行を互いに分離するという条件に合わない</td></tr>
+<tr><th scope="row">規則が判定し、AIは入力だけを選ぶ</th><td>同じ入力に、同じ判定を返せる</td><td>人が規則を書き、保守する</td><td>AIによる判定：答えが変わり得る。別のモデルに採点させても、同じ偏りを持つおそれがある</td></tr>
+<tr><th scope="row">署名付きの要約だけを共有する</th><td>委員会が決済データを見なくて済む</td><td>要約に入れ忘れた事実は、失われる（6.3節）</td><td>詳細を集めた共有データベース：データを外に出せない</td></tr>
+<tr><th scope="row">証拠が欠けていたら保留する</th><td>欠けた証拠が、承認に変わらない</td><td>安全な移行まで待たせることがある。保留を解く担当者が必要になる</td><td>欠けた値を0や正常とみなす：問題を隠してしまう</td></tr>
+</tbody></table></div>
+<p>最後の代償は、実際に現れました。12月25日の夜（UTC）、監視からの報告が1件届かず、模擬の切り替えが止まりました。設計どおりの動作ですが、<a href="repo:docs/operations.md#81-要求1件の消失でウェーブが止まった事例">2日間、誰もアラートに対応しませんでした</a>。</p>
+
+<h3>7.3 長所と短所</h3>
+<div class="pair">
+<div><h4>長所</h4>
+<ul>
+<li>AIモデルを替えても、止めても、判定と承認の根拠は変わらない</li>
+<li>各組織の詳細を集めずに、同じ基準で比べられる</li>
+<li>承認した版、理由、承認者を後からたどれる</li>
+</ul></div>
+<div><h4>短所</h4>
+<ul>
+<li>規則の責任者を決め、規則を書いて保守する手間がかかる</li>
+<li>参加者の数に応じて、費用と運用が増える</li>
+<li>規則に書かれていない問題には気づけない</li>
+</ul></div>
+</div>
+</section>
+
+<section>
+<h2 id="fit">8. 向いている場合、向かない場合</h2>
+<div class="pair">
+<div class="choice good"><h3>向いている場合</h3>
+<ul>
+<li>複数の会社、拠点、テナントが、同じ仕組みへ移行する</li>
+<li>準備不足の参加者が、ほかの参加者に被害を及ぼし得る</li>
+<li>参加者ごとに設定が違い、正しい出力も異なる</li>
+<li>形式が正しくても、内容が欠けたり変わったりする</li>
+<li>詳細なデータを1か所に集められない</li>
+<li>承認した人が、後から判断を説明する必要がある</li>
+</ul></div>
+<div class="choice bad"><h3>向かない場合</h3>
+<ul>
+<li>形式の検査と少数の契約テストで、起こり得る問題を見つけられる</li>
+<li>何が正しい出力かを決める責任者がいない</li>
+<li>1つのチームが、すべての変更に責任を持っている</li>
+<li>自由記述の文章や、AIの出力の品質を判定したい</li>
+<li>テーブル全体の件数や合計を突き合わせたい</li>
+</ul></div>
+</div>
+<h3>始める前に必要なもの</h3>
+<ul>
+<li>規則ごとの責任者と、変更を認める手順</li>
+<li>信頼できる版の出力の記録と、設定の異なる参加者が2者以上</li>
+<li>事前に合意した合格基準と、戻せなくなる時点</li>
+<li>承認者と、保留を解く担当者</li>
+</ul>
+<h3>必要な分だけ採用する</h3>
+<p>3つの層は別々に使えます。知りたいことに答えられる、最も小さい層から始めてください。</p>
+<div class="scroll" role="region" aria-label="採用できる3つの層" tabindex="0"><table>
+<thead><tr><th>層</th><th>選ぶとき</th><th>必要なもの</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="repo:docs/reuse.md">方法</a></th><td>手持ちのツールのまま、判断のしかたを改善したい</td><td>4つの境界についての合意と、規則の責任者</td></tr>
+<tr><th scope="row"><a href="repo:accelerator/README.md">verigate</a></th><td>規則による判定と、境界値の試験が必要</td><td>Python 3.13。クラウドとAIは不要</td></tr>
+<tr><th scope="row"><a href="repo:infra/DEPLOY.md">Azure参照実装</a></th><td>参加者を互いに分離したまま、結果を比べたい</td><td>Azureサブスクリプション、デプロイの権限、役割ごとのアカウント。決済以外で使うには改修が必要</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2 id="lessons">9. 得られた教訓</h2>
+<h3>9.1 設計と開発の教訓</h3>
+<p>1人で進めた1つのプロジェクトから得た教訓です。作業時間は記録していないため、AIで開発が速くなったとは言えません。</p>
+<div class="lessons">
+<article class="lesson">
+<h4><span>1</span>コードより先に、合格基準を書く</h4>
+<div class="mini"><p class="cap">アラートが出るまでの時間</p><div class="race"><span>最初</span><div><i class="nope" style="width:100%"></i><b>26.7秒</b></div><span>目標</span><div><i style="width:19%"></i><b>5秒</b></div><span>現在</span><div><i class="yes" style="width:4%"></i><b>{{kpi.monitor_p95_s}}秒</b></div></div></div>
+<p>課題と基準を文章にしておくと、AIは早い段階から役に立ちました。最初の監視は目標に届きませんでしたが、目標は下げずに設計を変えました。現在の値は、目標の4分の1の負荷で測ったものです。</p>
+<p class="next"><b>次にすること</b>課題と合格基準を1枚にまとめ、先に合意する。</p>
+</article>
+<article class="lesson">
+<h4><span>2</span>AIに決めさせないことを決める</h4>
+<div class="mini"><div class="say"><p class="ai"><b>AIの報告</b>「基準を満たす」</p><p class="rule"><b>規則の判定</b>不合格のまま</p></div></div>
+<p>あるとき、AIが20件不合格の試験を「合格基準を満たす」と報告し、その報告は受理されました。それでも判定は変わりませんでした。同じ入力に同じ答えが必要な仕事は、規則に任せていたからです。</p>
+<p class="next"><b>次にすること</b>AIに任せない判断を一覧にし、指示文ではなくコードで守る。</p>
+</article>
+<article class="lesson">
+<h4><span>3</span>具体例を1つ作り、汎用化は後にする</h4>
+<div class="mini"><ol class="flow three"><li class="gray">決済だけのコード</li><li class="gray">規則を設定に移す</li><li class="gray">ほかの題材でも試す</li></ol></div>
+<p>最初は、決済だけを判定する{{kpi.judge_lines}}行のコードでした。銀行を増やすたびにコードが必要だと分かってから、規則を設定に移しました。以前の判定{{kpi.parity}}件がすべて一致することを、安全網にしました。</p>
+<p class="next"><b>次にすること</b>汎用化を頼む前に、動いている版の結果を保存する。</p>
+</article>
+<article class="lesson">
+<h4><span>4</span>自分の理解を守る</h4>
+<div class="mini"><div class="say"><p class="gray"><b>やり直せる作業</b>理解は後からでもよい</p><p class="man"><b>取り消せない決定</b>理解が先に必要</p></div></div>
+<p>決済の知識がなく、AIの説明が正しいかを判断できないことがありました。足かせになったのは、作る速さではなく理解する速さです。「何を解決するものか」「どういう構造か」を先に聞くと、理解が進みました。</p>
+<p class="next"><b>次にすること</b>分かっていないことと、答えられる人を書き出す。</p>
+</article>
+</div>
+<p>コード、テスト、Terraform、文章の多くは、GitHub Copilotが下書きしました。開発でも、AI、自動の検査、人の分担は、提案したパターンと同じにしています。</p>
+<figure class="wide">
+<ol class="flow five"><li class="man"><b>決める</b>課題、合格基準、AIに任せないこと</li><li class="ai"><b>作る</b>コード、テスト、Terraform</li><li class="rule"><b>検査する</b>テスト、型、セキュリティ</li><li class="gray"><b>Azureで動かす</b>失敗も記録に残す</li><li class="man"><b>学ぶ</b>設計を直す。合格基準は下げない</li></ol>
+<figcaption>図8　開発の進め方。検査で不合格なら「作る」に戻り、学んだことは次の「決める」に生かします。色の意味は図5と同じです。</figcaption>
+</figure>
+
+<h3>9.2 試験と運用の教訓</h3>
+<div class="scroll" role="region" aria-label="試験と運用の教訓" tabindex="0"><table class="wide-table">
+<thead><tr><th>教訓</th><th>起きたこと</th><th>次にすること</th></tr></thead>
+<tbody>
+<tr><th scope="row">状態は、部品の受け渡しで失われる</th><td>規則は個別のテストに合格していたが、未完了の試験が承認まで通った</td><td>試験を1つわざと止め、承認が拒否されるまでを1つのテストで確かめる</td></tr>
+<tr><th scope="row">成功を数えるコードにも、テストが必要</th><td>HTTP 500を「拒否できた」と数えていた。常に合格を返す検査もあった</td><td>検査にエラー、タイムアウト、空の入力を与え、先に不合格になることを確かめる</td></tr>
+<tr><th scope="row">手元の試験では、基盤の問題は見つからない</th><td>閉域の接続、サインインの同意、SQLの方言の問題は、クラウドで初めて見つかった</td><td>小さな範囲で早めに、実際の基盤で最初から最後まで動かす</td></tr>
+<tr><th scope="row">ログにも費用がかかる</th><td>ログの量を見積もらず、請求額が見積もりの約2倍になった</td><td>ログの量を見積もり、最初の丸1日分を請求額と比べる</td></tr>
+<tr><th scope="row">担当者のいないアラートは、記録でしかない</th><td>アラートは出たが、対応した人がいなかった</td><td>利用者に最も近い信号を監視し、対応する人を決める</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2 id="conclusion">10. 結論</h2>
+<p>共同で行う移行では、準備状況の証拠そのものを設計の対象にする必要があります。本稿では、本番から切り離すこと、AIに判定させないこと、詳細を外に出さないこと、固定した版を人が承認することを、4つの境界として提案しました。</p>
+<p>合成データの範囲では、修正後の境界は拒否、検出、保留の役割を果たしました。使ったのは標準的なAzureのサービスで、目新しい部品はありません。工夫したのは、境界の引き方と、証拠を承認まで届ける経路です。</p>
+<h3>主張を見直す条件</h3>
+<p>次のことが観察されたら、主張を見直します。</p>
+<div class="scroll" role="region" aria-label="主張を見直す条件" tabindex="0"><table>
+<thead><tr><th>主張</th><th>誤りだと分かる観察</th><th>その場合の対応</th></tr></thead>
+<tbody>
+<tr><th scope="row">詳細を共有しなくても、共同で判断できる</th><td>委員会が負う責任に対して、要約の証拠では足りない</td><td>責任の分担と、証拠を受け入れる条件を見直す</td></tr>
+<tr><th scope="row">証拠が欠けたら保留するのが安全である</th><td>欠測や担当者の不在で、必要な移行が滞る</td><td>収集の方法、連絡先、期限を改善する。規則は緩めない</td></tr>
+<tr><th scope="row">この構成を運用し続けられる</th><td>状態、承認、監視が複雑になり、担当者の手に負えない</td><td>専用の製品と比べ、必要なものだけを加える</td></tr>
+</tbody></table></div>
+<h3>最初の一歩</h3>
+<p>始めるのに、この基盤は必要ありません。APIかメッセージを1種類と、設定の異なる参加者を2者選びます。</p>
+<ol>
+<li>規則を1つずつ1文で書き、変更してよい人を決める</li>
+<li>参加者ごとの設定で判定し、件数、状態、理由だけを共有する</li>
+<li>試験を1つ途中で止め、承認が拒否されることを確かめる</li>
+</ol>
+<p class="question">直近の承認の根拠になった試験が、もし途中で止まっていたら、気づけたでしょうか。</p>
+</section>
+
+<section>
+<h2 id="references">参考文献</h2>
+<h3>公式文書と公開事例</h3>
+<ul class="refs">
+<li>Azure Well-Architected Framework, <a href="https://learn.microsoft.com/azure/well-architected/operational-excellence/testing">Architecture strategies for testing</a></li>
+<li>Azure Architecture Center, <a href="https://learn.microsoft.com/azure/architecture/ai-ml/guide/ai-agent-design-patterns">AI agent orchestration patterns</a></li>
+<li>Cloud Adoption Framework, <a href="https://learn.microsoft.com/azure/cloud-adoption-framework/migration/preparation-compatibility">Migration preparation</a></li>
+<li>Azure Pipelines, <a href="https://learn.microsoft.com/azure/devops/pipelines/release/approvals/gates?view=azure-devops">Deployment gates concepts</a></li>
+<li>.NET, <a href="https://learn.microsoft.com/dotnet/core/testing/mutation-testing">Mutation testing</a></li>
+<li>全国銀行資金決済ネットワーク、NTTデータ、<a href="https://www.zengin-net.jp/announcement/pdf/announcement_20231201.pdf">全銀システムの障害に関する報告</a>（2023年12月1日）</li>
+<li>European Central Bank, <a href="https://www.ecb.europa.eu/press/pr/date/2022/html/ecb.pr221020~432ea01228.en.html">Eurosystem reschedules start of renewed wholesale payment system</a>（2022年10月20日）</li>
+</ul>
+<h3>このリポジトリの文書</h3>
+<ul class="refs">
+<li><a href="repo:docs/design.md">設計ガイド</a>：設計判断、代償、採用しなかった案</li>
+<li><a href="repo:docs/reuse.md">再利用ガイド</a>：自分の移行への当てはめ方</li>
+<li><a href="repo:accelerator/docs/white-paper.md">verigateのホワイトペーパー</a>：合格数が誤解を招く理由</li>
+<li><a href="repo:docs/research/implementation-approach-comparison.md">実装方式の比較</a>と<a href="repo:docs/research/payment-rail-cases.md">決済システムの移行事例</a></li>
+<li><a href="repo:docs/evidence/README.md">証拠索引</a>：測定の条件、結果、元の記録</li>
+<li><a href="repo:infra/README.md">Azureの構成図</a>と<a href="repo:docs/threat-model.md">脅威モデル</a></li>
+</ul>
+<p class="fine">このページは文書の解説です。内容が食い違う場合は、リポジトリの文書と証拠の記録を優先します。</p>
+</section>
+</main>
+</div>
+<footer>
+<p>データはすべて合成です。コードとこのページは、作者がAIの支援を受けて作成しました。第三者の専門家による査読は受けていません。 <a href="repo:LICENSE">MITライセンス</a> · 生成元のリビジョン：{{revision}}</p>
+</footer>
+</body>
+</html>

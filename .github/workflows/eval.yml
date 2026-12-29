@@ -1,0 +1,44 @@
+name: eval
+# Runs the evaluation harness INSIDE Azure (Container Apps Job in the VNet, in-country models). The GitHub runner
+# never receives model traffic or evidence payloads; it only starts the job and reports its status.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 18 * * 0"
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  eval:
+    # Scheduled runs need EVAL_JOB as a repository variable (environment variables are not visible to job `if`).
+    if: github.event_name == 'workflow_dispatch' || vars.EVAL_JOB != ''
+    runs-on: ubuntu-latest
+    # The polling loop below waits up to 120 minutes for the Container Apps Job.
+    timeout-minutes: 130
+    environment: capstone-cap6
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      JOB: ${{ vars.EVAL_JOB }}
+    steps:
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Start evaluation job and wait for completion
+        run: |
+          exe=$(az containerapp job start -g "$RG" -n "$JOB" --query name -o tsv)
+          for _ in $(seq 1 120); do
+            st=$(az containerapp job execution show -g "$RG" -n "$JOB" --job-execution-name "$exe" --query properties.status -o tsv)
+            echo "$exe: $st"
+            case "$st" in
+              Succeeded) exit 0 ;;
+              # Terminal without success: a stopped or degraded run produced no complete evidence.
+              Failed | Stopped | Degraded) exit 1 ;;
+            esac
+            sleep 60
+          done
+          exit 1

@@ -1,0 +1,84 @@
+{
+ "evidence_id": "EV-APPROVAL",
+ "requirements": [
+  "US-13",
+  "US-14",
+  "US-18",
+  "EV-READINESS"
+ ],
+ "purpose": "Readiness gating, segregation of duties, version binding and invalidation",
+ "eval_version": "2026.11.02-1",
+ "captured_at": "2026-11-02T08:55:00.637296+00:00",
+ "kit_version": "1.0.0",
+ "rule_version": "1.0.0",
+ "environment": "local",
+ "region": "japaneast",
+ "host": "caj-eval-redacted-env-5bym11n-pqptc",
+ "python": "3.13.18",
+ "container_app_job": "caj-eval-redacted-env",
+ "data": "synthetic only",
+ "cases": [
+  {
+   "case": "requester reviews own evidence",
+   "expected": "SelfApproval",
+   "actual": "SelfApproval",
+   "ok": true
+  },
+  {
+   "case": "agent identity approves",
+   "expected": "AgentApproval",
+   "actual": "AgentApproval",
+   "ok": true
+  },
+  {
+   "case": "snapshot creator approves own snapshot",
+   "expected": "SelfApproval",
+   "actual": "SelfApproval",
+   "ok": true
+  },
+  {
+   "case": "approve while Bank-B NotReady",
+   "expected": "NotReady",
+   "actual": "NotReady",
+   "ok": true
+  },
+  {
+   "case": "decision from stale page (old digest)",
+   "expected": "StaleVersion",
+   "actual": "StaleVersion",
+   "ok": true
+  },
+  {
+   "case": "hold with reason",
+   "expected": "accepted",
+   "actual": "accepted",
+   "ok": true
+  },
+  {
+   "case": "decide on snapshot invalidated by a new receipt",
+   "expected": "SnapshotInvalidated",
+   "actual": "SnapshotInvalidated",
+   "ok": true
+  },
+  {
+   "case": "approve when all Ready",
+   "expected": "accepted",
+   "actual": "accepted",
+   "ok": true
+  },
+  {
+   "case": "second approval of the same snapshot (concurrent/duplicate)",
+   "expected": "SnapshotInvalidated",
+   "actual": "SnapshotInvalidated",
+   "ok": true
+  },
+  {
+   "case": "receipt revoked after approval invalidates the approval",
+   "expected": "decision invalid",
+   "actual": "decision invalid",
+   "ok": true
+  }
+ ],
+ "note": "Local run with dev principals. The Azure run repeats the agent-identity case with a real managed identity (see EV-ACCESS-CLOUD).",
+ "verdict": "pass"
+}

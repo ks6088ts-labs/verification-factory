@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} · {{ portal_name }}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{{ prefix }}/static/app.css?v={{ static_version }}">
+<script src="{{ prefix }}/static/app.js?v={{ static_version }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{% include "_icons.html" %}
+<header class="top"><div class="bar">
+  <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2f6df0"/><path d="M7 11h9.5a4.5 4.5 0 0 1 0 9H13" fill="none" stroke="#bcd3ff" stroke-width="2.6" stroke-linecap="round"/><path d="M15 16l-4 4 4 4M20 12l2.5 2.5L27 9.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Migration &amp; Resilience Factory{% if portal_name not in portals|map(attribute=1) %} <span class="here">{{ portal_name }}</span>{% endif %}</div>
+  {% if portals %}<nav class="portals" aria-label="Portals (local)">{% for path, label in portals %}{% if label == portal_name %}<span aria-current="true">{{ label }}</span>{% else %}<a href="{{ path }}/">{{ label }}</a>{% endif %}{% endfor %}</nav>{% endif %}
+  <details class="account"><summary><span class="avatar" data-who="{{ principal.name[:1] }}" aria-hidden="true">{{ principal.name[:1] }}</span>{{ principal.name.split(" (")[0] }}{% if principal.is_agent %} · {{ principal.kind }}{% endif %}{% if nav %} · {{ roles_here|join(", ") or "no role here" }}{% endif %}</summary>
+  <div class="menu">
+    <div class="muted">Signed in as <b>{{ principal.name }}</b> ({{ principal.kind }})</div>
+    {% if principal.roles %}<div class="muted">All roles: {{ principal.roles|sort|join(", ") }}</div>{% endif %}
+    {% if dev_users %}<ul aria-label="Switch person (local only)">{% for key, u in dev_users.items() %}<li><a href="{{ login_path }}?user={{ key }}&amp;next={{ return_to|urlencode }}"{% if u.oid == principal.oid %} aria-current="true"{% endif %}><span class="avatar" data-who="{{ u.name[:1] }}" aria-hidden="true">{{ u.name[:1] }}</span>{{ u.name }}</a></li>{% endfor %}</ul>
+    <a href="{{ login_path }}">switch user page: who does what</a>{% endif %}
+  </div></details>
+  {% if nav %}<nav class="tabs" aria-label="Primary">{% for path, label in nav %}<a href="{{ prefix }}{{ path }}"{% if path == nav_current %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>{% endif %}
+</div>
+<div class="notice" role="note"><div>Synthetic data only · {{ settings.factory_country }} / {{ settings.factory_region }} · No production execution path: this product records human decisions and never switches or rolls back real payment flows.</div></div>
+{% if settings.factory_demo_single_user %}<div class="notice warn" role="alert"><div><b>Demo single-user mode:</b> segregation of duties between humans is waived (audited as SoDWaivedDemo) and new wave snapshots need one CAB approval. Agents still cannot approve. Not a valid governance configuration.</div></div>{% endif %}
+</header>
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

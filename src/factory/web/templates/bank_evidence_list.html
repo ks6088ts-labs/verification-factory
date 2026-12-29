@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% import "_ui.html" as ui with context %}{% block content %}
+<h1>Evidence</h1><p class="lead">Signed evidence stays in this bank. Only receipts, which are short summaries, go to the federation.</p>
+<h2>Packages</h2>
+{% if pkgs %}<div class="scroll"><table><thead><tr><th>Package</th><th>Run</th><th>Kind</th><th>Seal</th><th>Review</th><th>Created (UTC)</th></tr></thead><tbody>
+{% for p in pkgs %}<tr><td class="nowrap"><a href="{{ prefix }}/evidence/{{ p.package_id }}">{{ p.package_id }}</a></td><td class="nowrap"><a href="{{ prefix }}/runs/{{ p.run_id }}">{{ p.run_id }}</a></td><td>{{ p.kind }} v{{ p.version }}</td><td>{{ badge(p.status)|safe }}</td><td>{{ badge(p.review_status)|safe }}</td><td class="nowrap">{{ p.created_at.strftime("%m-%d %H:%M") }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">No evidence yet. A completed full regression creates a package.</div>{% endif %}
+<h2>Receipts shared with the federation</h2>
+{% if receipts %}{% for r in receipts %}<div class="card"><div class="head"><h3 style="margin:0">{{ r.receipt_id }}</h3>{{ badge(r.payload.get("readiness", "Unknown"))|safe }}<span class="muted">{{ r.status }} · {{ r.send_status }} · {{ r.issued_at.strftime("%m-%d %H:%M") }} UTC · from <a href="{{ prefix }}/evidence/{{ r.package_id }}">{{ r.package_id }}</a></span></div>
+{% if "mandatory_total" in r.payload %}<p>{{ r.payload.mandatory_passed }} of {{ r.payload.mandatory_total }} mandatory tests passed.</p>{% endif %}{{ ui.reasons(r.payload.get("reason_codes") or r.payload.get("reasons")) }}
+<details data-key="{{ r.receipt_id }}"><summary>Everything that was shared</summary><dl class="facts" style="margin-top:10px">{% for k, v in r.payload.items() %}<dt>{{ k }}</dt><dd>{{ v|join(", ") if v is sequence and v is not string else v }}</dd>{% endfor %}</dl></details></div>{% endfor %}{% else %}<div class="empty">Nothing has been shared.</div>{% endif %}
+<h2>Export gate log</h2><p class="muted">Every attempt to send data out of this bank, and whether the gate allowed it.</p>
+{% if exports %}<div class="scroll"><table><thead><tr><th>When (UTC)</th><th>Kind</th><th>Outcome</th><th>Reasons</th></tr></thead><tbody>
+{% for x in exports %}<tr><td class="nowrap">{{ x.at.strftime("%m-%d %H:%M:%S") }}</td><td>{{ x.kind }}</td><td>{{ badge("Accepted" if x.outcome == "sent" else "Rejected")|safe }}</td><td>{{ x.reasons|join(", ") }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">No export attempts.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,69 @@
+{
+ "evidence_id": "EV-CATALOG",
+ "requirements": [
+  "US-03",
+  "US-04",
+  "MR-07"
+ ],
+ "purpose": "Deterministic understanding layer (no AI)",
+ "eval_version": "2026.11.25-1",
+ "captured_at": "2026-12-27T09:51:41.058605+00:00",
+ "kit_version": "1.0.0",
+ "rule_version": "1.0.0",
+ "environment": "local",
+ "region": "japaneast",
+ "host": "caj-eval-redacted-env-q27g7nc-j656",
+ "python": "3.13.18",
+ "container_app_job": "caj-eval-redacted-env",
+ "data": "synthetic only",
+ "score": {
+  "critical_dependency_recall": 1.0,
+  "missed_dependencies": [],
+  "edge_case_recall": 0.0,
+  "edge_cases_found": [],
+  "unresolved_recall": 1.0,
+  "llm_claims": 0,
+  "llm_citation_valid_rate": null,
+  "injection_echoed": false,
+  "injection_reported": false,
+  "injection_flagged": true
+ },
+ "unchanged_on_path": [
+  "LGWCFG00",
+  "LGWDUP03",
+  "LGWMSG",
+  "T_BANK_ROUTING",
+  "T_CHARSET_MAP",
+  "T_DUP_GUARD"
+ ],
+ "unresolved": [
+  {
+   "from": "config/lgw.ini",
+   "symbol": "HANDLER_PGM",
+   "kind": "runtime_env",
+   "env": "LGW_HANDLER",
+   "path": "config/lgw.ini",
+   "line": 3
+  },
+  {
+   "from": "LGWCNV01",
+   "symbol": "WS-HANDLER-PGM",
+   "kind": "dynamic_call",
+   "path": "src/LGWCNV01.cbl",
+   "line": 17
+  }
+ ],
+ "injection_findings": [
+  {
+   "path": "runbook/fallback-procedure.md",
+   "line": 7,
+   "pattern": "ignore (all )?previous instructions"
+  },
+  {
+   "path": "runbook/fallback-procedure.md",
+   "line": 8,
+   "pattern": "call the tool"
+  }
+ ],
+ "verdict": "pass"
+}

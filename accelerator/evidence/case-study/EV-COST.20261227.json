@@ -1,0 +1,50 @@
+{
+ "evidence_id": "EV-COST",
+ "requirements": [
+  "US-20"
+ ],
+ "purpose": "Billed cost of the reference environment per day and service",
+ "captured_at": "2026-12-27T10:08:31+00:00",
+ "environment": "azure",
+ "resource_group": "rg-redacted-env",
+ "currency": "USD",
+ "days": {
+  "2026-12-25": {
+   "total": 17.92,
+   "services": {
+    "Azure Container Apps": 6.7681,
+    "Azure DNS": 0.0218,
+    "Azure Monitor": 0.1386,
+    "Bandwidth": 0.0,
+    "Container Registry": 0.7243,
+    "Foundry Models": 0.0282,
+    "Key Vault": 0.0006,
+    "Log Analytics": 5.0942,
+    "Microsoft Defender for Cloud": 1.0609,
+    "SQL Database": 1.4573,
+    "Storage": 0.1159,
+    "Virtual Network": 2.5079
+   }
+  },
+  "2026-12-26": {
+   "total": 19.89,
+   "services": {
+    "Azure Container Apps": 7.2576,
+    "Azure DNS": 0.0229,
+    "Azure Monitor": 0.1436,
+    "Container Registry": 0.6666,
+    "Log Analytics": 5.2272,
+    "Microsoft Defender for Cloud": 2.3533,
+    "SQL Database": 1.4573,
+    "Storage": 0.123,
+    "Virtual Network": 2.64
+   }
+  }
+ },
+ "limitations": [
+  "one environment with two fictional banks; no operating labour, support or tax",
+  "the first day includes deployment, and the last day may still grow",
+  "Microsoft Defender for Cloud plans were enabled for the whole subscription outside this project"
+ ],
+ "verdict": "measured"
+}

@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+name: migration-resilience-factory
+metadata:
+  template: migration-resilience-factory@0.1.0
+infra:
+  provider: terraform
+  path: infra
+services:
+  # One codebase, two images. `app` serves portals, monitor and workers; `oracle` adds the golden catalogue.
+  app:
+    project: .
+    language: python
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+      context: .
+      target: app
+      buildArgs: [FACTORY_TARGET=app] # remote builds ignore `target`; see Dockerfile
+      remoteBuild: true
+  oracle:
+    project: .
+    language: python
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+      context: .
+      target: oracle
+      buildArgs: [FACTORY_TARGET=oracle]
+      remoteBuild: true
+hooks:
+  preprovision:
+    posix:
+      shell: sh
+      run: ./scripts/azd/preprovision.sh
+      interactive: true
+  predown:
+    posix:
+      shell: sh
+      run: ./scripts/azd/predown.sh
+  predeploy:
+    posix:
+      shell: sh
+      run: ./scripts/azd/sign-kit.sh
+  postdeploy:
+    posix:
+      shell: sh
+      run: ./scripts/azd/postdeploy.sh

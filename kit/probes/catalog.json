@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "note": "Typed probe catalogue for the adaptive testing agent (A2). Agents may only choose probe ids and bounded parameters; they cannot write test code, change rules or read expectations.",
+  "probes": [
+    {"probe_id": "text_length", "params": {"field": ["remittance", "creditor_name", "debtor_name", "address"], "length": {"min": 1, "max": 600}, "charset": ["ascii", "halfwidth-kana", "fullwidth-kana", "latin-accented"]}, "rule_ids": ["MAP-RMT-01", "MAP-NAME-01", "MAP-ADR-01"], "purpose": "bound information loss / truncation by field, length and character set"},
+    {"probe_id": "remittance_lines", "params": {"lines": {"min": 1, "max": 8}, "line_length": {"min": 1, "max": 35}, "charset": ["ascii", "halfwidth-kana"]}, "rule_ids": ["MAP-RMT-01", "UR-05"], "purpose": "multi-line legacy remittance mapping"},
+    {"probe_id": "amount_edge", "params": {"kind": ["min_unit", "max_allowed", "over_max", "zero", "negative", "large_round"]}, "rule_ids": ["MAP-AMT-01", "UR-03", "V-01"], "purpose": "exact decimal amount handling"},
+    {"probe_id": "resend", "params": {"variant": ["identical", "same_uetr_changed_amount", "same_uetr_changed_creditor"]}, "rule_ids": ["RPL-01", "RPL-02"], "purpose": "idempotency and conflict detection"},
+    {"probe_id": "response_pattern", "params": {"variant": ["duplicate_response", "reordered_responses", "shared_e2e_pair", "shared_e2e_triple"]}, "rule_ids": ["RPL-03", "RPL-04", "RPL-05"], "purpose": "status correlation and monotonic state"},
+    {"probe_id": "identifier_edge", "params": {"field": ["e2e_ref", "txn_id", "sender_ref"], "length": {"min": 1, "max": 35}}, "rule_ids": ["MAP-ID-01"], "purpose": "identifier preservation at length limits"}
+  ]
+}

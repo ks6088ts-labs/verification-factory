@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% import "_ui.html" as ui with context %}{% block content %}
+{% set quorum_open = snap.status in ("Open", "Held") and not expired %}
+<div class="crumbs"><a href="{{ prefix }}/">Wave readiness</a> / Snapshot v{{ snap.version }}</div>
+{% set shown_status = "Expired" if expired and snap.status in ("Open", "Held") else snap.status %}
+{% set side %}{% set banks = [] %}{% for p in snap.payload.participants %}{% set _ = banks.append((names.get(p.participant_id, p.participant_id), p.readiness)) %}{% endfor %}{{ ui.bank_states(banks) }}{% endset %}
+{% call ui.hero(tone(shown_status), side, "vote" if tone(shown_status) == "neutral" else "") %}<div class="head"><h1>Snapshot v{{ snap.version }} of wave {{ snap.wave_id }}</h1>{{ badge(shown_status)|safe }}</div>
+<p class="lead">You decide on exactly this frozen state. If anything changes, the decision is refused or becomes invalid.</p>{% endcall %}
+{% if snap.status_reason %}<div class="callout warn">{{ explain(snap.status_reason) or "This snapshot is no longer in use." }} <code>{{ snap.status_reason }}</code></div>{% endif %}
+<div class="grid">
+ <div class="card stat"><div class="label">Readiness when frozen</div>{{ ui.tile("bank", tone(snap.payload.readiness)) }}<div class="kpi">{{ badge(snap.payload.readiness)|safe }}</div></div>
+ <div class="card stat"><div class="label">Board approvals</div>{{ ui.tile("vote", "ok" if approvers|length >= quorum else "neutral") }}<div class="kpi">{{ approvers|length }} of {{ quorum }}</div><div class="pips" aria-hidden="true">{% for i in range(quorum) %}<span class="pip {{ "ok" if i < approvers|length else "open" }}">{{ ui.icon("check" if i < approvers|length else "user") }}</span>{% endfor %}</div><div class="muted">Distinct members needed{% if quorum_open and approvers|length < quorum %}. Not approved yet{% endif %}.</div></div>
+ <div class="card stat"><div class="label">Valid until</div>{{ ui.tile("clock", "off" if expired else "neutral") }}<div class="kpi">{{ snap.expires_at.strftime("%m-%d %H:%M") }}</div><div class="muted">UTC{% if expired %}. This time has passed{% endif %}.</div></div>
+</div>
+
+{% if next %}{% call ui.next_step(next) %}{% if next.action == "decide" %}<a class="btn" href="#decide">Go to the decision</a>{% elif next.action == "monitor" %}<a class="btn" href="{{ prefix }}/monitor">Open Monitoring</a>{% elif next.action == "freeze" %}<a class="btn" href="{{ prefix }}/">Go to Wave readiness</a>{% endif %}{% endcall %}
+{% else %}<div class="callout">This is not the current snapshot. <a href="{{ prefix }}/">Open Wave readiness</a> to find the current one.</div>{% endif %}
+
+<h2>What this snapshot contains</h2>
+<div class="scroll"><table><thead><tr><th>Bank</th><th>Readiness</th><th>Reasons</th><th>Receipt</th></tr></thead><tbody>{% for p in snap.payload.participants %}<tr><td class="nowrap">{{ names.get(p.participant_id, p.participant_id) }}<div class="muted">{{ p.participant_id }}</div></td><td>{{ badge(p.readiness)|safe }}</td><td>{% if p.reasons %}{{ ui.reasons(p.reasons) }}{% else %}All conditions are met.{% endif %}</td><td class="nowrap">{{ p.receipt_id or "None" }}</td></tr>{% endfor %}</tbody></table></div>
+{% set rc = snap.payload.get("rollback_criteria") %}
+<div class="card"><h3>Pre-agreed rollback criteria approved with this wave</h3>{% if rc %}<p>If one of these happens during the cutover, monitoring suspends the wave. Only these criteria may be applied. Data older than {{ rc.freshness_limit_s|int }} seconds counts as Unknown.</p><ul class="reasons">{% for r in rc.rule_ids %}<li>{{ monitor_rules.get(r, r) }} <code>{{ r }}</code></li>{% endfor %}</ul>{% else %}<div class="callout bad">None frozen. This snapshot cannot start a cutover.</div>{% endif %}</div>
+
+{% if can_decide and is_current and quorum_open %}
+ {% if is_creator and not settings.factory_demo_single_user %}<div class="callout warn" id="decide">You froze this snapshot, so a different board member must decide.</div>
+ {% else %}<form class="card" id="decide" method="post" action="{{ prefix }}/snapshots/{{ snap.snapshot_id }}/decision"><h2 style="margin-top:0">Your decision</h2>
+ <input type="hidden" name="version" value="{{ snap.version }}"><input type="hidden" name="digest" value="{{ snap.digest }}">
+ {% if snap.payload.readiness != "Ready" %}<div class="callout warn">Approval is not possible: not every bank is ready. You can hold or reject.</div>{% elif already_approved %}<div class="callout">You already approved. A different board member must give the next approval. A hold cancels earlier approvals.</div>{% endif %}
+ <fieldset><legend>Decision</legend><div class="choices">{% if snap.payload.readiness == "Ready" and not already_approved %}{{ ui.choice("outcome", "Approve", "Approve", "Agree to start the simulated cutover with this evidence.") }}{% endif %}{{ ui.choice("outcome", "Hold", "Hold", "Wait. Earlier approvals no longer count.") }}{{ ui.choice("outcome", "Reject", "Reject", "Do not proceed with this snapshot.") }}</div></fieldset>
+ <div class="field"><label for="rs">Reason (required)</label><textarea id="rs" name="reason" required></textarea></div>
+ <button>Record decision</button> <span class="muted">Records a decision by a person. Bank operations carry out any production cutover outside this product.</span></form>{% endif %}
+{% endif %}
+<h2>Decisions on this snapshot</h2>
+{% for d in decisions %}<div class="card"><b>{{ d.outcome }} by {{ d.approver_name.split(" (")[0] }}</b><div>{{ d.reason }}</div><div class="muted">{{ d.created_at.strftime("%m-%d %H:%M") }} UTC{% if not d.valid %} · no longer valid: {{ explain(d.invalidated_reason) or d.invalidated_reason }}{% endif %}</div></div>{% else %}<div class="empty">No decision yet.</div>{% endfor %}
+<details class="fold" data-key="tech"><summary>Technical details</summary><dl class="facts"><dt>Snapshot ID</dt><dd>{{ snap.snapshot_id }}</dd><dt>Digest</dt><dd>{{ ui.hash(snap.digest, "snapshot digest") }}</dd><dt>Test kit / policy</dt><dd>{{ snap.payload.kit_version }} / {{ snap.payload.policy_version }}</dd>{% if rc %}<dt>Rollback criteria</dt><dd>v{{ rc.version }} {{ ui.hash(rc.sha256, "rollback criteria digest") }}</dd>{% endif %}</dl></details>
+{% endblock %}

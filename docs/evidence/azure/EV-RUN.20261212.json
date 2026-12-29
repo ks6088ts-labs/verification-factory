@@ -1,0 +1,133 @@
+{
+ "schema": "evidence-run/1",
+ "run_id": "20261212T063111Z-redacted-env",
+ "azd_env": "redacted-env",
+ "created_at": "2026-12-12T06:31:11Z",
+ "completed_at": "2026-12-12T08:03:23Z",
+ "git": {
+  "commit": "ce3a2c2df99638bb2a6a1d028af7904c7e811da4",
+  "dirty": false
+ },
+ "deployment": {
+  "resource_group": "rg-redacted-env",
+  "location": "japaneast",
+  "app_image": "redacted-registry.azurecr.io/migration-resilience-factory/app-redacted-env:azd-deploy-1797056695",
+  "oracle_image": "redacted-registry.azurecr.io/migration-resilience-factory/oracle-redacted-env:azd-deploy-1797056695"
+ },
+ "expected_steps": [
+  "e2e",
+  "probe",
+  "eval",
+  "restore"
+ ],
+ "steps": [
+  {
+   "step": "probe",
+   "recorded_at": "2026-12-12T06:32:37Z",
+   "execution": "caj-probe-a-redacted-env-lptaeus-ttxp8",
+   "files": {
+    "EV-ACCESS-CLOUD.json": {
+     "verdict": "fail",
+     "sha256": "8cd84d20e65011ee6d2666f3d03b6d61879968c0c394ffb5c1b1c48300c89e4c"
+    }
+   },
+   "verdict": "fail",
+   "data": {}
+  },
+  {
+   "step": "e2e",
+   "recorded_at": "2026-12-12T06:35:03Z",
+   "execution": null,
+   "files": {
+    "EV-CLOUD-E2E.json": {
+     "verdict": "fail",
+     "sha256": "f1af8ca6b8f6681581f2f443560d0b93b522505c87c5b359a0884d73cb266fb7"
+    }
+   },
+   "verdict": "fail",
+   "data": {}
+  },
+  {
+   "step": "pitr",
+   "recorded_at": "2026-12-12T06:45:59Z",
+   "execution": null,
+   "files": {},
+   "verdict": "measured",
+   "data": {
+    "restore_point": "2026-12-12T06:35:00Z",
+    "restore_wall_clock_seconds": 614
+   }
+  },
+  {
+   "step": "restore",
+   "recorded_at": "2026-12-12T06:50:36Z",
+   "execution": "caj-restore-a-redacted-env-p27fy1y-mw625",
+   "files": {
+    "EV-RESTORE.json": {
+     "verdict": "pass",
+     "sha256": "15c2cc4f981e59fb92e75c234984fab256563d0eb7a728267920f3b357bfd353"
+    }
+   },
+   "verdict": "pass",
+   "data": {}
+  },
+  {
+   "step": "eval",
+   "recorded_at": "2026-12-12T08:03:12Z",
+   "execution": "caj-eval-redacted-env-p9nuti1-cfgbq",
+   "files": {
+    "EV-ACCESS.json": {
+     "verdict": "pass",
+     "sha256": "6d7ec7ccf5eecceb2957f3cf692932e24ced06ab866da172705aa16d7c9f440b"
+    },
+    "EV-API.json": {
+     "verdict": "pass",
+     "sha256": "74fc4f82007b10834399a76fefa1504f3d59ae980993aba7dd5ab867321a074f"
+    },
+    "EV-CATALOG.json": {
+     "verdict": "pass",
+     "sha256": "9ea71fd16d37d4b8ff0cbf7b44549c9de4c79e96a280bf57e2f8ae44962e34ef"
+    },
+    "EV-DRILL.json": {
+     "verdict": "pass",
+     "sha256": "28c2ea40434c7278f7407f5f60604fabf3822f7ce2541cbfea9ffc928a062c83"
+    },
+    "EV-APPROVAL.json": {
+     "verdict": "pass",
+     "sha256": "dc40207a26cfc12d9882d954a202e0bd3ef508c97ef3d19ba31f7eb713aab3be"
+    },
+    "EV-MODEL.json": {
+     "verdict": "measured",
+     "sha256": "72ff85d29556dbccc3e41a4ac0e5197ad575225d17d0655c7820eb12e30cea2b"
+    },
+    "EV-MONITOR.json": {
+     "verdict": "pass",
+     "sha256": "79e2c28d74778de2911c36ead51351af17bffa523500c612111635a6caf945a4"
+    },
+    "EV-ORACLE.json": {
+     "verdict": "pass",
+     "sha256": "dcb58bc64556d3f999369dd7de5778739124ce3189a6950f2caf4cb147eb833f"
+    },
+    "EV-EVIDENCE.json": {
+     "verdict": "pass",
+     "sha256": "4271bbb86adcd68b1411b2f637e5f0c8f3efca4f3b91883162286c658207baa2"
+    },
+    "EV-EXPORT.json": {
+     "verdict": "pass",
+     "sha256": "cd171c1c79f9609203646a1a4827d7908787557f8f1b3ccf4b6aecb9eb0fa9d6"
+    },
+    "EV-KIT.json": {
+     "verdict": "pass",
+     "sha256": "21318b92f05ead297387337329543e0d0f5ee2f563c4459ff986771556097beb"
+    },
+    "EV-RECOVERY.json": {
+     "verdict": "pass",
+     "sha256": "6c28fe1de32f545e9e3545dc17ec3e46e1d909bbcebc6404077cb9ee67494860"
+    }
+   },
+   "verdict": "pass",
+   "data": {}
+  }
+ ],
+ "verdict": "fail"
+}

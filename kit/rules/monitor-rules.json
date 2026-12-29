@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "status": "approved-for-demo (CAB mock approval); thresholds are proposals, not production SLOs",
+  "heartbeat_interval_s": 5,
+  "freshness_limit_s": 15,
+  "rules": [
+    {"rule_id": "MON-REJ-01", "severity": "Hold", "metric": "unexpected_reject_rate", "threshold": 0.01, "window_s": 10, "consecutive": 3, "description": "Unexpected reject rate > 1% in 3 consecutive 10s windows"},
+    {"rule_id": "MON-INT-01", "severity": "Hold", "metric": "integrity_events", "threshold": 0, "window_s": 10, "consecutive": 1, "description": "Any unexpected loss, duplicate or integrity anomaly"},
+    {"rule_id": "MON-FRESH-01", "severity": "Unknown", "metric": "staleness_s", "threshold": 15, "window_s": 0, "consecutive": 1, "description": "No fresh metric window within 15s -> Unknown (never treated as normal)"},
+    {"rule_id": "MON-CRIT-01", "severity": "Unknown", "metric": "criteria_digest", "threshold": 0, "window_s": 0, "consecutive": 1, "description": "Rollback criteria in force differ from those frozen in the CAB-approved snapshot (or none were frozen) -> Unknown, wave suspended"},
+    {"rule_id": "MON-DATA-01", "severity": "Unknown", "metric": "evaluable", "threshold": 0, "window_s": 10, "consecutive": 1, "description": "Window suppressed, missing or zero denominator -> Unknown"}
+  ]
+}

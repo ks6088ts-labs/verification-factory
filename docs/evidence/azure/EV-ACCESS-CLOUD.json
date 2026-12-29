@@ -1,0 +1,99 @@
+{
+ "evidence_id": "EV-ACCESS-CLOUD",
+ "requirements": [
+  "US-01",
+  "NFR-01",
+  "HG-LOCAL",
+  "HG-AUTH"
+ ],
+ "captured_at": "2026-11-02T12:58:32.194930+00:00",
+ "identity": {
+  "azure_client_id": "00000000-0000-0000-0000-000000000000",
+  "bank": "bank-a"
+ },
+ "target_bank": "bank-b",
+ "results": [
+  {
+   "probe": "own storage: list runs container",
+   "expected": "allowed",
+   "actual": "allowed",
+   "ok": true,
+   "detail": "1",
+   "ms": 2924
+  },
+  {
+   "probe": "own oracle: rules",
+   "expected": "allowed",
+   "actual": "allowed",
+   "ok": true,
+   "detail": "200",
+   "ms": 172
+  },
+  {
+   "probe": "other bank storage: list blobs",
+   "expected": "denied",
+   "actual": "denied",
+   "ok": true,
+   "detail": "HttpResponseError: This request is not authorized to perform this operation using this permission.\nRequestId:498dd0f0-d01e-0005-0dc9-6a9156000000\nTime:2026-11-02T12:58:14.9397058Z",
+   "ms": 76
+  },
+  {
+   "probe": "other bank queue: enqueue run",
+   "expected": "denied",
+   "actual": "denied",
+   "ok": true,
+   "detail": "HttpResponseError: This request is not authorized to perform this operation using this permission.\nRequestId:d6f07172-f003-0084-09c9-6a318c000000\nTime:2026-11-02T12:58:15.0664497Z",
+   "ms": 125
+  },
+  {
+   "probe": "other bank SQL: login and read runs",
+   "expected": "denied",
+   "actual": "denied",
+   "ok": true,
+   "detail": "InterfaceError: ('28000', \"[28000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Login failed for user '<token-identified principal>'. (18456) (SQLDriverConnect)\")",
+   "ms": 488
+  },
+  {
+   "probe": "other bank Key Vault: sign with receipt key",
+   "expected": "denied",
+   "actual": "denied",
+   "ok": true,
+   "detail": "HttpResponseError: (Forbidden) Caller is not authorized to perform action on resource.\r\nIf role assignments, deny assignments or role definitions were changed recently, please obs",
+   "ms": 268
+  },
+  {
+   "probe": "other bank oracle: evaluate",
+   "expected": "denied",
+   "actual": "denied",
+   "ok": true,
+   "detail": "HTTPStatusError: Client error '403 Forbidden' for url 'https://ca-redacted-env-bank-b-oracle.internal.redacted-env.japaneast.azurecontainerapps.io/evaluate'\nFor more information ch",
+   "ms": 46
+  },
+  {
+   "probe": "federation: CAB decision with this managed identity",
+   "expected": "denied",
+   "actual": "denied",
+   "ok": true,
+   "detail": "HTTPStatusError: Client error '403 Forbidden' for url 'https://ca-redacted-env-fed-portal.redacted-env.japaneast.azurecontainerapps.io/api/snapshots/any/decision'\nFor more informat",
+   "ms": 160
+  },
+  {
+   "probe": "federation: send metrics as the other participant",
+   "expected": "denied",
+   "actual": "denied",
+   "ok": true,
+   "detail": "HTTPStatusError: Client error '403 Forbidden' for url 'https://ca-redacted-env-fed-portal.redacted-env.japaneast.azurecontainerapps.io/api/ingest/metrics'\nFor more information chec",
+   "ms": 145
+  },
+  {
+   "probe": "egress to the public Internet (example.com:443)",
+   "expected": "denied",
+   "actual": "denied",
+   "ok": true,
+   "detail": "OSError: [Errno 99] Cannot assign requested address",
+   "ms": 16019
+  }
+ ],
+ "verdict": "pass",
+ "executed_by_job": "caj-probe-a-redacted-env-fqnjwtb"
+}

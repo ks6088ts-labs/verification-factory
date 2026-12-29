@@ -1,0 +1,192 @@
+{
+ "evidence_id": "EV-DRILL",
+ "requirements": [
+  "US-10",
+  "US-11",
+  "NFR-07",
+  "EV-DENY"
+ ],
+ "purpose": "Simulation drills, permit enforcement and AC3 (resumed but not drained = fail)",
+ "eval_version": "2026.11.02-1",
+ "captured_at": "2026-11-02T08:54:54.376304+00:00",
+ "kit_version": "1.0.0",
+ "rule_version": "1.0.0",
+ "environment": "local",
+ "region": "japaneast",
+ "host": "caj-eval-redacted-env-5bym11n-pqptc",
+ "python": "3.13.18",
+ "container_app_job": "caj-eval-redacted-env",
+ "data": "synthetic only",
+ "criteria": {
+  "resume_s_max": 60,
+  "backlog_clear_after_input_end_s_max": 60,
+  "load_tps": 100,
+  "input_seconds_after_fault": 60,
+  "reconciliation": "count and amount equal, no duplicates"
+ },
+ "drills": [
+  {
+   "bank": "bank-a",
+   "scenario": "single_node",
+   "intensity": 1.0,
+   "mandatory": true,
+   "passed": true,
+   "reasons": [],
+   "resume_s": 20.0,
+   "backlog_clear_after_input_end_s": 0.0,
+   "peak_backlog": 1990,
+   "offered": 7000,
+   "processed": 7000,
+   "offered_amount": "86415000",
+   "settled_amount": "86415000"
+  },
+  {
+   "bank": "bank-a",
+   "scenario": "dual_common_cause",
+   "intensity": 1.0,
+   "mandatory": true,
+   "passed": true,
+   "reasons": [],
+   "resume_s": 50.0,
+   "backlog_clear_after_input_end_s": 27.4,
+   "peak_backlog": 4990,
+   "offered": 7000,
+   "processed": 7000,
+   "offered_amount": "86415000",
+   "settled_amount": "86415000"
+  },
+  {
+   "bank": "bank-a",
+   "scenario": "capacity_after_recovery",
+   "intensity": 1.0,
+   "mandatory": true,
+   "passed": true,
+   "reasons": [],
+   "resume_s": 5.1,
+   "backlog_clear_after_input_end_s": 0.0,
+   "peak_backlog": 500,
+   "offered": 7000,
+   "processed": 7000,
+   "offered_amount": "86415000",
+   "settled_amount": "86415000"
+  },
+  {
+   "bank": "bank-a",
+   "scenario": "surge_during_fallback",
+   "intensity": 1.5,
+   "mandatory": false,
+   "passed": true,
+   "reasons": [],
+   "resume_s": 50.0,
+   "backlog_clear_after_input_end_s": 46.1,
+   "peak_backlog": 7485,
+   "offered": 10500,
+   "processed": 10500,
+   "offered_amount": "129622500",
+   "settled_amount": "129622500"
+  },
+  {
+   "bank": "bank-b",
+   "scenario": "single_node",
+   "intensity": 1.0,
+   "mandatory": true,
+   "passed": true,
+   "reasons": [],
+   "resume_s": 45.0,
+   "backlog_clear_after_input_end_s": 34.9,
+   "peak_backlog": 4490,
+   "offered": 7000,
+   "processed": 7000,
+   "offered_amount": "86415000",
+   "settled_amount": "86415000"
+  },
+  {
+   "bank": "bank-b",
+   "scenario": "dual_common_cause",
+   "intensity": 1.0,
+   "mandatory": true,
+   "passed": true,
+   "reasons": [],
+   "resume_s": 50.0,
+   "backlog_clear_after_input_end_s": 42.0,
+   "peak_backlog": 4990,
+   "offered": 7000,
+   "processed": 7000,
+   "offered_amount": "86415000",
+   "settled_amount": "86415000"
+  },
+  {
+   "bank": "bank-b",
+   "scenario": "capacity_after_recovery",
+   "intensity": 1.0,
+   "mandatory": true,
+   "passed": true,
+   "reasons": [],
+   "resume_s": 5.1,
+   "backlog_clear_after_input_end_s": 0.0,
+   "peak_backlog": 500,
+   "offered": 7000,
+   "processed": 7000,
+   "offered_amount": "86415000",
+   "settled_amount": "86415000"
+  },
+  {
+   "bank": "bank-b",
+   "scenario": "surge_during_fallback",
+   "intensity": 1.5,
+   "mandatory": false,
+   "passed": false,
+   "reasons": [
+    "BACKLOG_NOT_CLEARED"
+   ],
+   "resume_s": 50.0,
+   "backlog_clear_after_input_end_s": 68.1,
+   "peak_backlog": 7835,
+   "offered": 10500,
+   "processed": 10500,
+   "offered_amount": "129622500",
+   "settled_amount": "129622500"
+  }
+ ],
+ "permit_denials": [
+  {
+   "case": "production-like target",
+   "allowed": false,
+   "reason": "ProductionTarget"
+  },
+  {
+   "case": "other bank's environment",
+   "allowed": false,
+   "reason": "PermitInvalid"
+  },
+  {
+   "case": "fault type not permitted",
+   "allowed": false,
+   "reason": "FaultNotPermitted"
+  },
+  {
+   "case": "intensity above permit",
+   "allowed": false,
+   "reason": "LimitExceeded"
+  },
+  {
+   "case": "expired permit",
+   "allowed": false,
+   "reason": "PermitExpired"
+  },
+  {
+   "case": "no permit",
+   "allowed": false,
+   "reason": "PermitInvalid"
+  }
+ ],
+ "dirty_environment_blocks_next_drill": {
+  "denied": {
+   "scenario": "single_node",
+   "reason": "EnvironmentNotCleaned",
+   "detail": "previous cleanup not confirmed"
+  }
+ },
+ "note": "Simulation outputs only; not bank RTO/RPO.",
+ "verdict": "pass"
+}

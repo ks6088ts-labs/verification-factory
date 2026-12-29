@@ -1,0 +1,57 @@
+{
+ "evidence_id": "EV-KIT",
+ "requirements": [
+  "US-02"
+ ],
+ "purpose": "Consumer-side kit verification",
+ "eval_version": "2026.11.25-1",
+ "captured_at": "2026-12-12T06:36:04.331754+00:00",
+ "kit_version": "1.0.0",
+ "rule_version": "1.0.0",
+ "environment": "local",
+ "region": "japaneast",
+ "host": "caj-eval-redacted-env-p9nuti1-cfgb",
+ "python": "3.13.18",
+ "container_app_job": "caj-eval-redacted-env",
+ "data": "synthetic only",
+ "expected": "only the genuine kit is accepted",
+ "actual": [
+  {
+   "case": "genuine kit, trusted publisher",
+   "expected": "accept",
+   "actual": "accept",
+   "ok": true
+  },
+  {
+   "case": "one rule file altered after signing",
+   "expected": "reject",
+   "actual": "reject:DigestMismatch:kit content does not match manifest",
+   "ok": true
+  },
+  {
+   "case": "validly signed by an untrusted key",
+   "expected": "reject",
+   "actual": "reject:UntrustedIssuer:publisher signature not trusted",
+   "ok": true
+  },
+  {
+   "case": "trusted key but builder not allow-listed",
+   "expected": "reject",
+   "actual": "reject:KitRejected:builder workflow not allow-listed",
+   "ok": true
+  },
+  {
+   "case": "kit version not allowed",
+   "expected": "reject",
+   "actual": "reject:KitRejected:kit version not allowed",
+   "ok": true
+  },
+  {
+   "case": "manifest missing",
+   "expected": "reject",
+   "actual": "reject:KitRejected:manifest missing",
+   "ok": true
+  }
+ ],
+ "verdict": "pass"
+}

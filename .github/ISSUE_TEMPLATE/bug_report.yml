@@ -1,0 +1,52 @@
+name: Bug report / 不具合報告
+description: Report a defect in the application, infrastructure or CI. / アプリ・インフラ・CI の不具合を報告する。
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Synthetic data only.** Do not paste real bank code, customer data, payment messages, production logs, secrets or tokens. Report vulnerabilities through [SECURITY.md](https://github.com/ks6088ts-labs/verification-factory/blob/main/SECURITY.md), not here.
+        **合成データのみ。** 実在の銀行コード・顧客データ・決済電文・本番ログ・秘密情報を貼らないでください。脆弱性は SECURITY.md から報告してください。
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened? / 何が起きたか
+      description: Observed behaviour and its impact. / 観測した挙動と影響。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour / 期待した挙動
+      description: Link the PRD requirement (US-/NFR-) or ADR if applicable. / 該当する PRD 要件や ADR があればリンク。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce / 再現手順
+      description: Commands, page or API, bank (Bank-A/Bank-B), gateway build and run ID. / コマンド、画面または API、銀行、ゲートウェイビルド、実行 ID。
+      render: shell
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment / 実行環境
+      options:
+        - Local (factory dev / pytest)
+        - CI (GitHub Actions)
+        - Azure (azd deployment)
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit / コミット
+      description: Output of `git rev-parse --short HEAD`.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or evidence / ログ・証跡
+      description: Redacted, synthetic-only output. Never include prompts, model output text or raw XML. / 合成データのみ。プロンプト・モデル出力・生 XML は含めない。
+      render: text

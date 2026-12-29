@@ -1,0 +1,10 @@
+{
+  "source": "https://prices.azure.com/api/retail/prices (serviceName 'Foundry Models', armRegionName 'japaneast', regional meters)",
+  "retrieved_at": "2026-11-02",
+  "currency": "USD",
+  "per_1k_tokens": {
+    "gpt-4.1-mini": {"input": 0.000484, "cached_input": 0.000121, "output": 0.001936, "meter": "gpt 4.1 mini Inp/Outp regnl"},
+    "gpt-4o": {"input": 0.003025, "cached_input": 0.001513, "output": 0.0121, "meter": "gpt 4o 1120 Inp/Outp regnl"}
+  },
+  "note": "Retail list prices for regional (in-geography) Standard deployments. Global/Data Zone meters are cheaper but are excluded by HG-RES. Enterprise agreements may differ."
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "factory.harness/v1",
+  "sdk_version": "2.0.1",
+  "runtime_version": "1.0.114",
+  "default_profile": "harness/profiles/default.json",
+  "agents": {
+    "a1-understanding": "agents/a1-understanding.agent.md",
+    "a2-conversion-testing": "agents/a2-conversion-testing.agent.md",
+    "a3-resilience-drill": "agents/a3-resilience-drill.agent.md",
+    "a4-cutover-explainer": "agents/a4-cutover-explainer.agent.md",
+    "a5-evidence": "agents/a5-evidence.agent.md"
+  },
+  "scopes": {
+    "bank-a": "harness/profiles/bank-a.json",
+    "bank-b": "harness/profiles/bank-b.json",
+    "federation": "harness/profiles/federation.json"
+  }
+}

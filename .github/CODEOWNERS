@@ -1,0 +1,14 @@
+* @ks6088ts
+
+# Rules, expectations and the oracle need an owner other than the author of the change.
+# In production, map these paths to a separate test-authority team (segregation of duties for the oracle).
+/kit/rules/ @ks6088ts
+/golden/ @ks6088ts
+/src/factory/oracle/ @ks6088ts
+# The declarative oracle engine and the domain packs (rules as data) need the same separate review (ADR-I11).
+/accelerator/packs/ @ks6088ts
+/accelerator/src/verigate/engine.py @ks6088ts
+/accelerator/src/verigate/expr.py @ks6088ts
+/accelerator/src/verigate/spec.py @ks6088ts
+/tests/fixtures/oracle_parity.json @ks6088ts
+/infra/ @ks6088ts

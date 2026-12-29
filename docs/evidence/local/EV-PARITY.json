@@ -1,0 +1,37 @@
+{
+ "evidence_id": "EV-PARITY",
+ "requirements": [
+  "US-06",
+  "NFR-03",
+  "ADR-I11"
+ ],
+ "purpose": "The declarative oracle reproduces every verdict of the hand-written Case 6 oracle",
+ "eval_version": "2026.11.25-1",
+ "captured_at": "2026-11-25T00:36:44+00:00",
+ "environment": "local",
+ "base_commit": "8c0a872",
+ "python": "3.13.12",
+ "data": "synthetic only",
+ "expected": "identical canonical verdicts (qualification, layers, findings, notes, order) on the frozen corpus",
+ "actual": {
+  "verdicts": 7481,
+  "groups": 42,
+  "changed_groups": [],
+  "frozen_sha256": "556e6f77c51c411bc17561e64579488c39dd05be00507a67f23b69e4adca907d",
+  "current_sha256": "556e6f77c51c411bc17561e64579488c39dd05be00507a67f23b69e4adca907d",
+  "seconds": 9.0,
+  "corpus": "2 banks x 7 builds, 12 mutants per correct build, reference-only, missing XSD, baseline and extra probes, 9 malformed observations",
+  "before": {
+   "oracle_python_lines": 387,
+   "files": [
+    "src/factory/oracle/engine.py (302)",
+    "src/factory/oracle/reference.py (85)"
+   ]
+  },
+  "after": {
+   "oracle_python_lines": 43,
+   "rules_as_data": "kit/rules/demo-profile-v1.json"
+  }
+ },
+ "verdict": "pass"
+}

@@ -1,0 +1,138 @@
+{
+ "O001": {
+  "rule_ids": [
+   "O-MAP-ID-01",
+   "O-MAP-AMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "O002": {
+  "rule_ids": [
+   "O-MAP-TOT-01",
+   "O-MAP-LINE-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "O003": {
+  "rule_ids": [
+   "O-MAP-AMT-01",
+   "O-UR-02"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "O004": {
+  "rule_ids": [
+   "O-LOSS-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "O005": {
+  "rule_ids": [
+   "O-V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "E-CUR"
+   }
+  ]
+ },
+ "O006": {
+  "rule_ids": [
+   "O-V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "E-QTY"
+   }
+  ]
+ },
+ "O007": {
+  "rule_ids": [
+   "O-V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "E-SKU"
+   }
+  ]
+ },
+ "O008": {
+  "rule_ids": [
+   "O-V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "E-DATE"
+   }
+  ]
+ },
+ "O009": {
+  "rule_ids": [
+   "O-V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "E-NAME"
+   }
+  ]
+ },
+ "O010": {
+  "rule_ids": [
+   "O-RPL-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   },
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "O011": {
+  "rule_ids": [
+   "O-V-01",
+   "O-RPL-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   },
+   {
+    "accepted": false,
+    "reject_reason": "E-DUP"
+   }
+  ]
+ },
+ "O012": {
+  "rule_ids": [
+   "O-RPL-02"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ }
+}
