@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<div class="crumbs"><a href="{{ prefix }}/">Workspace</a> / <a href="{{ prefix }}/runs/{{ run_id }}">Run {{ run_id }}</a> / Failed tests</div>
+<h1>{{ verdicts|length }} failed or undetermined tests</h1>
+<p class="lead">These details stay in this bank. Only counts are shared with the federation.</p>
+{% for v in verdicts %}<div class="card"><div class="head"><h2 style="margin:0">{{ v.case_id }}</h2>{{ badge(v.qualification)|safe }}</div>
+{% for name, lr in v.layers.items() if lr.outcome not in ("Pass", "NotApplicable") %}<p><b>Layer {{ name }}</b> {{ badge({"Fail":"Failed"}.get(lr.outcome, lr.outcome))|safe }} {{ lr.note or "" }}</p>
+{% if lr.findings %}<div class="scroll"><table><thead><tr><th>Rule</th><th>Field</th><th>Finding</th><th>Expected</th><th>Actual</th></tr></thead><tbody>{% for f in lr.findings %}<tr><td class="nowrap">{{ f.rule_id }}</td><td><code>{{ f.field }}</code></td><td>{{ f.kind }}</td><td>{{ f.expected or "" }}</td><td>{{ f.actual or "" }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endfor %}
+<details><summary>Every layer</summary><p style="margin-top:10px">{% for name, lr in v.layers.items() %}{{ name }} {{ badge({"Pass":"Passed","Fail":"Failed","NotApplicable":"Not applicable"}.get(lr.outcome, lr.outcome))|safe }} {% endfor %}</p><p class="muted">expectation: {{ v.expectation_source }} · rules v{{ v.rule_version }}</p></details></div>{% else %}<div class="empty">Every mandatory test passed.</div>{% endfor %}
+{% endblock %}

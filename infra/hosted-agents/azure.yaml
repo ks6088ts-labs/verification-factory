@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+# Opt-in (AGENT_HOST=foundry-hosted, ADR-I08): deploys ONE bank's hosted A1/A2/A5 into the Foundry project that the
+# main Terraform stack created for that bank. Run once per bank from this directory with a separate azd environment.
+# Template only: not deployed or measured in this repository. See infra/README.md "Hosted agents".
+#
+#   azd env new hosted-bank-a
+#   azd env set HOSTED_BANK_ID bank-a
+#   azd env set FOUNDRY_PROJECT_ENDPOINT "<FOUNDRY_PROJECT_ENDPOINTS[bank-a] from the main environment>"
+#   azd env set HOSTED_AGENT_IMAGE "<ACR>/<repo>@sha256:<digest of: docker build --target hosted .>"
+#   azd env set HOSTED_ORACLE_URL "<BANK_A_ORACLE_URL>"; azd env set AUTH_AUDIENCE "api://<FACTORY_APP_CLIENT_ID>"
+#   azd env set AOAI_ENDPOINT "<AOAI_ENDPOINT>"; azd env set FACTORY_RUNTIME_POLICY ""   # must match the worker
+#   azd deploy
+#
+# Then put the three agent identities into the main environment's HOSTED_AGENT_PRINCIPALS and provision again, so the
+# agents get model access, A2 may call this bank's oracle, and all three are registered as non-human principals.
+name: migration-factory-hosted-agents
+requiredVersions:
+  azd: ">=1.36.0"
+  extensions:
+    azure.ai.agents: ">=1.0.0-beta.20"
+    azure.ai.projects: ">=1.0.0-beta.14"
+
+services:
+  bank-project:
+    host: azure.ai.project
+    endpoint: ${FOUNDRY_PROJECT_ENDPOINT} # existing project (Terraform); azd provisions nothing new
+
+  a1-understanding:
+    host: azure.ai.agent
+    kind: hosted
+    name: a1-understanding
+    description: Gateway understanding (L4). Drafts cited claims; the worker re-verifies every citation.
+    project: ../..
+    image: ${HOSTED_AGENT_IMAGE}
+    uses: [bank-project]
+    protocols:
+      - protocol: invocations
+        version: 2.0.0
+    env:
+      PYTHONNOUSERSITE: "1"
+      FACTORY_ENV: azure
+      BANK_ID: ${HOSTED_BANK_ID}
+      AOAI_ENDPOINT: ${AOAI_ENDPOINT}
+      FACTORY_RUNTIME_POLICY: ${FACTORY_RUNTIME_POLICY}
+      HOSTED_AGENT_ROLE: a1-understanding
+    container:
+      resources:
+        cpu: "1.0"
+        memory: 2Gi
+
+  a2-conversion-testing:
+    host: azure.ai.agent
+    kind: hosted
+    name: a2-conversion-testing
+    description: Conversion testing (L4). Chooses typed probes; the worker replays every plan against its own oracle.
+    project: ../..
+    image: ${HOSTED_AGENT_IMAGE}
+    uses: [bank-project]
+    protocols:
+      - protocol: invocations
+        version: 2.0.0
+    env:
+      PYTHONNOUSERSITE: "1"
+      FACTORY_ENV: azure
+      BANK_ID: ${HOSTED_BANK_ID}
+      AOAI_ENDPOINT: ${AOAI_ENDPOINT}
+      FACTORY_RUNTIME_POLICY: ${FACTORY_RUNTIME_POLICY}
+      HOSTED_AGENT_ROLE: a2-conversion-testing
+      ORACLE_URL: ${HOSTED_ORACLE_URL}
+      AUTH_AUDIENCE: ${AUTH_AUDIENCE}
+    container:
+      resources:
+        cpu: "1.0"
+        memory: 2Gi
+
+  a5-evidence:
+    host: azure.ai.agent
+    kind: hosted
+    name: a5-evidence
+    description: Evidence narrative (L4, draft only). The worker checks references and numbers, then signs.
+    project: ../..
+    image: ${HOSTED_AGENT_IMAGE}
+    uses: [bank-project]
+    protocols:
+      - protocol: invocations
+        version: 2.0.0
+    env:
+      PYTHONNOUSERSITE: "1"
+      FACTORY_ENV: azure
+      BANK_ID: ${HOSTED_BANK_ID}
+      AOAI_ENDPOINT: ${AOAI_ENDPOINT}
+      FACTORY_RUNTIME_POLICY: ${FACTORY_RUNTIME_POLICY}
+      HOSTED_AGENT_ROLE: a5-evidence
+    container:
+      resources:
+        cpu: "0.5"
+        memory: 1Gi

@@ -1,0 +1,158 @@
+{
+ "source_repository": "ks6088ts-labs/verification-factory (migration and resilience verification factory, payment-rail reference implementation)",
+ "note": "Frozen copies of evidence measured on the payment-rail case study. They need the case-study host system to regenerate and are not produced by `verigate evaluate`. Do not edit; resynchronise from the source repository.",
+ "files": {
+  "EV-PARITY.json": {
+   "source_path": "docs/evidence/local/EV-PARITY.json",
+   "sha256": "216034f81de4f16e3ba6f870f48d743939da9269a8f02e287f18ab0e49813032",
+   "evidence_id": "EV-PARITY",
+   "captured_at": "2026-11-25T00:36:44+00:00",
+   "environment": "local",
+   "base_commit": "8c0a872"
+  },
+  "EV-DERIVED.json": {
+   "source_path": "docs/evidence/local/EV-DERIVED.json",
+   "sha256": "fa64cdad3679856ea7ec4f62d9fe2ad1c45530c7c855aa8d577af76f57cd5dd2",
+   "evidence_id": "EV-DERIVED",
+   "captured_at": "2026-11-25T00:36:46+00:00",
+   "environment": "local",
+   "base_commit": "8c0a872"
+  },
+  "EV-MUTATION.json": {
+   "source_path": "docs/evidence/local/EV-MUTATION.json",
+   "sha256": "e8ef51f18c04ce0ca5c79f9f96e7d2f9642a7de0f64b41391a6a63d06f502475",
+   "evidence_id": "EV-MUTATION",
+   "captured_at": "2026-11-25T00:40:16+00:00",
+   "environment": "local",
+   "base_commit": "8c0a872"
+  },
+  "EV-PORTABILITY.json": {
+   "source_path": "docs/evidence/local/EV-PORTABILITY.json",
+   "sha256": "c57588fa5f0ad68cd7ddb7f5578b376ae73999dc2a32a1683145af21478bd85b",
+   "evidence_id": "EV-PORTABILITY",
+   "captured_at": "2026-11-25T00:36:46+00:00",
+   "environment": "local",
+   "base_commit": "8c0a872"
+  },
+  "EV-ORACLE.json": {
+   "source_path": "docs/evidence/azure/EV-ORACLE.json",
+   "sha256": "2273c6a519f5b971e7c7ef1f6b8e912166d571cf3d79b39f72c3be159fdd1c47",
+   "evidence_id": "EV-ORACLE",
+   "captured_at": "2026-11-02T08:54:54.313680+00:00",
+   "environment": "local",
+   "base_commit": null
+  },
+  "EV-MODEL.json": {
+   "source_path": "docs/evidence/azure/EV-MODEL.json",
+   "sha256": "9582ff0e027e6773b2612ff41425f34fa0da686e53b25a6371494810b38c68ee",
+   "evidence_id": "EV-MODEL",
+   "captured_at": "2026-11-02T09:38:40.162940+00:00",
+   "environment": "azure",
+   "base_commit": null
+  },
+  "EV-ACCESS-CLOUD.json": {
+   "source_path": "docs/evidence/azure/EV-ACCESS-CLOUD.json",
+   "sha256": "23e582cde0d9128d9be551da05b64e5bbe0e667025d3d139997409f2d246c433",
+   "evidence_id": "EV-ACCESS-CLOUD",
+   "captured_at": "2026-11-02T12:58:32.194930+00:00",
+   "environment": null,
+   "base_commit": null
+  },
+  "EV-ORACLE.20261212.json": {
+   "source_path": "docs/evidence/azure/EV-ORACLE.20261212.json",
+   "sha256": "c3ccb2ddf915879858813ed3491e9326e9cfd2976ae3e17dc9f4154f61f2bab8",
+   "evidence_id": "EV-ORACLE",
+   "captured_at": "2026-12-12T06:36:04.316666+00:00",
+   "environment": "local",
+   "base_commit": null
+  },
+  "EV-MODEL.20261212.json": {
+   "source_path": "docs/evidence/azure/EV-MODEL.20261212.json",
+   "sha256": "d3c88614767aa5caabe1972b4c24c1650c87c65ca860239a62cf7641b7937fc7",
+   "evidence_id": "EV-MODEL",
+   "captured_at": "2026-12-12T07:05:51.988637+00:00",
+   "environment": "azure",
+   "base_commit": null
+  },
+  "EV-ACCESS-CLOUD.20261212.json": {
+   "source_path": "docs/evidence/azure/EV-ACCESS-CLOUD.20261212.json",
+   "sha256": "64da4fcc060c4cf1fa5e49ae1d7eb2b661bc67039ef1fb3e6bca7dbb23f5e77d",
+   "evidence_id": "EV-ACCESS-CLOUD",
+   "captured_at": "2026-12-12T06:32:30.596189+00:00",
+   "environment": null,
+   "base_commit": null
+  },
+  "EV-CLOUD-E2E-FIRST.20261212.json": {
+   "source_path": "docs/evidence/azure/EV-CLOUD-E2E-FIRST.20261212.json",
+   "sha256": "a8c3489335a43c45e1ef3ad2413b3edee31b7066febdf5e7a10a73672d763ffa",
+   "evidence_id": "EV-CLOUD-E2E",
+   "captured_at": "2026-12-12T06:15:48Z",
+   "environment": "azure",
+   "base_commit": null
+  },
+  "EV-CLOUD-E2E.20261212.json": {
+   "source_path": "docs/evidence/azure/EV-CLOUD-E2E.20261212.json",
+   "sha256": "f1af8ca6b8f6681581f2f443560d0b93b522505c87c5b359a0884d73cb266fb7",
+   "evidence_id": "EV-CLOUD-E2E",
+   "captured_at": "2026-12-12T06:31:16Z",
+   "environment": "azure",
+   "base_commit": null
+  },
+  "EV-CLOUD-E2E.20261225.json": {
+   "source_path": "docs/evidence/azure/EV-CLOUD-E2E.20261225.json",
+   "sha256": "70a7596fe65d9df5e06b9190de20a6bf9e22f95355afc1f2eb8447c18a50c4de",
+   "evidence_id": "EV-CLOUD-E2E",
+   "captured_at": "2026-12-25T00:22:35Z",
+   "environment": "azure",
+   "base_commit": null
+  },
+  "EV-CLOUD-E2E.20261227.json": {
+   "source_path": "docs/evidence/azure/EV-CLOUD-E2E.20261227.json",
+   "sha256": "7b2705d3246377b3d2e6d1663f023b049647c0258f87b59f12cb609f68adf6da",
+   "evidence_id": "EV-CLOUD-E2E",
+   "captured_at": "2026-12-27T09:47:59Z",
+   "environment": "azure",
+   "base_commit": null
+  },
+  "EV-HOLDOUT.20261227.json": {
+   "source_path": "docs/evidence/azure/EV-HOLDOUT.20261227.json",
+   "sha256": "1425cb999dda4472385239dcbb5c47303e4613179c696420a45fc53171da86f9",
+   "evidence_id": "EV-HOLDOUT",
+   "captured_at": "2026-12-27T10:40:05.426600+00:00",
+   "environment": "azure",
+   "base_commit": null
+  },
+  "EV-MODEL.20261227.json": {
+   "source_path": "docs/evidence/azure/EV-MODEL.20261227.json",
+   "sha256": "a68efd8e7be6fa8808f67319c3eaeb171db8a134905cecdc100d983b06459c89",
+   "evidence_id": "EV-MODEL",
+   "captured_at": "2026-12-27T10:22:24.737376+00:00",
+   "environment": "azure",
+   "base_commit": null
+  },
+  "EV-ACCESS-CLOUD.20261227.json": {
+   "source_path": "docs/evidence/azure/EV-ACCESS-CLOUD.20261227.json",
+   "sha256": "00239f5fa68d1cda333954e7468a694ec9c91defb372155fadcc5dd585f97862",
+   "evidence_id": "EV-ACCESS-CLOUD",
+   "captured_at": "2026-12-27T09:51:59.963227+00:00",
+   "environment": null,
+   "base_commit": null
+  },
+  "EV-EGRESS.20261227.json": {
+   "source_path": "docs/evidence/azure/EV-EGRESS.20261227.json",
+   "sha256": "f6a9720fdc76b7fe2bc1c7d4f920bec89bd0de2f271f5a48e42374487eb4d2ee",
+   "evidence_id": "EV-EGRESS",
+   "captured_at": "2026-12-27T10:00:18+00:00",
+   "environment": "azure",
+   "base_commit": null
+  },
+  "EV-COST.20261227.json": {
+   "source_path": "docs/evidence/azure/EV-COST.20261227.json",
+   "sha256": "ec860f871497de5396c04556ee8c2cdac6b819498514c73c69844be12134f988",
+   "evidence_id": "EV-COST",
+   "captured_at": "2026-12-27T10:08:31+00:00",
+   "environment": "azure",
+   "base_commit": null
+  }
+ }
+}

@@ -1,0 +1,603 @@
+{
+ "evidence_id": "EV-DERIVED",
+ "requirements": [
+  "US-05",
+  "US-09",
+  "ADR-I11"
+ ],
+ "purpose": "Suites derived from the pack's input model, with no hand-written expectations, versus hand-authored suites",
+ "eval_version": "2026.11.25-1",
+ "captured_at": "2026-11-25T00:36:46+00:00",
+ "environment": "local",
+ "base_commit": "8c0a872",
+ "python": "3.13.12",
+ "data": "synthetic only",
+ "expected": "derived suites detect defects that hand-authored suites miss; non-passing derived cases on reference builds are reported as specification questions, not hidden",
+ "actual": {
+  "payments": {
+   "derived_cases": 85,
+   "mandatory_cases_per_bank": 200,
+   "builds": {
+    "bank-a/gw-a-2.1": {
+     "role": "reference (correct)",
+     "mandatory": {
+      "counts": {
+       "Passed": 200
+      },
+      "detected": false,
+      "non_passing": []
+     },
+     "derived": {
+      "counts": {
+       "Passed": 79,
+       "Failed": 5,
+       "Crashed": 1
+      },
+      "detected": true,
+      "non_passing": [
+       {
+        "case": "boundary e2e_ref: ascii len=36",
+        "result": "Failed",
+        "findings": [
+         "MAP-ID-01:mismatch"
+        ]
+       },
+       {
+        "case": "boundary e2e_ref: control character",
+        "result": "ValueError",
+        "findings": []
+       },
+       {
+        "case": "boundary debtor.address[]: ascii len=0",
+        "result": "Failed",
+        "findings": [
+         "XSD-008:xsd_invalid"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: ascii len=71",
+        "result": "Failed",
+        "findings": [
+         "MAP-ADR-01:altered"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: fullwidth-kana len=0",
+        "result": "Failed",
+        "findings": [
+         "XSD-008:xsd_invalid"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: fullwidth-kana len=71",
+        "result": "Failed",
+        "findings": [
+         "MAP-ADR-01:altered"
+        ]
+       }
+      ]
+     }
+    },
+    "bank-a/gw-a-2.2": {
+     "role": "hidden-defect build",
+     "mandatory": {
+      "counts": {
+       "Passed": 200
+      },
+      "detected": false,
+      "non_passing": []
+     },
+     "derived": {
+      "counts": {
+       "Passed": 78,
+       "Failed": 6,
+       "Crashed": 1
+      },
+      "detected": true,
+      "non_passing": [
+       {
+        "case": "boundary e2e_ref: ascii len=35",
+        "result": "Failed",
+        "findings": [
+         "MAP-ID-01:mismatch"
+        ]
+       },
+       {
+        "case": "boundary e2e_ref: ascii len=36",
+        "result": "Failed",
+        "findings": [
+         "MAP-ID-01:mismatch"
+        ]
+       },
+       {
+        "case": "boundary e2e_ref: control character",
+        "result": "ValueError",
+        "findings": []
+       },
+       {
+        "case": "boundary debtor.address[]: ascii len=0",
+        "result": "Failed",
+        "findings": [
+         "XSD-008:xsd_invalid"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: ascii len=71",
+        "result": "Failed",
+        "findings": [
+         "MAP-ADR-01:altered"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: fullwidth-kana len=0",
+        "result": "Failed",
+        "findings": [
+         "XSD-008:xsd_invalid"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: fullwidth-kana len=71",
+        "result": "Failed",
+        "findings": [
+         "MAP-ADR-01:altered"
+        ]
+       }
+      ]
+     }
+    },
+    "bank-b/gw-b-1.4": {
+     "role": "reference (correct)",
+     "mandatory": {
+      "counts": {
+       "Passed": 200
+      },
+      "detected": false,
+      "non_passing": []
+     },
+     "derived": {
+      "counts": {
+       "Passed": 79,
+       "Failed": 5,
+       "Crashed": 1
+      },
+      "detected": true,
+      "non_passing": [
+       {
+        "case": "boundary e2e_ref: ascii len=36",
+        "result": "Failed",
+        "findings": [
+         "MAP-ID-01:mismatch"
+        ]
+       },
+       {
+        "case": "boundary e2e_ref: control character",
+        "result": "ValueError",
+        "findings": []
+       },
+       {
+        "case": "boundary debtor.address[]: ascii len=0",
+        "result": "Failed",
+        "findings": [
+         "XSD-008:xsd_invalid"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: ascii len=71",
+        "result": "Failed",
+        "findings": [
+         "MAP-ADR-01:altered"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: fullwidth-kana len=0",
+        "result": "Failed",
+        "findings": [
+         "XSD-008:xsd_invalid"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: fullwidth-kana len=71",
+        "result": "Failed",
+        "findings": [
+         "MAP-ADR-01:altered"
+        ]
+       }
+      ]
+     }
+    },
+    "bank-b/gw-b-1.3": {
+     "role": "hidden-defect build",
+     "mandatory": {
+      "counts": {
+       "Passed": 180,
+       "Failed": 20
+      },
+      "detected": true,
+      "non_passing": [
+       {
+        "case": "5-6 line remittance exceeding 140 chars (Bank-B legacy allows 6 lines)",
+        "result": "Failed",
+        "findings": [
+         "MAP-RMT-01:truncated"
+        ]
+       },
+       {
+        "case": "5-6 line remittance exceeding 140 chars (Bank-B legacy allows 6 lines)",
+        "result": "Failed",
+        "findings": [
+         "MAP-RMT-01:truncated"
+        ]
+       },
+       {
+        "case": "5-6 line remittance exceeding 140 chars (Bank-B legacy allows 6 lines)",
+        "result": "Failed",
+        "findings": [
+         "MAP-RMT-01:truncated"
+        ]
+       },
+       {
+        "case": "5-6 line remittance exceeding 140 chars (Bank-B legacy allows 6 lines)",
+        "result": "Failed",
+        "findings": [
+         "MAP-RMT-01:truncated"
+        ]
+       },
+       {
+        "case": "5-6 line remittance exceeding 140 chars (Bank-B legacy allows 6 lines)",
+        "result": "Failed",
+        "findings": [
+         "MAP-RMT-01:truncated"
+        ]
+       }
+      ]
+     },
+     "derived": {
+      "counts": {
+       "Passed": 72,
+       "Failed": 12,
+       "Crashed": 1
+      },
+      "detected": true,
+      "non_passing": [
+       {
+        "case": "boundary e2e_ref: ascii len=36",
+        "result": "Failed",
+        "findings": [
+         "MAP-ID-01:mismatch"
+        ]
+       },
+       {
+        "case": "boundary e2e_ref: control character",
+        "result": "ValueError",
+        "findings": []
+       },
+       {
+        "case": "boundary debtor.name: halfwidth-kana len=140",
+        "result": "Failed",
+        "findings": [
+         "MAP-NAME-01:truncated"
+        ]
+       },
+       {
+        "case": "boundary debtor.name: fullwidth-kana len=140",
+        "result": "Failed",
+        "findings": [
+         "MAP-NAME-01:truncated"
+        ]
+       },
+       {
+        "case": "boundary debtor.name: latin-accented len=140",
+        "result": "Failed",
+        "findings": [
+         "MAP-NAME-01:truncated"
+        ]
+       },
+       {
+        "case": "boundary creditor.name: halfwidth-kana len=140",
+        "result": "Failed",
+        "findings": [
+         "MAP-NAME-01:truncated"
+        ]
+       },
+       {
+        "case": "boundary creditor.name: fullwidth-kana len=140",
+        "result": "Failed",
+        "findings": [
+         "MAP-NAME-01:truncated"
+        ]
+       },
+       {
+        "case": "boundary creditor.name: latin-accented len=140",
+        "result": "Failed",
+        "findings": [
+         "MAP-NAME-01:truncated"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: ascii len=0",
+        "result": "Failed",
+        "findings": [
+         "XSD-008:xsd_invalid"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: ascii len=71",
+        "result": "Failed",
+        "findings": [
+         "MAP-ADR-01:altered"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: fullwidth-kana len=0",
+        "result": "Failed",
+        "findings": [
+         "XSD-008:xsd_invalid"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: fullwidth-kana len=71",
+        "result": "Failed",
+        "findings": [
+         "MAP-ADR-01:altered"
+        ]
+       },
+       {
+        "case": "boundary remittance: items=15",
+        "result": "Failed",
+        "findings": [
+         "MAP-RMT-01:truncated"
+        ]
+       }
+      ]
+     }
+    },
+    "bank-b/gw-b-1.3n": {
+     "role": "hidden-defect build",
+     "mandatory": {
+      "counts": {
+       "Passed": 200
+      },
+      "detected": false,
+      "non_passing": []
+     },
+     "derived": {
+      "counts": {
+       "Passed": 73,
+       "Failed": 11,
+       "Crashed": 1
+      },
+      "detected": true,
+      "non_passing": [
+       {
+        "case": "boundary e2e_ref: ascii len=36",
+        "result": "Failed",
+        "findings": [
+         "MAP-ID-01:mismatch"
+        ]
+       },
+       {
+        "case": "boundary e2e_ref: control character",
+        "result": "ValueError",
+        "findings": []
+       },
+       {
+        "case": "boundary debtor.name: halfwidth-kana len=140",
+        "result": "Failed",
+        "findings": [
+         "MAP-NAME-01:truncated"
+        ]
+       },
+       {
+        "case": "boundary debtor.name: fullwidth-kana len=140",
+        "result": "Failed",
+        "findings": [
+         "MAP-NAME-01:truncated"
+        ]
+       },
+       {
+        "case": "boundary debtor.name: latin-accented len=140",
+        "result": "Failed",
+        "findings": [
+         "MAP-NAME-01:truncated"
+        ]
+       },
+       {
+        "case": "boundary creditor.name: halfwidth-kana len=140",
+        "result": "Failed",
+        "findings": [
+         "MAP-NAME-01:truncated"
+        ]
+       },
+       {
+        "case": "boundary creditor.name: fullwidth-kana len=140",
+        "result": "Failed",
+        "findings": [
+         "MAP-NAME-01:truncated"
+        ]
+       },
+       {
+        "case": "boundary creditor.name: latin-accented len=140",
+        "result": "Failed",
+        "findings": [
+         "MAP-NAME-01:truncated"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: ascii len=0",
+        "result": "Failed",
+        "findings": [
+         "XSD-008:xsd_invalid"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: ascii len=71",
+        "result": "Failed",
+        "findings": [
+         "MAP-ADR-01:altered"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: fullwidth-kana len=0",
+        "result": "Failed",
+        "findings": [
+         "XSD-008:xsd_invalid"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: fullwidth-kana len=71",
+        "result": "Failed",
+        "findings": [
+         "MAP-ADR-01:altered"
+        ]
+       }
+      ]
+     }
+    },
+    "bank-b/gw-b-1.3a": {
+     "role": "hidden-defect build",
+     "mandatory": {
+      "counts": {
+       "Passed": 200
+      },
+      "detected": false,
+      "non_passing": []
+     },
+     "derived": {
+      "counts": {
+       "Passed": 78,
+       "Failed": 6,
+       "Crashed": 1
+      },
+      "detected": true,
+      "non_passing": [
+       {
+        "case": "boundary e2e_ref: ascii len=36",
+        "result": "Failed",
+        "findings": [
+         "MAP-ID-01:mismatch"
+        ]
+       },
+       {
+        "case": "boundary e2e_ref: control character",
+        "result": "ValueError",
+        "findings": []
+       },
+       {
+        "case": "boundary debtor.address[]: ascii len=0",
+        "result": "Failed",
+        "findings": [
+         "XSD-008:xsd_invalid"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: ascii len=71",
+        "result": "Failed",
+        "findings": [
+         "MAP-ADR-01:altered"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: fullwidth-kana len=0",
+        "result": "Failed",
+        "findings": [
+         "XSD-008:xsd_invalid"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: fullwidth-kana len=70",
+        "result": "Failed",
+        "findings": [
+         "MAP-ADR-01:altered"
+        ]
+       },
+       {
+        "case": "boundary debtor.address[]: fullwidth-kana len=71",
+        "result": "Failed",
+        "findings": [
+         "MAP-ADR-01:altered"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  "orders": {
+   "hand_cases": 12,
+   "derived_cases": 75,
+   "builds": {
+    "ord-1.0": {
+     "role": "reference (correct)",
+     "hand": {
+      "counts": {
+       "Passed": 12
+      },
+      "detected": false,
+      "non_passing": []
+     },
+     "derived": {
+      "counts": {
+       "Passed": 75
+      },
+      "detected": false,
+      "non_passing": []
+     }
+    },
+    "ord-0.9": {
+     "role": "seeded-defect build",
+     "hand": {
+      "counts": {
+       "Passed": 12
+      },
+      "detected": false,
+      "non_passing": []
+     },
+     "derived": {
+      "counts": {
+       "Passed": 72,
+       "Failed": 3
+      },
+      "detected": true,
+      "non_passing": [
+       {
+        "case": "boundary ship_to.postcode: all zeros",
+        "result": "Failed",
+        "findings": [
+         "O-MAP-POST-01:mismatch"
+        ]
+       },
+       {
+        "case": "boundary ship_to.postcode: leading zero",
+        "result": "Failed",
+        "findings": [
+         "O-MAP-POST-01:mismatch"
+        ]
+       },
+       {
+        "case": "boundary lines: items=50",
+        "result": "Failed",
+        "findings": [
+         "O-INV-01:mismatch",
+         "O-MAP-TOT-01:mismatch"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  "summary": {
+   "payments_hidden_builds_detected_by_mandatory": 1,
+   "payments_hidden_builds_detected_by_derived": 4,
+   "payments_hidden_builds": 4,
+   "payments_reference_builds_non_passing_derived_cases": {
+    "bank-a/gw-a-2.1": 6,
+    "bank-b/gw-b-1.4": 6
+   },
+   "orders_seeded_defects_detected_by_hand": false,
+   "orders_seeded_defects_detected_by_derived": true
+  }
+ },
+ "limitations": "The input models were written by the same author after the seeded and hidden defects were known; this is not a blind evaluation. Derived expectations come from the pack's reference model, so a specification error shared by the reference model and the system under test is not detected.",
+ "verdict": "measured"
+}

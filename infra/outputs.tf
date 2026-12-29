@@ -1,0 +1,37 @@
+output "AZURE_RESOURCE_GROUP" { value = azurerm_resource_group.rg.name }
+output "AZURE_TENANT_ID" { value = local.tenant_id }
+output "AZURE_SUBSCRIPTION_ID" { value = data.azurerm_subscription.current.subscription_id }
+output "AZURE_LOCATION" { value = var.location }
+output "AZURE_CONTAINER_REGISTRY_ENDPOINT" { value = azurerm_container_registry.acr.login_server }
+output "AZURE_CONTAINER_REGISTRY_NAME" { value = azurerm_container_registry.acr.name }
+output "AZURE_CONTAINER_ENVIRONMENT_NAME" { value = azurerm_container_app_environment.cae.name }
+output "FACTORY_APP_CLIENT_ID" { value = azuread_application.factory.client_id }
+output "FED_PORTAL_URL" { value = "https://${local.fed_portal_fqdn}" }
+output "BANK_A_PORTAL_URL" { value = module.bank["bank-a"].portal_url }
+output "BANK_B_PORTAL_URL" { value = module.bank["bank-b"].portal_url }
+output "AOAI_ENDPOINT" { value = azurerm_cognitive_account.ai.endpoint }
+output "OPS_STORAGE_ACCOUNT_NAME" { value = azurerm_storage_account.ops.name }
+output "APP_CONTAINER_APPS" { value = join(" ", concat([azurerm_container_app.fed_portal.name, azurerm_container_app.fed_monitor.name], [for b in module.bank : b.portal_name])) }
+output "ORACLE_CONTAINER_APPS" { value = join(" ", [for b in module.bank : b.oracle_name]) }
+output "APP_JOBS" { value = join(" ", concat([for b in module.bank : b.job_name], [for j in azapi_resource.ops_job : j.name], [azapi_resource.monitor_bench_job.name])) }
+output "PROBE_JOB" { value = azapi_resource.ops_job["probe-a"].name }
+output "RESTORE_JOB" { value = azapi_resource.ops_job["restore-a"].name }
+output "MONITOR_BENCH_JOB" { value = azapi_resource.monitor_bench_job.name }
+output "ORACLE_IMAGE_JOBS" { value = azapi_resource.eval_job.name }
+output "BANK_A_WORKER_JOB" { value = module.bank["bank-a"].job_name }
+output "BANK_B_WORKER_JOB" { value = module.bank["bank-b"].job_name }
+output "EVAL_JOB" { value = azapi_resource.eval_job.name }
+output "BANK_A_SQL_SERVER" { value = module.bank["bank-a"].sql_server }
+output "BANK_B_SQL_SERVER" { value = module.bank["bank-b"].sql_server }
+output "BANK_A_STORAGE_ACCOUNT" { value = module.bank["bank-a"].storage_account }
+output "BANK_B_STORAGE_ACCOUNT" { value = module.bank["bank-b"].storage_account }
+output "FED_SQL_SERVER" { value = azurerm_mssql_server.fed.name }
+output "CONTAINER_APPS_NSG" { value = azurerm_network_security_group.cae.name }
+output "GITHUB_OIDC_CLIENT_ID" { value = var.github_repo == "" ? "" : azurerm_user_assigned_identity.github[0].client_id }
+output "LOG_ANALYTICS_WORKSPACE_ID" { value = azurerm_log_analytics_workspace.law.workspace_id }
+output "APPLICATIONINSIGHTS_NAME" { value = azurerm_application_insights.ai.name }
+output "AI_GATEWAY_URL" { value = local.ai_gateway_enabled ? azurerm_api_management.ai_gw[0].gateway_url : "" }
+output "FOUNDRY_PROJECT_ENDPOINTS" { value = local.foundry_hosted ? jsonencode(local.foundry_project_endpoints) : "" }
+output "SANDBOX_GROUP_IDS" { value = local.aca_sandboxes ? jsonencode({ for b, g in azapi_resource.sandbox_group : b => g.id }) : "" }
+output "BANK_A_ORACLE_URL" { value = module.bank["bank-a"].oracle_url }
+output "BANK_B_ORACLE_URL" { value = module.bank["bank-b"].oracle_url }

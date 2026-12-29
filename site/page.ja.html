@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>検証ファクトリー：切り替える前に、準備できていない相手を見つける</title>
+<meta name="description" content="ソフトウェアエンジニア向けの対話型ガイド。共同の移行を進めてよいかをどう判断するかを、架空の銀行、動くシミュレーター、記録された失敗、開発プロセスとともに説明します。">
+</head>
+<body>
+<a class="skip" href="#summary">本文へ進む</a>
+<div class="layout">
+<nav class="toc" aria-label="目次">
+<strong>検証ファクトリー</strong>
+<a href="../" hreflang="en" lang="en" data-language="en">Read in English</a>
+<ol>
+<li><a href="#summary">要約</a></li>
+<li><a href="#problem">1. 解きたい課題</a></li>
+<li><a href="#banking">2. 銀行の言葉をやさしく</a></li>
+<li><a href="#architecture">3. どう作られているか</a></li>
+<li><a href="#verigate">4. 規則は設定として渡す</a></li>
+<li><a href="#cutover">5. 切替のリスクを試す</a></li>
+<li><a href="#results">6. うまくいったこと、壊れたこと</a></li>
+<li><a href="#security">7. セキュリティ</a></li>
+<li><a href="#process">8. 開発プロセス</a></li>
+<li><a href="#abstraction">9. 抽象化は後から</a></li>
+<li><a href="#scale">10. 一人の開発と大人数の開発</a></li>
+<li><a href="#lessons">11. 教訓</a></li>
+<li><a href="#map">12. リポジトリの地図</a></li>
+<li><a href="#start">13. 始め方・限界・出典</a></li>
+</ol>
+</nav>
+<main>
+
+<section class="hero" id="summary">
+<p class="kicker">ソフトウェアエンジニア向けのガイドです。銀行の知識は要りません。</p>
+<h1>みんなで一緒に切り替える。準備できていないのは、だれか</h1>
+<p class="lead">このリポジトリには、その問いに日程ではなく証拠で答えるための検証基盤が入っています。題材は難しい例です。架空の銀行たちが、共同で使う決済のしくみを入れ替えます。同じ制約を持つほかの移行にも、この方法は使えます。</p>
+
+<h3>エグゼクティブサマリー</h3>
+<ul>
+<li><strong>問い。</strong>多くの組織が一緒に新しいシステムへ移るとき、どこが準備できていないかを、その組織のデータを見ずに言えるでしょうか。</li>
+<li><strong>答え。</strong>架空の2銀行と作り物のデータを使った試験では、言えました。どの銀行も、自分の環境で同じ試験を受けます。合否は固定の規則が決め、銀行の外に出るのは署名付きの要約だけです。切り替えは人が承認します。</li>
+<li><strong>壊れたこと。</strong>2026年12月12日、ある試験が途中で止まりました。必須試験{{kpi.mandatory}}件はすべて合格していたため、その銀行は準備完了と表示され、承認が通ってしまいました。同じ日に直しました。</li>
+<li><strong>持ち帰れるもの。</strong>AIと規則と人の仕事の分け方。領域の規則を設定として受け取る小さなライブラリ、verigate。そして、回り道も含めて、どうやってここまで来たかの記録です。</li>
+</ul>
+
+<ol class="flow">
+<li class="ai"><b>AIが探す</b>古いコードを読み、次に見る場所を提案し、説明を下書きします。AIの言葉は、結果として数えません。</li>
+<li class="rule"><b>規則が判定する</b>独立したプログラムが、出力を固定の規則と比べます。同じ入力なら、判定はいつも同じです。</li>
+<li class="people"><b>人が決める</b>限度を定め、証拠を確かめ、切り替えを承認・保留・却下します。</li>
+</ol>
+<p class="note">この3色は、ページ全体で同じ意味に使います。</p>
+
+<h3>数字で見る、良い結果と悪い結果</h3>
+<div class="facts">
+<div class="good"><b>{{kpi.mutants_total}}個中{{kpi.mutants_detected}}個</b>わざと入れた誤りを、規則がすべて見つけました。誤判定は{{kpi.false_rejects}}件です。誤りも規則も、同じ人が書きました。<a href="repo:docs/evidence/azure/EV-ORACLE.20261227.json">記録</a></div>
+<div class="good"><b>{{kpi.access_denied}}件中{{kpi.access_denied}}件</b>境界を越える禁止の要求を、Azure上ですべて拒否しました。ほかにインターネット接続の確認{{kpi.access_unclear}}件は、結果がはっきりしませんでした。<a href="repo:docs/evidence/azure/EV-ACCESS-CLOUD.20261227.json">記録</a></div>
+<div class="bad"><b>{{kpi.holdout.ai}}%対{{kpi.holdout.random}}%</b>同じ試験数で比べると、AIエージェントが見つけた新しい誤りは、無作為に選んだ場合より少なくなりました。<a href="repo:docs/evidence/azure/EV-HOLDOUT.20261227.json">記録</a></div>
+<div class="bad"><b>4回中3回</b>12月にAzureで行った通し試験のうち、総合判定が「fail（不合格）」だった回数です。<a href="#rounds">その理由</a></div>
+<div class="open"><b>0</b>実在の銀行、本物の決済、外部の利用者は、まだありません。減らせた工数も測っていません。</div>
+</div>
+
+<h3>読み方を選ぶ</h3>
+<ul>
+<li><strong>3分だけ：</strong>この要約と、<a href="#problem">解きたい課題</a>。</li>
+<li><strong>移行を担当している：</strong><a href="#cutover">切替のリスクを試し</a>、<a href="#results">壊れたこと</a>へ。</li>
+<li><strong>ソフトウェアを作っている：</strong><a href="#process">開発プロセス</a>と、<a href="#abstraction">抽象化を後にする理由</a>。</li>
+<li><strong>ファイルを見たい：</strong><a href="#map">リポジトリの地図</a>。</li>
+</ul>
+</section>
+
+<section id="problem">
+<h2>1. 解決策の前に、課題をつかむ</h2>
+<p>いくつかの地方銀行が、1つの<a class="term" href="#g-gateway">決済ゲートウェイ</a>を共同で使っているとします。銀行を全国の決済網につなぐ装置です。決済網が新しい電文の形式に変わるため、ゲートウェイも入れ替えなければなりません。銀行は<a class="term" href="#g-wave">ウェーブ</a>と呼ぶ組に分かれて切り替えます。</p>
+<p class="key">いま、準備ができたかどうかは、日程と報告で判断されています。ほかの人が確かめられる証拠ではありません。</p>
+<div class="scroll"><table>
+<thead><tr><th>条件</th><th>なぜ危ないか</th></tr></thead>
+<tbody>
+<tr><th scope="row">共同のしくみが1つ</th><td>1回の失敗で、全部の銀行が同時に止まることがあります。</td></tr>
+<tr><th scope="row">期限は動かせない</th><td>期限を決めるのは外部です。「準備できました」と報告する圧力がかかります。</td></tr>
+<tr><th scope="row">詳しい人が引退していく</th><td>古いしくみの規則は、コード、設定、人の記憶に散らばっています。</td></tr>
+<tr><th scope="row">試験のやり方がばらばら</th><td>結果を比べられません。</td></tr>
+<tr><th scope="row">データを集められない</th><td>銀行は、コードも、決済の中身も、細かい試験結果も渡せないことがあります。</td></tr>
+<tr><th scope="row">戻り方を試していない</th><td>手順書はありますが、実際の量をさばけるかはだれも知りません。</td></tr>
+</tbody></table></div>
+<p>どれも銀行だけの話ではありません。ファイル連携からAPIへ移る取引先や、サービスの新しい版へ移る顧客も、同じ立場になりえます。</p>
+
+<h3>設計より先に、4つの要件を決めた</h3>
+<p>要件を選ぶと、必要な理由、設計での答え、まだ残っている点が出ます。</p>
+<div data-picker>
+<div class="picks"><a class="pick" href="#req-1">1. 本番に触れる力を持たない</a><a class="pick" href="#req-2">2. AIは判定を変えられない</a><a class="pick" href="#req-3">3. 詳細は外に出さない</a><a class="pick" href="#req-4">4. 人が固定した版を承認する</a></div>
+<div class="view" id="req-1"><h4>本番に触れる力を持たない</h4>
+<p><strong>理由。</strong>防ぐはずの事故を、試験のしくみが起こしてはいけません。</p>
+<p><strong>設計での答え。</strong>本物の決済に働きかける経路も、認証情報も、ボタンもありません。この基盤は判断を記録するだけです。実行は、人が別の場所で行います。</p>
+<p><strong>残っている点。</strong>Azureでは1つのアカウントが全員の役を兼ねました。別々の人が担当する形は、まだ示せていません。</p></div>
+<div class="view" id="req-2"><h4>AIは判定を変えられない</h4>
+<p><strong>理由。</strong>モデルは自信ありげに間違えることがあり、答えも毎回同じとは限りません。AIが判定を曲げられるなら、残りの3つの要件は、間違った答えを守るだけになります。</p>
+<p><strong>設計での答え。</strong><a class="term" href="#g-oracle">オラクル</a>という独立したサービスが、固定の規則で判定します。AIエージェントに正解は見えません。終わっていない試験は<a class="term" href="#g-unknown">不明（Unknown）</a>で、準備完了にはなりません。</p>
+<p><strong>残っている点。</strong>だれも思いつかなかった誤りと、規則そのものの間違いです。</p></div>
+<div class="view" id="req-3"><h4>詳細は参加者の手元に残す</h4>
+<p><strong>理由。</strong>決済のデータは、銀行の外や国の外に出せないことがあります。</p>
+<p><strong>設計での答え。</strong>銀行ごとに、一式を丸ごと動かします。外に出るのは、署名付きの<a class="term" href="#g-receipt">レシート</a>だけです。中身は版、件数、状態、理由です。</p>
+<p><strong>残っている点。</strong>要約から顧客を推測できないかは、だれも審査していません。インターネット接続を試したのは、1つの宛先と1つのポートだけです。</p></div>
+<div class="view" id="req-4"><h4>人が、固定した版を承認する</h4>
+<p><strong>理由。</strong>判断にはだれかが責任を持つ必要があります。また、承認された文書は、事実が変わっても残り続けます。</p>
+<p><strong>設計での答え。</strong><a class="term" href="#g-cab">変更委員会</a>の2人が、証拠の固定した写しを承認します。証拠が変わったら、もう一度承認します。</p>
+<p><strong>残っている点。</strong>別々の2人による承認は手元で試しましたが、Azureでは試していません。</p></div>
+</div>
+<p>仕事の分け方は、1つの問いで決まります。<strong>結果は毎回同じで、監査に耐えなければならないか。</strong>「はい」なら、規則か人が受け持ちます。「いいえ」なら、AIに手伝わせてかまいません。</p>
+<p class="note">もとの資料：<a href="repo:docs/prd.md">PRD</a>、<a href="repo:docs/reuse.md#3-4つの設計要件">再利用ガイド3章</a>。</p>
+</section>
+
+<section id="banking">
+<h2>2. 銀行の言葉をやさしく</h2>
+<p>必要なのは5つの考え方だけです。金融の勉強は要りません。1件の振込を追いかけてみましょう。</p>
+<div data-picker>
+<div class="picks"><a class="pick" href="#pay-1">1. 頼む</a><a class="pick" href="#pay-2">2. 訳す</a><a class="pick" href="#pay-3">3. 中継する</a><a class="pick" href="#pay-4">4. 精算する</a><a class="pick" href="#pay-5">5. 突き合わせる</a></div>
+<div class="view" id="pay-1"><h4>会社が銀行に、請求書の支払いを頼む</h4>
+<p>お金そのものが線の中を流れるわけではありません。銀行は<strong>電文</strong>を作ります。「この金額をこの口座へ。これは、この請求書の支払いです」という指示書です。</p>
+<p><strong>たとえるなら</strong>、データを載せたリクエストです。</p></div>
+<div class="view" id="pay-2"><h4>ゲートウェイが電文を訳す</h4>
+<p>銀行の中の古い形式と、決済網の形式は違います。<a class="term" href="#g-gateway">ゲートウェイ</a>は一方を他方に変換し、内容を確かめ、同じ電文が2回届いても二重に払わないようにします。</p>
+<p><strong>たとえるなら</strong>、入力検査と冪等性を備えたアダプターです。今回入れ替えるのは、ここです。</p></div>
+<div class="view" id="pay-3"><h4>決済網が相手の銀行へ届ける</h4>
+<p><a class="term" href="#g-rail">決済レール</a>は電文を確かめ、相手の銀行へ送り、受理か拒否かを返します。</p>
+<p><strong>たとえるなら</strong>、契約の厳しい共同のメッセージブローカーです。「受理」は、まだ「支払い済み」ではありません。</p></div>
+<div class="view" id="pay-4"><h4>銀行どうしが精算し、確定する</h4>
+<p>銀行どうしが、お互いの貸し借りを精算します。ここから先、支払いは<a class="term" href="#g-finality">確定</a>です。間違いに気づいたら、逆向きの新しい支払いで直すしかありません。</p>
+<p><strong>たとえるなら</strong>、ロールバックできないコミットです。「いつでも元に戻せます」が誤りなのは、このためです。</p></div>
+<div class="view" id="pay-5"><h4>受け取った会社が、請求書と突き合わせる</h4>
+<p>受け取った会社は説明文を読みます。途中で切れていたら、お金は届いても、何の代金かがだれにも分かりません。</p>
+<p><strong>たとえるなら</strong>、形式は正しいのに中身が欠けたレスポンスです。形式の検査は通りますが、業務は困ります。</p></div>
+</div>
+
+<h3>新しい形式、ISO 20022</h3>
+<p><a class="term" href="#g-iso">ISO 20022</a>では、すべての項目に名前が付きます。固定長の文字列から、型のあるスキーマに移るのに似ています。運べる情報は増えますが、項目ごとに上限があります。ここで使う電文では、主な説明欄に入るのは140文字までで、続きは別の欄に入れます。</p>
+<pre><code>古い形（イメージ）  CT01 1910371 JPY 3270745 1668644 INVOICE 2026-1001 ...
+新しい形（抜粋）  &lt;IntrBkSttlmAmt Ccy="JPY"&gt;1910371&lt;/IntrBkSttlmAmt&gt;
+                   &lt;RmtInf&gt;&lt;Ustrd&gt;INVOICE 2026-1001 ...&lt;/Ustrd&gt;&lt;/RmtInf&gt;</code></pre>
+
+<h3>用語集</h3>
+<p>本文で点線の付いた言葉は、マウスを重ねるか、Tabキーで選ぶと意味が出ます。</p>
+<div data-filter="#glossary"><label for="glossary-search">言葉を探す</label> <input type="search" id="glossary-search"><p class="count" aria-live="polite"></p></div>
+<dl class="glossary" id="glossary" data-rows="div">
+<div id="g-gateway"><dt>決済ゲートウェイ</dt><dd>銀行の中のシステムと決済網をつなぐアダプターです。ここでは、いくつかの銀行が1つを共同で使います。</dd></div>
+<div id="g-rail"><dt>決済レール</dt><dd>銀行の間で支払いを運ぶ、共同の網とその決まりです。</dd></div>
+<div id="g-iso"><dt>ISO 20022</dt><dd>金融の電文の国際標準です。振込は「pacs.008」、状態の返事は「pacs.002」という電文になります。</dd></div>
+<div id="g-note"><dt>送金の説明文（remittance information）</dt><dd>何のお金かを伝える文です。請求書の番号などを書きます。</dd></div>
+<div id="g-truncation"><dt>切り捨て（truncation）</dt><dd>新しい項目のほうが短いために、文字が途中で切れることです。電文は正しい形のまま、中身が失われます。</dd></div>
+<div id="g-finality"><dt>確定（ファイナリティ）</dt><dd>これを過ぎると支払いを取り消せない時点です。ロールバックできないコミットに似ています。</dd></div>
+<div id="g-cutover"><dt>切替（カットオーバー）</dt><dd>仕事を古いシステムから新しいシステムへ移す、その瞬間です。</dd></div>
+<div id="g-wave"><dt>ウェーブ</dt><dd>一緒に切り替える参加者の組です。全員の準備がそろう必要があります。</dd></div>
+<div id="g-rollback"><dt>切り戻し（ロールバック）</dt><dd>古いシステムに戻ることです。戻せない時点の前にしかできません。</dd></div>
+<div id="g-fallback"><dt>代替運用（フォールバック）</dt><dd>本来の経路が止まっている間、別の手段で仕事を続けることです。たいてい、さばける量は減ります。</dd></div>
+<div id="g-forward"><dt>前方修正（フィックスフォワード）</dt><dd>新しいシステムのまま進み、記録を突き合わせて差を直すことです。</dd></div>
+<div id="g-backlog"><dt>滞留（バックログ）</dt><dd>止まっている間にたまり、これから処理しなければならない仕事です。</dd></div>
+<div id="g-cab"><dt>変更委員会（CAB）</dt><dd>変更を承認・保留・却下する人たちです。CABはchange advisory boardの略です。</dd></div>
+<div id="g-accept"><dt>証拠の受理</dt><dd>監査担当者が「この報告は正確だ」と認めることです。不合格の報告も、正確なら受理できます。不合格であることは変わりません。</dd></div>
+<div id="g-oracle"><dt>オラクル</dt><dd>試験の用語で、結果が正しいかどうかを知っている部分です。同じ名前の会社とは関係ありません。</dd></div>
+<div id="g-kit"><dt>試験キット</dt><dd>全銀行がそのまま使う、署名付きの試験と規則の一式です。</dd></div>
+<div id="g-profile"><dt>銀行プロファイル</dt><dd>その銀行だけの違いを書いた設定ファイルです。説明文に書ける行数などが入ります。</dd></div>
+<div id="g-receipt"><dt>レシート</dt><dd>銀行の外に出る、署名付きの要約です。版、件数、状態、理由が入り、決済の中身は入りません。</dd></div>
+<div id="g-unknown"><dt>不明（Unknown）</dt><dd>証拠が足りない、古い、または終わっていない状態です。独立した状態として扱い、準備完了とはみなしません。</dd></div>
+<div id="g-permit"><dt>SimPermit（練習の許可証）</dt><dd>どの故障を、どの強さで、いつまで練習してよいかを決めた許可証です。模擬環境でしか使えません。</dd></div>
+</dl>
+</section>
+
+<section id="architecture">
+<h2>3. どう作られているか</h2>
+<p>この資産は3つの層に分けて使えます。問いに答えられる、いちばん小さい層から始めてください。</p>
+<div class="scroll"><table>
+<thead><tr><th>層</th><th>手に入るもの</th><th>必要なもの</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="repo:docs/reuse.md">方法</a></th><td>4つの要件、6つの設計パターン、合格数を疑う3つの確認</td><td>記録した出力と、規則の責任者</td></tr>
+<tr><th scope="row"><a href="repo:accelerator/README.md">verigate</a></th><td>規則のエンジン、自動で作る境界の試験、準備状況と承認のしくみ</td><td>Python 3.13。クラウドもAIも不要</td></tr>
+<tr><th scope="row"><a href="repo:README.md">Azureの参照実装</a></th><td>銀行ごとに分離した環境、画面、署名付きの要約、承認、監視、障害の練習</td><td>Azureのサブスクリプションと、役割を担う人</td></tr>
+</tbody></table></div>
+
+<h3>触れる構成図</h3>
+<p>部品を選ぶと、仕事、理由、リポジトリでの場所が出ます。</p>
+<div data-picker>
+<div class="map">
+<div class="zone"><strong>銀行A（銀行Bも同じ一式を動かす）</strong><div class="picks">
+<a class="pick people" href="#part-portal">銀行ポータル</a><a class="pick" href="#part-worker">試験の作業役</a><a class="pick ai" href="#part-agents">AIエージェント</a><a class="pick rule" href="#part-oracle">オラクル（判定役）</a><a class="pick rule" href="#part-drills">障害の練習</a><a class="pick" href="#part-evidence">証拠と署名</a></div></div>
+<div class="bridge"><b>→</b>署名付きの要約と、切替中の集計値だけ</div>
+<div class="zone"><strong>連合（共同の場所）</strong><div class="picks">
+<a class="pick people" href="#part-alliance">連合ポータル</a><a class="pick rule" href="#part-monitor">見張り役</a></div></div>
+<div class="zone wide"><strong>材料と土台</strong><div class="picks">
+<a class="pick rule" href="#part-verigate">verigate</a><a class="pick" href="#part-kit">試験キット</a><a class="pick" href="#part-profiles">銀行プロファイル</a><a class="pick" href="#part-infra">Azureの基盤</a><a class="pick rule" href="#part-ci">自動の検査</a></div></div>
+</div>
+<div class="view" id="part-portal"><h4>銀行ポータル</h4><p>銀行の担当者が試験を始め、AIの下書きを確かめ、証拠を受理し、要約を送ります。試験を始めた人は、その試験を確かめる側になれません。</p><p><strong>理由：</strong>データを銀行の外に出せないので、試験のほうを銀行に持ち込みます。</p><p><strong>場所：</strong><a href="repo:src/factory/web/bank_app.py">bank_app.py</a></p></div>
+<div class="view" id="part-worker"><h4>試験の作業役</h4><p>工程を1つずつ進め、そのたびにデータベースへ保存するジョブです。止められても続きから動きます。1つのジョブの中で行った試験では、途中で止めた{{kpi.stopped}}回のうち{{kpi.recovered}}回が最後まで進みました。</p><p><strong>理由：</strong>1回の試験には数分かかり、途中で人を待つからです。</p><p><strong>場所：</strong><a href="repo:src/factory/orchestrator.py">orchestrator.py</a>、<a href="repo:docs/adr/ADR-I02_sql-persisted-state-graph-and-role-agents.md">ADR-I02</a></p></div>
+<div class="view" id="part-agents"><h4>AIエージェント</h4><p>役は5つで、どれも狭く決めてあります。古いゲートウェイの理解、追加の試験の計画、追加の練習の計画、警報の説明、報告の下書きです。使える道具と予算も決まっています。AIを切っても、全体は動きます。</p><p><strong>理由：</strong>探す仕事には、ばらつきが役に立ちます。判定には役に立ちません。</p><p><strong>場所：</strong><a href="repo:src/factory/agents">src/factory/agents</a>、<a href="repo:docs/agent-harness.md">エージェントのガイド</a></p></div>
+<div class="view" id="part-oracle"><h4>オラクル：判定役</h4><p>専用のコンテナーと専用のIDで動く、小さなサービスです。出力を1件ずつ、{{kpi.rules}}個の規則と比べます。形式の検査は、そのうち{{kpi.format_rules}}個だけです。</p><p><strong>理由：</strong>作った本人に採点させず、エージェントに正解を読ませないためです。</p><p><strong>場所：</strong><a href="repo:src/factory/oracle">src/factory/oracle</a>、<a href="repo:docs/adr/ADR-I04_isolate-oracle-image-identity-auth.md">ADR-I04</a></p></div>
+<div class="view" id="part-drills"><h4>障害の練習</h4><p>シミュレーターがゲートウェイの片方または両方を壊し、再開の速さと、たまった仕事が片づくまでの時間を測ります。<a href="#sim-drill">下で実際に試せます</a>。</p><p><strong>理由：</strong>一度も試していない戻り方は、ただの文書だからです。</p><p><strong>場所：</strong><a href="repo:src/factory/twin/resilience.py">resilience.py</a></p></div>
+<div class="view" id="part-evidence"><h4>証拠と署名</h4><p>試験の記録に指紋（ハッシュ値）を付けて一覧にし、銀行の鍵で署名します。外に出す前の検査は、許可した項目だけを通します。</p><p><strong>理由：</strong>書き換えられていないことを、ほかの人が確かめられるようにするためです。署名では、足りないものがないことまでは分かりません。</p><p><strong>場所：</strong><a href="repo:src/factory/evidence.py">evidence.py</a>、<a href="repo:src/factory/federation/export_gate.py">export_gate.py</a></p></div>
+<div class="view" id="part-alliance"><h4>連合ポータル</h4><p>変更委員会は、各銀行の準備完了・準備未完了・不明と、件数と理由だけを見ます。準備完了でない銀行が1つでもあれば、サーバーが承認を断ります。</p><p><strong>理由：</strong>1行の遅れは全員の問題ですが、その中をのぞくことはできません。</p><p><strong>場所：</strong><a href="repo:src/factory/federation/service.py">service.py</a>、<a href="repo:docs/adr/ADR-E07_single-decision-authority.md">ADR-E07</a></p></div>
+<div class="view" id="part-monitor"><h4>見張り役（監視）</h4><p>模擬の切替のあいだ、固定の規則が集計値を見張ります。警報が出るとウェーブを止め、まだ選べる対応を並べます。Azure SQLでは、目標の約4分の1の負荷で、警報の95%が{{kpi.monitor_p95_s}}秒以内に出ました。</p><p><strong>理由：</strong>警報が、その日のモデルの調子に左右されてはいけません。</p><p><strong>場所：</strong><a href="repo:src/factory/monitor/engine.py">engine.py</a>、<a href="repo:docs/adr/ADR-I06_single-deterministic-monitor-batch-evaluation.md">ADR-I06</a></p></div>
+<div class="view" id="part-verigate"><h4>verigate</h4><p>判定のエンジンを独立させたライブラリです。銀行のことは何も知りません。領域の規則は、データファイルで受け取ります。くわしくは<a href="#verigate">4章</a>へ。</p><p><strong>理由：</strong>次の移行では規則が変わりますが、判定のやり方は変わりません。</p><p><strong>場所：</strong><a href="repo:accelerator">accelerator/</a>、<a href="repo:docs/adr/ADR-I12_self-contained-accelerator-one-way-dependency.md">ADR-I12</a></p></div>
+<div class="view" id="part-kit"><h4>試験キット</h4><p>どの銀行も、必須試験{{kpi.mandatory}}件を受けます。150件は全銀行に共通で、50件はその銀行の設定に合わせたものです。キットは自動で生成し、版を付けて署名します。</p><p><strong>理由：</strong>全員が同じものを受けたときにだけ、結果を比べられます。</p><p><strong>場所：</strong><a href="repo:kit">kit/</a>、<a href="repo:tools/gen_kit.py">gen_kit.py</a>、<a href="repo:docs/validation.md#12-検証の資産はどこから来たか">試験の出どころ</a></p></div>
+<div class="view" id="part-profiles"><h4>銀行プロファイル</h4><p>銀行ごとに1つの設定ファイルです。行数の上限、文字の種類、処理能力、ゲートウェイの版が入ります。3つ目の銀行を足すときも、新しいファイルが1つあれば足ります。</p><p><strong>理由：</strong>同じ出力でも、ある銀行では正しく、別の銀行では誤りになることがあります。</p><p><strong>場所：</strong><a href="repo:banks/bank-a/profile.json">bank-a</a>、<a href="repo:banks/bank-b/profile.json">bank-b</a></p></div>
+<div class="view" id="part-infra"><h4>Azureの基盤</h4><p>Terraformが、銀行ごとに別々のアプリ、データベース、保管庫、鍵を作ります。場所は1つのリージョンに限り、通信は閉じたネットワークを通します。2026年12月26日の請求は{{kpi.cost.26}}米ドルでした。</p><p><strong>理由：</strong>文書に書いた決まりより、基盤が強制する境界のほうが強いからです。</p><p><strong>場所：</strong><a href="repo:infra/README.md">infra/</a>、<a href="repo:infra/DEPLOY.md">デプロイの手引き</a></p></div>
+<div class="view" id="part-ci"><h4>自動の検査</h4><p>試験、型、再現できる試験データ、文書のリンク、セキュリティの検査を、変更のたびにAIなしで動かします。このページも同じように検査しています。</p><p><strong>理由：</strong>コードの多くはAIが書きました。だから、AIが言いくるめられない審判が要ります。</p><p><strong>場所：</strong><a href="repo:.github/workflows/ci.yml">ci.yml</a>、<a href="repo:tests">tests/</a>、<a href="repo:CONTRIBUTING.md">CONTRIBUTING</a></p></div>
+</div>
+
+<h3>1回の試験、始まりから判断まで</h3>
+<ol class="steps">
+<li><strong>始める。</strong>銀行の運用担当者が、新しいゲートウェイの版を選びます。</li>
+<li><strong>理解する。</strong>エージェントが、古いゲートウェイの動きを行番号付きで説明します。専門家が確かめるまで、試験は止まって待ちます。</li>
+<li><strong>試す。</strong>必須試験、決まった追加試験、そしてAIを使う設定なら、エージェントが選んだ試験を動かします。そのあと、障害を練習します。</li>
+<li><strong>判定する。</strong>オラクルが結果を1件ずつ判定します。試験全体は、合格・不合格・未完了のどれかで終わります。</li>
+<li><strong>共有する。</strong>銀行の監査担当者が、報告は正確だと受理します。署名付きの要約が連合に届きます。</li>
+<li><strong>決める。</strong>委員会が、固定した写しを承認・保留・却下します。自動で切り替わるものはありません。</li>
+</ol>
+<figure><img src="{{asset:docs/images/ui-wave-not-ready.png}}" width="1200" loading="lazy" alt="委員会の画面。Bank-Aは必須試験200件中200件が合格で、準備完了。Bank-Bは180件が合格、20件が不合格で、準備未完了。このウェーブはまだ承認できない、と枠の中に書かれている。">
+<figcaption>変更委員会が見る画面です。作り物のデータで、手元で動かしました。見えるのは状態と理由だけで、決済の中身は見えません（表示は英語です）。</figcaption></figure>
+<details><summary>Azureでの配置の全体図</summary>
+<figure><img src="{{asset:docs/images/01-overview.ja.drawio.svg}}" loading="lazy" alt="Azureの東日本リージョンでの全体の配置。同じ形の銀行環境が2つ、共同の環境、閉じたネットワーク、評価のジョブ、AIサービス、コンテナーレジストリ、監視、Azure Policyがあり、GitHubから配置する。本番の決済システムは外側にあり、接続はない。">
+<figcaption>コードから生成した図です。ほかの図：<a href="repo:docs/images/02-bank-stamp.drawio.svg">銀行1つ分</a>、<a href="repo:docs/images/03-federation.drawio.svg">連合</a>、<a href="repo:docs/images/04-network-security.drawio.svg">ネットワーク</a>、<a href="repo:docs/images/05-identity-access.drawio.svg">ID</a>、<a href="repo:docs/images/08-flow-verification-run.drawio.svg">試験の流れ</a>、<a href="repo:docs/images/10-flow-cab-approval.drawio.svg">承認</a>、<a href="repo:docs/images/11-flow-wave-monitoring.drawio.svg">監視</a>。14枚すべての一覧は<a href="repo:docs/README.md#図">文書の索引</a>にあります。</figcaption></figure></details>
+</section>
+
+<section id="verigate">
+<h2>4. 領域の知識は、設定として渡す</h2>
+<p>判定のエンジンには、銀行のコードが入っていません。専門家の知識をデータとして書き、外から渡します。</p>
+<ol class="chain">
+<li class="unk"><b>規則パック</b>この領域で「正しい」とは何か</li>
+<li class="unk"><b>設定</b>この参加者だけの違い</li>
+<li class="unk"><b>記録した出力</b>新しいシステムが作ったもの</li>
+<li class="ok"><b>判定</b>合格・不合格・未完了と、破った規則と項目</li>
+</ol>
+<div class="scroll"><table>
+<thead><tr><th>専門家の言葉</th><th>何に変わるか</th><th>置き場所</th></tr></thead>
+<tbody>
+<tr><th scope="row">「説明文は、欠けずに届かないと困る」</th><td>規則<code>MAP-RMT-01</code>：2つの説明欄を合わせると、元の全文になる</td><td><a href="repo:accelerator/packs/payments_iso20022/pack.json">規則パック</a></td></tr>
+<tr><th scope="row">「同じ支払いを送り直しても、二重に払ってはいけない」</th><td>規則<code>RPL-01</code>：同じ内容の再送は、2回精算されない</td><td><a href="repo:accelerator/packs/payments_iso20022/pack.json">規則パック</a></td></tr>
+<tr><th scope="row">「金額が0なら、断ってほしい」</th><td>コード<code>AM12</code>での拒否を期待する、という記述（下の例）</td><td><a href="repo:accelerator/packs/payments_iso20022/pack.json">規則パック</a></td></tr>
+<tr><th scope="row">「うちの顧客は、6行まで書ける」</th><td><code>"remittance_max_lines": 6</code></td><td><a href="repo:banks/bank-b/profile.json">銀行プロファイル</a></td></tr>
+<tr><th scope="row">「拒否が1%を超えたら止めたい」</th><td>しきい値と時間の幅を持つ規則<code>MON-REJ-01</code></td><td><a href="repo:kit/rules/monitor-rules.json">監視の規則</a></td></tr>
+</tbody></table></div>
+<pre><code>{ "code": "AM12",
+  "when": { "fn": "le", "args": [ { "input": "amount_minor" }, 0 ] } }</code></pre>
+<p>パックに入るのはデータと小さな式だけで、コードは入りません。verigateは同じファイルから、入力の上限と下限を突く試験も作り、AIエージェントに試してよいことの一覧も出します。</p>
+
+<h3>1つのエンジンで、3つの領域</h3>
+<div class="scroll"><table>
+<thead><tr><th>パック</th><th>移行の内容</th><th>参加者</th><th>正しく見える誤りの例</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="repo:accelerator/packs/payments_iso20022/pack.json">payments_iso20022</a></th><td>古い決済の形式からXMLへ</td><td>銀行</td><td>説明文が途中で切れる</td></tr>
+<tr><th scope="row"><a href="repo:accelerator/packs/orders_edi/pack.json">orders_edi</a></th><td>注文ファイルからJSONのAPIへ</td><td>販売者</td><td>郵便番号の先頭の0が消える</td></tr>
+<tr><th scope="row"><a href="repo:accelerator/packs/api_v2/pack.json">api_v2</a></th><td>顧客APIのv1からv2へ</td><td>テナント</td><td>長い名前が途中で切れる</td></tr>
+</tbody></table></div>
+<p class="note"><strong>限界。</strong>3つのパックは、すべて同じ人が書きました。銀行の例が扱うのは、振込の電文と状態の返事の変換です。口座、融資などの業務は扱いません。Azureの画面と模型は決済向けに書いてあり、ほかの領域では変更が要ります（<a href="repo:docs/reuse.md#4-必要な層を選ぶ">変更する場所</a>）。</p>
+
+<div class="sim" id="sim-settings">
+<h4>試してみる：同じ出力に、2つの判定</h4>
+<p>姓を先に表示したいテナントに、顧客APIが12件のレスポンスを返しました。レスポンスは変わりません。変わるのは、判定に使う設定だけです。</p>
+<div class="controls"><fieldset><legend>判定に使う設定</legend><label><input type="radio" name="set" value="own" checked> そのテナントの設定</label><label><input type="radio" name="set" value="default"> 既定の設定</label></fieldset></div>
+<div class="out" id="out-settings" aria-live="polite"><noscript>そのテナントの設定なら、{{settings.total}}件中{{settings.own}}件が合格します。既定の設定では、合格は{{settings.default}}件です。</noscript></div>
+</div>
+<p><strong>ここから分かること。</strong>システムが正しくても、試験のほうが間違うことがあります。このAPIを「直した」チームは、正しいものを壊します。だから報告には、判定に使った設定を必ず書きます。</p>
+<p class="note">くわしく：<a href="repo:accelerator/docs/configuration.md">設定の手引き</a>、<a href="repo:accelerator/docs/authoring.md">パックの書き方</a>、<a href="repo:docs/adr/ADR-I11_declarative-oracle-and-domain-packs.md">ADR-I11</a>。</p>
+</section>
+
+<section id="cutover">
+<h2>5. 切替のリスクを、自分で試す</h2>
+<h3>実際に起きたこと</h3>
+<p>2023年10月、日本の14の銀行が、全国の振込のしくみにつなぐ共用の装置を入れ替えました。次の営業日、10の金融機関で振込が止まりました。復旧まで約43時間かかりました。運営者の報告には、エンジニアなら覚えのある原因が並んでいます。</p>
+<div class="scroll"><table>
+<thead><tr><th>報告に書かれていること</th><th>それを受けて、このプロジェクトが試すこと</th></tr></thead>
+<tbody>
+<tr><th scope="row">システムの変更が起動用のファイルを壊した。変えるつもりのなかった表も含まれていた</th><td>影響を受ける部品の一覧に、変えない共用部品も入れる</td></tr>
+<tr><th scope="row">最初に止まったのは、ある機能を使う銀行だけだった</th><td>どの銀行も、その銀行の設定で試す</td></tr>
+<tr><th scope="row">両方の拠点が同時に止まる訓練を、だれもしていなかった</th><td>両側が同時に止まる故障を、必須の練習にする</td></tr>
+<tr><th scope="row">代わりの送り方では、全部をさばけなかった</th><td>練習では、再開の速さだけでなく、処理能力と滞留も測る</td></tr>
+</tbody></table></div>
+<p class="note">出典：<a href="https://www.zengin-net.jp/announcement/pdf/announcement_20231201.pdf">運営者の報告（PDF）</a>、<a href="repo:docs/research/payment-rail-cases.md#d1-全銀システム共有の接続装置の更新が招いた全面停止と次期システムの層構造">調査ノートの事例D1</a>。このプロジェクトがあれば防げた、という主張ではありません。</p>
+
+<h3>4つの小さな実験</h3>
+<p>結果は、このリポジトリのコードで計算したものです。選べる設定のすべてについて、先に計算してあります。</p>
+
+<div class="sim" id="sim-cut">
+<h4>実験1：正しい形のまま、中身が消えた電文</h4>
+<p>説明文の長さを変えて、銀行Bの新しいゲートウェイの2つの版を比べてください。</p>
+<div class="controls"><fieldset><legend>ゲートウェイの版</legend><label><input type="radio" name="cut" value="gw-b-1.3" checked> 1.3（欠陥あり）</label><label><input type="radio" name="cut" value="gw-b-1.4"> 1.4（修正済み）</label></fieldset>
+<div><label class="head" for="cut-length">説明文の長さ：<output id="cut-length-out" for="cut-length"></output></label><input type="range" id="cut-length" min="1" max="{{truncation.max}}" value="174"></div></div>
+<div class="out" id="out-cut" aria-live="polite"><noscript>1.3は、174文字のうち140文字だけを残します。1.4は全部を残します。</noscript></div>
+</div>
+<p><strong>ここから分かること。</strong>どちらの版でも、形式の検査は通ります。銀行Bの必須試験では、{{kpi.mandatory}}件中{{kpi.bank_b_failed}}件で、このように説明文の一部が消えました。見つけたのは中身を見る規則です。形式の検査でも、AIでもありません。</p>
+
+<div class="sim" id="sim-drill">
+<h4>実験2：故障は終わっても、仕事は終わっていない</h4>
+<p>60秒間送金が続くあいだに、ゲートウェイを壊します。線は、待っている送金の件数です。</p>
+<div class="controls"><fieldset><legend>銀行</legend><label><input type="radio" name="bank" value="bank-a"> 銀行A（代替運用で毎秒{{drills.banks.bank-a.fallback_tps}}件）</label><label><input type="radio" name="bank" value="bank-b" checked> 銀行B（毎秒{{drills.banks.bank-b.fallback_tps}}件）</label></fieldset>
+<fieldset><legend>故障</legend><label><input type="radio" name="drill" value="single_node"> 片側が止まる</label><label><input type="radio" name="drill" value="dual_common_cause"> 両側が止まる</label><label><input type="radio" name="drill" value="capacity_after_recovery"> 短い停止のあと全負荷</label><label><input type="radio" name="drill" value="surge_during_fallback" checked> 両側が止まり、送金も増える</label></fieldset>
+<div><label class="head" for="drill-load">送金の量：<output id="drill-load-out" for="drill-load"></output></label><input type="range" id="drill-load" min="1" max="2" step="0.1" value="1.5"></div></div>
+<div class="out" id="out-drill" aria-live="polite"><noscript>送金が1.5倍だと、銀行Bは50秒で再開しますが、たまった分が片づくまで68.1秒かかります。上限は60秒です。</noscript></div>
+</div>
+<p><strong>ここから分かること。</strong>銀行Bは、必須の練習にはすべて合格します。この模型では{{kpi.surge_limit}}倍の量まで耐えますが、それを超えると代替運用が追いつきません。「50秒で復旧しました」という報告では、これが見えません。単純な模型なので、実在の銀行の復旧時間ではありません。</p>
+
+<div class="sim" id="sim-ready">
+<h4>実験3：この銀行は、準備完了か</h4>
+<p>証拠を1つずつ変えてみてください。そのあと、12月12日の出来事を再現してみましょう。</p>
+<p class="picks"><button type="button" data-ready="ppppyf">全部そろった</button><button type="button" data-ready="fpppyf">欠陥のあるゲートウェイ</button><button type="button" data-ready="puppyo">12月12日、修正の前</button><button type="button" data-ready="puppyf">12月12日、修正の後</button></p>
+<div class="controls">
+<fieldset><legend>必須試験</legend><label><input type="radio" name="rt" value="p" checked> 全部合格</label><label><input type="radio" name="rt" value="f"> 不合格あり</label><label><input type="radio" name="rt" value="u"> 結果がはっきりしない</label></fieldset>
+<fieldset><legend>試験の実行そのもの</legend><label><input type="radio" name="rr" value="p"> 終わった</label><label><input type="radio" name="rr" value="u" checked> 途中で止まった</label></fieldset>
+<fieldset><legend>障害の練習</legend><label><input type="radio" name="rd" value="p" checked> 合格</label><label><input type="radio" name="rd" value="f"> 不合格</label><label><input type="radio" name="rd" value="m"> まだ</label></fieldset>
+<fieldset><legend>監査担当者</legend><label><input type="radio" name="rv" value="p" checked> 受理</label><label><input type="radio" name="rv" value="f"> 差し戻し</label><label><input type="radio" name="rv" value="m"> まだ</label></fieldset>
+<fieldset><legend>証拠の古さ</legend><label><input type="radio" name="rf" value="y" checked> 48時間以内</label><label><input type="radio" name="rf" value="s"> 古すぎる</label></fieldset>
+<fieldset><legend>判定役は「実行が終わったか」を尋ねるか</legend><label><input type="radio" name="rq" value="o" checked> 尋ねない（最初の設計）</label><label><input type="radio" name="rq" value="f"> 尋ねる（現在）</label></fieldset>
+</div>
+<div class="out" id="out-ready" aria-live="polite"><noscript>「実行が終わったか」を尋ねなければ、途中で止まった銀行も準備完了になります。尋ねれば、不明になります。</noscript></div>
+</div>
+<p><strong>ここから分かること。</strong>証拠が足りないと規則が気づけるのは、その証拠が必要だと、だれかが教えておいたときだけです。</p>
+
+<div class="sim" id="sim-monitor">
+<h4>実験4：切替の最中に、何かがおかしい</h4>
+<p>時刻を「戻せない時点」の先へ動かして、選べる対応の変化を見てください。このデモでは、開始から60秒後をその時点としています。</p>
+<div class="controls"><fieldset><legend>見張り役が見たもの</legend><label><input type="radio" name="mon" value="MON-REJ-01" checked> 拒否が多すぎる</label><label><input type="radio" name="mon" value="MON-INT-01"> 送金の欠落や重複</label><label><input type="radio" name="mon" value="MON-FRESH-01"> データが届かない</label><label><input type="radio" name="mon" value="MON-CRIT-01"> 停止の基準が変えられた</label></fieldset>
+<div><label class="head" for="mon-time">開始からの時間：<output id="mon-time-out" for="mon-time"></output></label><input type="range" id="mon-time" min="0" max="120" step="5" value="30"></div></div>
+<div class="out" id="out-monitor" aria-live="polite"><noscript>戻せない時点の前なら、古いゲートウェイに戻せます。その後は、直しながら進むしかありません。</noscript></div>
+</div>
+<p><strong>ここから分かること。</strong>「いつでも元に戻せます」が正しいのは、しばらくの間だけです。支払いが<a class="term" href="#g-finality">確定</a>したあとは、記録を突き合わせて<a class="term" href="#g-forward">前方修正</a>します。また、便りがないのは良い知らせではありません。データが来なければ「不明」です。</p>
+
+<h3>いつ止め、いつ戻すか</h3>
+<ul>
+<li><strong>止める：</strong>規則が反応したとき、または証拠が足りないとき。止めるのは安く、やり直せます。</li>
+<li><strong>戻す：</strong>原因が新しい経路にあり、戻せない時点を過ぎておらず、古い経路が量をさばけると練習で示せているときだけ。</li>
+<li><strong>それ以外は前方修正。</strong>業務のID、件数、金額で両側を突き合わせます。タイムアウトは、拒否された証明にはなりません。</li>
+</ul>
+<p class="note"><a href="repo:docs/design.md#42-停止保留切り戻し前方修正">設計ガイド4.2節</a>の提案です。しきい値はデモ用で、本番用ではありません。</p>
+</section>
+
+<section id="results">
+<h2>6. うまくいったこと、壊れたこと</h2>
+<h3>「不明」が「承認」になった</h3>
+<div data-picker>
+<div class="picks"><a class="pick" href="#lost-before">最初の回、12月12日</a><a class="pick" href="#lost-after">修正の後、同じ日</a></div>
+<div class="view" id="lost-before"><h4>正しい部品と部品の間で、状態が消えた</h4>
+<ol class="chain"><li class="unk"><b>試験</b>終わらなかった</li><li class="ng"><b>署名付きの要約</b>それを書いていなかった</li><li class="ng"><b>銀行</b>準備完了と表示された</li><li class="ng"><b>承認</b>通ってしまった</li></ol>
+<p>「証拠が足りなければ不明」という規則はあり、規則だけの試験にも合格していました。けれども要約に試験の結末が入っていなかったので、規則からは何も欠けていないように見えました。署名も正しいものでした。署名が示すのは、書き換えられていないことです。欠けていないことではありません。</p></div>
+<div class="view" id="lost-after"><h4>要約に、結末を必ず載せる</h4>
+<ol class="chain"><li class="unk"><b>試験</b>終わらなかった</li><li class="ok"><b>署名付きの要約</b>それを書いていた</li><li class="ok"><b>銀行</b>不明と表示された</li><li class="ok"><b>承認</b>断られた</li></ol>
+<p>いまは、試験の結末が要約の必須項目です。その後の2回で試験がまた途中で止まりましたが、サーバーは2回とも承認を断りました。</p></div>
+</div>
+<p><strong>まだ残っている穴が1つあります。</strong>追加の試験を探すエージェントは、最後の報告を出さずに終わることがあり、システムはそれも「終わった」と数えています。何をもって「終わった」とするかも、決めておく必要があります。</p>
+
+<h3 id="rounds">12月の4回を、すべて並べる</h3>
+<div class="scroll"><table>
+<thead><tr><th>回</th><th>銀行A</th><th>銀行B（修正版）</th><th>準備状況</th><th>承認</th><th>記録の判定</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="repo:docs/evidence/azure/EV-CLOUD-E2E-FIRST.20261212.json">12月12日、最初</a></th><td>{{rounds.0.bank_a}}</td><td>{{rounds.0.bank_b}}</td><td>{{rounds.0.readiness}}</td><td><strong>誤って通った</strong></td><td>{{rounds.0.verdict}}</td></tr>
+<tr><th scope="row"><a href="repo:docs/evidence/azure/EV-CLOUD-E2E.20261212.json">12月12日、修正の後</a></th><td>{{rounds.1.bank_a}}</td><td>{{rounds.1.bank_b}}</td><td>{{rounds.1.readiness}}</td><td>正しく断った</td><td>{{rounds.1.verdict}}</td></tr>
+<tr><th scope="row"><a href="repo:docs/evidence/azure/EV-CLOUD-E2E.20261225.json">12月25日</a></th><td>{{rounds.2.bank_a}}</td><td>{{rounds.2.bank_b}}</td><td>{{rounds.2.readiness}}</td><td>正しく通った</td><td>{{rounds.2.verdict}}</td></tr>
+<tr><th scope="row"><a href="repo:docs/evidence/azure/EV-CLOUD-E2E.20261227.json">12月27日</a></th><td>{{rounds.3.bank_a}}</td><td>{{rounds.3.bank_b}}</td><td>{{rounds.3.readiness}}</td><td>正しく断った</td><td>{{rounds.3.verdict}}</td></tr>
+</tbody></table></div>
+<p>表の値は記録のままです（Passed=合格、Incomplete=未完了、Ready=準備完了、Unknown=不明）。修正後の「fail」は、守りが失敗したという意味ではありません。確認用の手順はすべての試験が終わることを期待していて、1つが終わらなかったのです。守りは働いた。AIありの試験は、安定しては終わらなかった。この2つは、どちらも事実です。</p>
+
+<h3>合格数が誤解を招く、3つの理由</h3>
+<div class="scroll"><table>
+<thead><tr><th>何が問題か</th><th>試験を増やすと直るか</th><th>見分け方</th></tr></thead>
+<tbody>
+<tr><th scope="row">期待する値が間違っている</th><td>いいえ</td><td>同じ出力を、正しい設定と間違った設定の両方で判定する</td></tr>
+<tr><th scope="row">大事なケースが抜けている</th><td>はい、ある程度まで</td><td>入力の上限・下限とその隣を、まず信頼できる版で試す</td></tr>
+<tr><th scope="row">試験が終わっていない</th><td>いいえ</td><td>試験を途中で止め、サーバーが承認を断るところまで追いかける</td></tr>
+</tbody></table></div>
+<p>2行目の場合でも、試験を増やすことがいつも答えになるとは限りません。正しいプログラムに、小さな誤りを1つずつ、合計{{kpi.faults}}個入れてみました。必須試験だけでは{{kpi.faults_missed_mandatory}}個、全部の試験を使っても{{kpi.faults_missed_all}}個を見逃しました。そのうち、試験を足せば済むのは4個だけです。13個は、何が正しいかを先に人が決める必要がありました。くわしい方法は<a href="repo:accelerator/docs/white-paper.md">ホワイトペーパー</a>にあります。</p>
+
+<h3>AIは試験係として役に立ったか。まだ言えない</h3>
+<p>新しい誤り20個について、どの方法にも同じ数の追加試験を与えました。棒は、誤りを見つけた割合です。</p>
+<div class="bars">
+<span>AIエージェント</span><div class="is-ai" style="--v:{{kpi.holdout.ai}}"><i></i>{{kpi.holdout.ai}}%</div>
+<span>上限・下限から自動生成</span><div style="--v:{{kpi.holdout.derived}}"><i></i>{{kpi.holdout.derived}}%</div>
+<span>無作為に選ぶ</span><div style="--v:{{kpi.holdout.random}}"><i></i>{{kpi.holdout.random}}%</div>
+</div>
+<p>その前の比較では、もっと良く見えていました。決まった試験の一覧にエージェントを足すと、20回中{{kpi.hybrid.nov}}回、隠した誤りを見つけたのです。しかし次の2回は{{kpi.hybrid.dec12}}回と{{kpi.hybrid.dec27}}回でした。だからエージェントは任意の機能とし、合格の条件にはしません。試したのは、小さなモデル1つと指示1組だけです。自動生成と無作為の値は計算した確率で、実際に動かした結果ではありません。</p>
+</section>
+
+<section id="security">
+<h2>7. セキュリティ：わざと起こされる問題</h2>
+<p>脅威モデルの出発点は1つです。<strong>プロンプトに書いた制限は、制限ではない。</strong>システムを守るのは、モデルの外にあるコード、ID、ネットワークの規則です。</p>
+<ul>
+<li><strong>守るもの：</strong>決済のデータ、正解、署名の鍵、判定、判断の記録。</li>
+<li><strong>境界の場所：</strong>銀行と銀行、エージェントと判定役、アプリケーションと人、そしてここにあるすべてと本番の間。</li>
+<li><strong>署名が示すこと：</strong>だれが送ったかと、書き換えられていないこと。正しいこと、そろっていること、受理されたことは示しません。</li>
+</ul>
+<div data-filter="#threats"><div class="picks"><button type="button" class="chip" data-group="" aria-pressed="true">すべて</button><button type="button" class="chip" data-group="1" aria-pressed="false">AIの振る舞い</button><button type="button" class="chip" data-group="2" aria-pressed="false">偽造とID</button><button type="button" class="chip" data-group="3" aria-pressed="false">正解と記録</button><button type="button" class="chip" data-group="4" aria-pressed="false">可用性と供給網</button><button type="button" class="chip" data-group="5" aria-pressed="false">ヘッダーと状態の喪失</button></div>
+<label for="threat-search">脅威を探す</label> <input type="search" id="threat-search"><p class="count" aria-live="polite"></p></div>
+<div class="limited" tabindex="0"><table id="threats" data-rows="tbody tr">
+<thead><tr><th>脅威</th><th>起こりうること</th><th>残るリスク</th></tr></thead>
+<tbody>
+{{threats}}
+</tbody></table></div>
+<p class="note">A1〜A5は、AIの5つの役（理解、追加の試験、障害の練習、警報の説明、報告の下書き）です。<a href="repo:docs/threat-model.md">脅威モデル</a>から自動で作った表です。対策と試験は元の文書にあります。外部の人による攻撃の試験はしておらず、悪意のある管理者も試していません。</p>
+</section>
+
+<section id="process">
+<h2>8. 開発プロセスを、ファイルから逆算する</h2>
+<p>このリポジトリには、結果だけでなく、そこに至る経緯も残っています。この章では、PRD、設計判断の記録、調査、証拠の日付と本文から、進め方を組み立て直しました。各段階の名前は、後から付けたものです。</p>
+<div class="ring" data-picker>
+<div class="picks"><a class="pick" href="#loop-1">1. 課題を定める</a><a class="pick" href="#loop-2">2. 領域を学ぶ</a><a class="pick" href="#loop-3">3. 先行事例を調べる</a><a class="pick" href="#loop-4">4. スパイクを作る</a><a class="pick" href="#loop-5">5. 測る</a><a class="pick" href="#loop-6">6. 戻して直す</a></div>
+<div class="view" id="loop-1"><h4>課題を定め、合格線を先に決める</h4>
+<p><strong>一般の良い進め方。</strong>サービスを作ると決める前に、利用者、制約、課題を理解します。解決策を渡されたら、課題に言い直します。（<a href="https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works">GOV.UK、ディスカバリーの段階</a>）</p>
+<p><strong>このプロジェクトでは。</strong><a href="repo:docs/prd.md">PRD</a>に、範囲、ユーザーストーリー、受け入れ条件、しきい値を書きました。本物のお金を動かすことなど、やらないことも書いてあります。</p>
+<p><strong>何が変わったか。</strong>最初の監視は、警報の95%を出し終えるまでに26.7秒かかりました。目標は5秒です。目標はそのままにして、設計を変えました。</p></div>
+<div class="view" id="loop-2"><h4>領域を学び、言葉をそろえる</h4>
+<p><strong>一般の良い進め方。</strong>専門家と開発者が共有する、正確な1つの言葉を作り、理解とともに育てます。（<a href="https://martinfowler.com/bliki/UbiquitousLanguage.html">Fowlerによるエヴァンスの「ユビキタス言語」の紹介</a>）</p>
+<p><strong>このプロジェクトでは。</strong>用語はまず<a href="repo:docs/prd.md">PRDの定義</a>になり、次に<a href="repo:accelerator/packs/payments_iso20022/pack.json">規則パック</a>の、番号付きの規則になりました。使えない本物のコードの代わりには、架空の<a href="repo:synthetic/legacy-gateway">古いゲートウェイ</a>を用意しました。</p>
+<p><strong>何が変わったか。</strong>「完了」「合格」「受理」「準備完了」が、4つの別の状態になりました。のちの大きな失敗は、その1つが途中で消えたことで起きました。</p></div>
+<div class="view" id="loop-3"><h4>すでにあるものを調べる</h4>
+<p><strong>一般の良い進め方。</strong>選んだ案だけでなく、選ばなかった案と、引き換えにしたものも記録します。（<a href="https://learn.microsoft.com/azure/well-architected/architect-role/architecture-decision-record">Azure Well-Architected、設計判断の記録</a>）</p>
+<p><strong>このプロジェクトでは。</strong><a href="repo:docs/research/payment-rail-cases.md">決済システムの公開事例{{kpi.cases}}件</a>を調べ、<a href="repo:docs/research/implementation-approach-comparison.md">作り方5案</a>を比べました。<a href="repo:docs/research/README.md">8本の調査ノート</a>では、製品についての主張を一次資料で確かめています。</p>
+<p><strong>何が変わったか。</strong>実際の障害が、必須の試験になりました。両側が同時に止まる故障と、形は正しいのに中身が欠けた電文です。</p></div>
+<div class="view" id="loop-4"><h4>スパイクを作る：問いに答えるための小さな実験</h4>
+<p><strong>一般の良い進め方。</strong>スパイクの目的は、機能を届けることではなく、事実を見つけることです。やり直せるようにし、証拠を残します。（<a href="https://microsoft.github.io/code-with-engineering-playbook/design/design-reviews/recipes/technical-spike/">Microsoftのエンジニアリング・プレイブック、技術スパイク</a>）</p>
+<p><strong>このプロジェクトでは。</strong>架空の2銀行だけの薄い最初の版を、2026年11月2日にAzureで動かしました。最初のPRDから4日後です。</p>
+<p><strong>何が変わったか。</strong>閉じたネットワーク、サインインの同意、SQLの方言の違いなど、<a href="repo:docs/reuse.md#82-クラウドで初めて見つかった問題">7種類の問題</a>が、クラウドで初めて見つかりました。手元の試験には出ていませんでした。</p></div>
+<div class="view" id="loop-5"><h4>小さく刻んで測り、失敗も残す</h4>
+<p><strong>一般の良い進め方。</strong>小さな単位で進めると、フィードバックが早く届き、思い込みを直せます。DORAは、AIがコードを書く手伝いをする場合、これがさらに大事になると報告しています。（<a href="https://dora.dev/capabilities/working-in-small-batches/">DORA、小さな単位で働く</a>）</p>
+<p><strong>このプロジェクトでは。</strong>どの主張にも、条件を書いた<a href="repo:docs/evidence/README.md">日付付きの記録</a>があります。古い記録は書き換えず、失敗した回も残します。</p>
+<p><strong>何が変わったか。</strong>端から端まで通したことで、個々の試験がすべて見逃していた穴が見つかりました。公平な比較によって、「AIのほうが多く見つける」という見込みも消えました。</p></div>
+<div class="view" id="loop-6"><h4>結果を、要件と判断に戻す</h4>
+<p><strong>一般の良い進め方。</strong>判断が変わったら、履歴を残し、何に置き換わったかを書きます。（<a href="https://learn.microsoft.com/azure/well-architected/architect-role/architecture-decision-record">Azure Well-Architected、設計判断の記録</a>）</p>
+<p><strong>このプロジェクトでは。</strong><a href="repo:docs/adr/README.md">{{kpi.adrs}}件の設計判断の記録</a>に、どうなったら考え直すかも書いてあります。却下、任意、再評価の時期、と記されたものもあります。</p>
+<p><strong>何が変わったか。</strong>PRDは0.2版から0.7版まで進みました。「どのモデルも安全の確認に合格した」という主張は取り下げました。確認のうち2つが、決して不合格にならない作りだったからです。</p></div>
+</div>
+
+<h3>だれが何をしたか</h3>
+<div class="scroll"><table>
+<thead><tr><th>段階</th><th>担当</th><th>できるもの</th></tr></thead>
+<tbody>
+<tr><th scope="row">定める</th><td>人。ユーザーストーリーの一部はAIが提案</td><td>課題、範囲、合格線</td></tr>
+<tr><th scope="row">判断する</th><td>人。下書きはAI</td><td>選ばなかった案も含む、設計判断の記録</td></tr>
+<tr><th scope="row">作る</th><td>AI（GitHub Copilot）が、受け入れ条件をもとに</td><td>コード、試験、Terraform、文書</td></tr>
+<tr><th scope="row">確かめる</th><td>AIを使わない自動の検査</td><td>先へ進むか、「作る」へ戻るか</td></tr>
+<tr><th scope="row">学ぶ</th><td>人</td><td>設計の変更、主張の訂正、新しい検査</td></tr>
+</tbody></table></div>
+<p>進め方も、製品と同じ考え方です。AIが作り、固定の検査が判定し、人が決めます。作業時間はだれも記録していないので、AIで速くなったという証明にはなりません。</p>
+
+<h3>年表</h3>
+<ul class="timeline">
+<li><b>2026年10月27〜29日</b>公開事例の調査、続いて最初のPRD。</li>
+<li><b>11月2日</b>最初のAzureへの配置。Python約8,200行、試験68件。</li>
+<li><b>11月6〜7日</b>人だけができる操作、エージェントの制限、脅威モデル。</li>
+<li><b>11月24〜25日</b>判定の規則をデータに変え、verigateを切り出す。</li>
+<li><b>12月12日</b>終わっていない試験が承認される。同じ日に直し、もう一度通す。</li>
+<li><b>12月25〜27日</b>さらに通し試験。負荷と費用を測り、公平な比較でAIが負ける。</li>
+</ul>
+</section>
+
+<section id="abstraction">
+<h2>9. 抽象化は後から：まず1つ動かし、それから広げる</h2>
+<p>verigateは、最初から汎用のライブラリとして計画されたように見えます。実際は違います。動いている1つの具体例から切り出したものです。どの部分が本当にくり返されるかは、その具体例が教えてくれました。</p>
+<p class="key">早すぎる抽象化は、まだ見ていない未来についての当て推量です。</p>
+<div data-picker>
+<div class="picks"><a class="pick" href="#abs-1">1. 具体例を1つ</a><a class="pick" href="#abs-2">2. 痛みに気づく</a><a class="pick" href="#abs-3">3. 安全網付きで切り出す</a><a class="pick" href="#abs-4">4. 別の領域で試す</a><a class="pick" href="#abs-5">5. 独立させる</a></div>
+<div class="view" id="abs-1"><h4>具体例を1つ、普通のコードで解く</h4><p>最初の判定役は、手書きのPython 387行でした。対象は電文1種類、古い形式1つ、銀行2つだけです。キットの中の規則は、人が読むための文章でしかありませんでした。</p><p><strong>これでよかった理由：</strong>数日でAzureで動き、判定役に何が必要かが分かりました。</p></div>
+<div class="view" id="abs-2"><h4>痛みが具体的になるまで待つ</h4><p>3つ目の銀行を足すだけでも、新しいコードが必要でした。しかも、誤りも規則も正解も1人がコードとして書いたので、ほかの人が確かめにくくなっていました。</p><p><strong>合図：</strong>よく起こるはずの変更に、手間がかかりすぎること。「いつか要るかもしれない」は合図ではありません。</p></div>
+<div class="view" id="abs-3"><h4>中身を変え、振る舞いは変えない</h4><p>規則はデータファイルに移り、手書きの判定役は43行のつなぎになりました。変える前に、古い判定役の{{kpi.parity}}件の判定を固定しました。新しい判定役は、その全部を再現しなければなりません。</p><p><strong>安全網：</strong>この比較がなければ、判定役の作り直しで「正しい」の意味が変わっていたかもしれません。（<a href="repo:docs/adr/ADR-I11_declarative-oracle-and-domain-packs.md">ADR-I11</a>）</p></div>
+<div class="view" id="abs-4"><h4>想定していなかった例で、抽象化を試す</h4><p>最初に注文を試しました。エンジンの変更は要りませんでした。次の顧客APIでは、コードに固定されたままの項目名が1つ見つかり、設定で渡せるようにしました。</p><p><strong>大事な理由：</strong>例が1つでは、どこが汎用かは分かりません。2つ目と3つ目で分かります。（<a href="repo:accelerator/evidence/VG-PORTABILITY.json">記録</a>）</p></div>
+<div class="view" id="abs-5"><h4>独立させ、変更のたびに証明する</h4><p>verigateは銀行のことを知ってはいけません。銀行側のシステムがverigateを使うのはかまいません。自動の検査が、フォルダーを空の場所にコピーし、それだけで動くことを確かめます。</p><p><strong>理由：</strong>文章で書いただけの境界は、いつの間にか元に戻るからです。（<a href="repo:docs/adr/ADR-I12_self-contained-accelerator-one-way-dependency.md">ADR-I12</a>）</p></div>
+</div>
+
+<h3>あえて汎用にしなかったもの</h3>
+<ul>
+<li>画面、役割、シミュレーターには、いまも銀行の言葉が残っています。ほかの領域で必要とした人が、まだいないからです。</li>
+<li>2台目の監視やAPIゲートウェイなどの製品は、測定で必要だと分かるまで任意のままです。</li>
+<li>銀行ごとの設定は、最初からありました。これは当て推量ではありません。対象に、規則の違う銀行が2つあったからです。</li>
+</ul>
+
+<h3>AIを使う開発に合う理由</h3>
+<p>よく知られた文章が2つあります。Sandi Metzは「<a href="https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction">重複は、間違った抽象化よりずっと安い</a>」と書いています。Martin Fowlerは、<a href="https://martinfowler.com/bliki/Yagni.html">必要になると思い込んだ機能を先に作る費用</a>を説明しています。</p>
+<p>AIを使うと、2つ目の具体例を安く作れます。だから、本物の例がそろうまで一般化を待つ余裕ができます。一方で、層も、選択肢も、文書も、簡単に増えすぎます。限界はもう、書く速さではありません。人が理解し、確かめられる量です。これは解釈であり、測定した結果ではありません。</p>
+</section>
+
+<section id="scale">
+<h2>10. ここでは一人、現実は多くのチーム</h2>
+<p>これは、早く学ぶことを目的にした一人のプロジェクトでした。だから短い周期で回せました。その代わり、大きなプロジェクトを難しくしているものの多くが抜けています。その抜けは、まねしないでください。</p>
+<div class="scroll"><table>
+<thead><tr><th>項目</th><th>このプロジェクト</th><th>大きな開発では</th></tr></thead>
+<tbody>
+<tr><th scope="row">レビュー</th><td>自動の検査と一人の目</td><td>同僚によるレビューを開発の場に記録し、自動化で補う。DORAは、ソフトウェアの変更では、外部の重い承認よりこのほうがうまくいくと報告している（<a href="https://dora.dev/capabilities/streamlining-change-approval/">DORA</a>）</td></tr>
+<tr><th scope="row">役割の分離</th><td>Azureでは1つのアカウントが全役を兼ねた</td><td>始める人、確かめる人、承認する人を分ける。多くの組織に影響し、元に戻せない切り替えには、やはり共同の判断が要る</td></tr>
+<tr><th scope="row">規則</th><td>規則も、誤りも、正解も作者が書いた</td><td>規則ごとに業務側の責任者を置く。誤りの一部は、別の人が書く</td></tr>
+<tr><th scope="row">チームの間</th><td>リポジトリは1つで、調整は不要</td><td>規則パックと要約が、チーム間の契約になる。版を付け、レビューし、変える前に知らせる</td></tr>
+<tr><th scope="row">チームの形</th><td>不要だった</td><td>一案として、基盤チームが判定役をサービスとして提供し、各プロダクトチームが自分の設定を持つ（<a href="https://teamtopologies.com/key-concepts">Team Topologies</a>）</td></tr>
+<tr><th scope="row">展開</th><td>模擬の切替で、銀行は2つ</td><td>小さな組から始め、段階ごとに健全性を確かめ、異常があれば止める（<a href="https://learn.microsoft.com/azure/well-architected/operational-excellence/safe-deployments">Azure Well-Architected</a>）</td></tr>
+<tr><th scope="row">運用</th><td>警報は鳴ったが、だれも応答しなかった</td><td>当番の名前、予算、合意したサービス水準</td></tr>
+</tbody></table></div>
+
+<h3>本当の仕事は、設定ファイルにある</h3>
+<p>エンジンは小さなものです。知識は設定と規則にあり、それを集めるところに時間がかかります。この方法を使うなら、次の作業に時間を取ってください。</p>
+<ol class="steps">
+<li><strong>規則を1文ずつ書く。</strong>だれが変えてよいかも決めます。</li>
+<li><strong>共通のものと、違うものを分ける。</strong>共通の規則はパックへ、違いは設定へ入れます。</li>
+<li><strong>まず、信頼できる版を判定する。</strong>不合格はどれも、誤りか、規則の間違いか、未解決の問いです。担当者を決めます。</li>
+<li><strong>未解決の問いも成果として扱う。</strong>決済の例では、自動で作った試験から、何が正しいかだれも決めていなかった問いが4つ見つかりました。</li>
+<li><strong>パックに版を付ける。</strong>変えるたびに、証拠を取り直します。</li>
+</ol>
+<p class="note">手順：<a href="repo:accelerator/docs/authoring.md">パックの書き方</a>、<a href="repo:accelerator/docs/verification.md">確かめ方</a>。</p>
+</section>
+
+<section id="lessons">
+<h2>11. プロジェクトの教訓</h2>
+<p>どの教訓も、ここで実際に起きたことから来ています。1つのプロジェクトでの観察で、効果を測ったものではありません。</p>
+<div class="scroll"><table>
+<thead><tr><th>教訓</th><th>起きたこと</th><th>次にすること</th></tr></thead>
+<tbody>
+<tr><th scope="row">基準がはっきりすると、AIに任せられる範囲が広がる</th><td>課題と基準を渡すと、AIは役に立つ仮説とユーザーストーリーを挙げ、PRDを実装した</td><td>まず、課題と基準について合意する</td></tr>
+<tr><th scope="row">AIに決めさせないことを、早く決める</th><td>12月19日、AIが不合格{{kpi.bank_b_failed}}件を合格と書いた。AIに判定の権限がないので、判定は「不合格」のままだった（<a href="repo:tests/test_platform.py">いまは試験の1つ</a>）</td><td>作業を始める前に、AI、規則、人の間に線を引く</td></tr>
+<tr><th scope="row">理解が、いちばんの制約になる</th><td>決済の知識よりも速く、コードができた。AIの説明が正しいか判断できないこともあった</td><td>分からないことを書き出す。まず「何を解決するものか」「どういう構造か」を尋ねる。最初の規則から専門家に入ってもらう</td></tr>
+<tr><th scope="row">最初に、「不明」を端から端まで流す</th><td>部品はどれも正しかったのに、全体では終わっていない試験を承認した</td><td>細い経路を端から端まで1本作り、わざと途中で止める</td></tr>
+<tr><th scope="row">試験そのものを試す</th><td>エラー500を「アクセスを拒否できた」と数えていた。決して不合格にならない確認も2つあった</td><td>どの確認にも、エラー、タイムアウト、空の入力を与え、失敗するところを見る</td></tr>
+<tr><th scope="row">合格線はそのまま、設計を変える</th><td>目標5秒に対して、警報に26.7秒かかった</td><td>結果を見る前に、合格線を固定する</td></tr>
+<tr><th scope="row">ログの量も数える</th><td>請求は見積もりの約2倍だった。主な理由は、ログの量をだれも見積もっていなかったこと</td><td>丸1日動かした最初の日に、請求と比べる</td></tr>
+</tbody></table></div>
+<p class="key">やり直せる作業なら、理解より先に進んでもかまいません。やり直せない判断は、そうはいきません。</p>
+<p>もう一度やるなら、先にすることが2つあります。範囲についてもっと長く話し合うことと、端から端までの細い経路を作ることです。くわしい経緯は<a href="repo:docs/reuse.md#8-次に生かせる知見">再利用ガイド8章</a>にあります。</p>
+</section>
+
+<section id="map">
+<h2>12. リポジトリの地図</h2>
+<p>文書どうしが食い違ったら、要件、設計判断、証拠の順に優先します。ガイドはそれらを説明するもので、上書きはしません。</p>
+<div data-filter="#files"><div class="picks"><button type="button" class="chip" data-group="" aria-pressed="true">すべて</button><button type="button" class="chip" data-group="why" aria-pressed="false">なぜ、何を</button><button type="button" class="chip" data-group="built" aria-pressed="false">作ったもの</button><button type="button" class="chip" data-group="test" aria-pressed="false">試験の材料</button><button type="button" class="chip" data-group="proof" aria-pressed="false">結果</button><button type="button" class="chip" data-group="run" aria-pressed="false">動かす・再利用する</button></div>
+<label for="file-search">地図の中を探す</label> <input type="search" id="file-search"><p class="count" aria-live="polite"></p></div>
+<div class="scroll"><table id="files" data-rows="tbody tr">
+<thead><tr><th>知りたいこと</th><th>開くもの</th><th>中身</th></tr></thead>
+<tbody>
+<tr data-group="why"><th scope="row">何をしなければならないか</th><td><a href="repo:docs/prd.md">PRD（要求仕様）</a></td><td>範囲、ユーザーストーリー、受け入れ条件、しきい値</td></tr>
+<tr data-group="why"><th scope="row">なぜこの設計なのか</th><td><a href="repo:docs/adr/README.md">設計判断の記録（ADR）</a></td><td>{{kpi.adrs}}件の判断。選ばなかった案と、考え直す条件</td></tr>
+<tr data-group="why"><th scope="row">何を引き換えにしたか</th><td><a href="repo:docs/design.md">設計ガイド</a></td><td>判断の軸、再利用できる6つのパターン、監視と切り戻し</td></tr>
+<tr data-group="why"><th scope="row">ほかの人は何を経験したか</th><td><a href="repo:docs/research/payment-rail-cases.md">決済システムの過去の事例</a></td><td>公開事例{{kpi.cases}}件。出典と確からしさ付き</td></tr>
+<tr data-group="why"><th scope="row">どの作り方を比べたか</th><td><a href="repo:docs/research/implementation-approach-comparison.md">比較</a></td><td>5つの案と、その条件と費用</td></tr>
+<tr data-group="why"><th scope="row">製品の何を確かめたか</th><td><a href="repo:docs/research/README.md">調査ノート</a></td><td>Azure、GitHub、主権、レジリエンス、価格についての8本</td></tr>
+<tr data-group="why"><th scope="row">何が攻撃されうるか</th><td><a href="repo:docs/threat-model.md">脅威モデル</a></td><td>19の脅威と、対策、試験、残るリスク</td></tr>
+<tr data-group="built"><th scope="row">アプリケーションはどこか</th><td><a href="repo:src/factory">src/factory/</a></td><td>画面、作業役、エージェント、オラクル、証拠、監視、シミュレーター</td></tr>
+<tr data-group="built"><th scope="row">再利用できるライブラリはどこか</th><td><a href="repo:accelerator/README.md">accelerator/（verigate）</a></td><td>エンジン、3つのパック、手引き、ホワイトペーパー、専用の証拠</td></tr>
+<tr data-group="built"><th scope="row">基盤の定義はどこか</th><td><a href="repo:infra/README.md">infra/</a></td><td>Terraform、構成図、接続</td></tr>
+<tr data-group="built"><th scope="row">エージェントはどう設定するか</th><td><a href="repo:docs/agent-harness.md">エージェント・ハーネスのガイド</a></td><td>役割、制限、会社ごとの設定、IDEからの利用</td></tr>
+<tr data-group="test"><th scope="row">銀行はどの試験を受けるか</th><td><a href="repo:kit">kit/</a></td><td>試験、規則、追加試験、スキーマ</td></tr>
+<tr data-group="test"><th scope="row">正解はどこにあるか</th><td><a href="repo:golden">golden/</a></td><td>読めるのはオラクルだけ</td></tr>
+<tr data-group="test"><th scope="row">銀行ごとに何が違うか</th><td><a href="repo:banks">banks/</a></td><td>銀行ごとに1つの設定ファイル</td></tr>
+<tr data-group="test"><th scope="row">古いシステムはどんなものか</th><td><a href="repo:synthetic/legacy-gateway">synthetic/legacy-gateway/</a></td><td>架空のCOBOL風コード、表、手順書。AI向けのわな入り</td></tr>
+<tr data-group="proof"><th scope="row">この主張に記録はあるか</th><td><a href="repo:docs/evidence/README.md">証拠の索引</a></td><td>すべての記録と、日付、環境、判定</td></tr>
+<tr data-group="proof"><th scope="row">どうやって試したか</th><td><a href="repo:docs/validation.md">検証計画</a></td><td>手順、しきい値、結果、試験の出どころ</td></tr>
+<tr data-group="proof"><th scope="row">合格数はなぜ誤解を招くか</th><td><a href="repo:accelerator/docs/white-paper.md">ホワイトペーパー</a></td><td>3つの確認、自分で再現できる実験、限界</td></tr>
+<tr data-group="run"><th scope="row">自分の移行に使えるか</th><td><a href="repo:docs/reuse.md">再利用ガイド</a></td><td>合うかどうか、置き換えるもの、最初の手順、教訓</td></tr>
+<tr data-group="run"><th scope="row">手元でどう動かすか</th><td><a href="repo:README.md#ローカルで動かす">README</a></td><td>クラウドもAIも使わない始め方</td></tr>
+<tr data-group="run"><th scope="row">どう配置するか</th><td><a href="repo:infra/DEPLOY.md">デプロイの手引き</a></td><td>権限、手順、費用、片付け</td></tr>
+<tr data-group="run"><th scope="row">どう運用するか</th><td><a href="repo:docs/operations.md">運用ガイド</a></td><td>サービス水準、手順書、リリース、請求から分かったこと</td></tr>
+<tr data-group="run"><th scope="row">どう参加するか</th><td><a href="repo:CONTRIBUTING.md">CONTRIBUTING</a></td><td>決まり、検査、手元の利用者</td></tr>
+</tbody></table></div>
+<details><summary>設計判断の記録をすべて見る</summary>
+<div data-filter="#adrs"><label for="adr-search">判断を探す</label> <input type="search" id="adr-search"><p class="count" aria-live="polite"></p></div>
+<div class="limited" tabindex="0"><table id="adrs" data-rows="tbody tr">
+<thead><tr><th>ADR</th><th>判断</th><th>状態</th></tr></thead>
+<tbody>
+{{adrs}}
+</tbody></table></div></details>
+</section>
+
+<section id="start">
+<h2>13. 始め方・限界・出典</h2>
+<h3>最初の一歩：クラウドもAIも使わない</h3>
+<p>Python 3.13と<a href="https://docs.astral.sh/uv/">uv</a>が必要です。4章の、設定を取り替える実験を手元で再現します。</p>
+<pre><code id="commands">git clone https://github.com/ks6088ts-labs/verification-factory
+cd verification-factory
+uv sync --frozen
+uv run --frozen verigate demo --domain api</code></pre>
+<p><button type="button" data-copy="#commands">コマンドをコピー</button></p>
+<p>次に、スクリプトと記録した出力を使って、自分の移行で試してみてください。</p>
+<ol class="steps">
+<li>電文を1種類と、設定の違う参加者を2つ選びます。</li>
+<li>信頼できる版を、正しい設定で判定し、次に間違った設定で判定します。</li>
+<li>試験を1つ途中で止め、承認が断られるところまで追いかけます。</li>
+</ol>
+<p><strong>もっと簡単な方法を選ぶ場合。</strong>形式の検査と少しの契約テストでリスクを覆えるなら、または変更をすべて1つのチームが持つなら、この資産は大きすぎます。規則の責任者がいないなら、先にそれを解決してください。</p>
+
+<h3>この資産が示していないこと</h3>
+<ul>
+<li><strong>実際の利用。</strong>銀行も、決済も、誤りも、古いコードも架空です。ほかのチームは、まだ使っていません。</li>
+<li><strong>節約。</strong>減った時間もお金も、だれも測っていません。</li>
+<li><strong>Azureでの、別々の人による承認。</strong>1つのアカウントが全役を兼ねました。</li>
+<li><strong>規模。</strong>Azureで動かしたのは2銀行です。手元では最大8まで試しました。</li>
+<li><strong>法令への適合。</strong>それぞれの組織が、自分で判断する必要があります。</li>
+</ul>
+
+<h3>外部の出典</h3>
+<p>リンクはすべて2026年12月29日に確かめました。障害についての事実は、事例の調査ノートによります。</p>
+<ul>
+<li><a href="https://www.zengin-net.jp/announcement/pdf/announcement_20231201.pdf">全銀ネットとNTTデータ：2023年10月の障害についての報告</a></li>
+<li><a href="https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works">GOV.UK Service Manual: How the discovery phase works</a>（英語）</li>
+<li><a href="https://martinfowler.com/bliki/UbiquitousLanguage.html">Martin Fowler: Ubiquitous Language</a>（英語）</li>
+<li><a href="https://learn.microsoft.com/azure/well-architected/architect-role/architecture-decision-record">Azure Well-Architected Framework: architecture decision records</a></li>
+<li><a href="https://microsoft.github.io/code-with-engineering-playbook/design/design-reviews/recipes/technical-spike/">Microsoft Engineering Fundamentals Playbook: Technical Spike</a>（英語）</li>
+<li><a href="https://dora.dev/capabilities/working-in-small-batches/">DORA: Working in small batches</a>と<a href="https://dora.dev/capabilities/streamlining-change-approval/">Streamlining change approval</a>（英語）</li>
+<li><a href="https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction">Sandi Metz: The Wrong Abstraction</a>（英語）</li>
+<li><a href="https://martinfowler.com/bliki/Yagni.html">Martin Fowler: Yagni</a>（英語）</li>
+<li><a href="https://teamtopologies.com/key-concepts">Team Topologies: Key Concepts</a>（英語）</li>
+<li><a href="https://learn.microsoft.com/azure/well-architected/operational-excellence/safe-deployments">Azure Well-Architected Framework: safe deployment practices</a></li>
+</ul>
+</section>
+
+<footer>
+<p><a href="repo:">GitHubのソース</a> · <a href="repo:LICENSE">MITライセンス</a> · 生成元の版：{{revision}}</p>
+<p>データはすべて合成です。コードとこのページは、AIの支援を受けて作者が作りました。決済の規制についての助言ではありません。</p>
+</footer>
+</main>
+</div>
+<script type="application/json" id="strings">{
+"ok": "よし", "ng": "問題", "can": "選べる", "cannot": "選べない", "unk": "不明", "count": "{total}件中{shown}件を表示", "copied": "コピーしました", "chars": "{n}文字", "seconds": "{n}秒", "times": "通常の{n}倍",
+"settings_expected": "A001のレスポンスは「Sato Hana」です。判定役は「{name}」を期待しています。",
+"settings_result": "{total}件中{passed}件が合格",
+"settings_own": "このテナントにとって、APIは正しく動いています。",
+"settings_default": "APIは何も変わっていません。期待する値のほうが間違っています。",
+"cut_text": "INV-2026-1001 PARTS / INV-2026-1002 FREIGHT / ",
+"cut_kept": "説明文は{length}文字。変換のあとに届くのは{kept}文字です。",
+"cut_format": "形式の検査：電文の形は正しい。",
+"cut_lost": "中身の規則 MAP-RMT-01：最後の{n}文字が消えた。",
+"cut_whole": "中身の規則 MAP-RMT-01：説明文が全部届く。",
+"drill_pass": "練習は合格", "drill_fail": "練習は不合格", "drill_chart": "待っている送金の件数の変化。最大{peak}件。",
+"drill_down": "停止中", "drill_input_end": "送金が終わる", "drill_limit": "上限",
+"drill_resume": "再開まで{n}秒（上限{limit}秒）。",
+"drill_clear": "送金が終わってから、たまった分が片づくまで{n}秒（上限{limit}秒）。",
+"drill_count": "件数と金額は一致。送金{offered}件、最大で{peak}件が待った。",
+"ready_state": "この銀行の状態：", "ready_none": "判定役が尋ねる証拠は、すべてそろっています。",
+"ready_trap": "でも、試験は途中で止まっています。だれもそれを尋ねていません。",
+"ready_accepts": "ほかの銀行もすべて準備完了なら、委員会は承認できます。",
+"ready_accepts_wrong": "承認できてしまいます。本当は、してはいけません。",
+"ready_refuses": "サーバーは承認を断ります。委員会にできるのは、保留か却下です。",
+"need_tests": "必須試験", "need_run": "試験の実行", "need_drill": "障害の練習", "need_review": "監査担当者の確認",
+"why_FAILED": "不合格または差し戻し", "why_UNDETERMINED": "結果がはっきりしない", "why_MISSING": "まだ行われていない", "why_STALE": "古すぎる",
+"mon_stopped": "ウェーブを止めました。", "mon_before": "まだ元に戻せます。", "mon_past": "戻せない時点を過ぎました。",
+"mon_people": "製品は、どれも実行しません。委員が1つを選んで理由を書き、銀行が動きます。",
+"opt_Hold": "このウェーブの新しい送金を止める。", "opt_Rollback": "古いゲートウェイに戻す。", "opt_ContinueWatch": "見張りを強めて続ける。",
+"opt_ReconcileForwardFix": "精算済みの支払いを突き合わせ、前方修正する。", "opt_EscalateRailOperator": "決済網の運営者に相談する。",
+"opt_HoldUntilDataRestored": "データが戻るまで待つ。", "opt_ContactParticipant": "銀行の運用担当に、データの復旧を頼む。",
+"opt_HoldUntilCriteriaReapproved": "委員会が基準を承認し直すまで待つ。", "opt_Continue": "普通に続ける。",
+"not_Rollback": "精算済みの支払いは、簡単には取り消せません。", "not_Continue": "不明を正常とはみなしません。",
+"not_criteria": "使えるのは、委員会が承認した基準だけです。"
+}</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "min_bucket_size": 10,
+  "max_queries_per_population_per_hour": 4,
+  "receipt_fields": ["receipt_id", "participant_id", "kit_version", "rule_version", "mandatory_total", "mandatory_executed", "mandatory_passed", "mandatory_failed", "mandatory_undetermined", "drill_passed", "drill_recovery_seconds", "fallback_capacity_tps", "review_accepted", "readiness", "reason_codes", "version_token", "issued_at", "expires_at"],
+  "metric_fields": ["event_id", "participant_id", "seq", "rule_version", "window_start", "window_end", "event_time", "collected_time", "sent_count", "unexpected_reject_count", "loss_count", "duplicate_count", "integrity_anomaly_count", "suppressed", "missing", "schema_version"],
+  "count_fields_subject_to_suppression": ["sent_count"],
+  "allowed_reason_codes": ["MANDATORY_FAILED", "MANDATORY_UNDETERMINED", "DRILL_FAILED", "DRILL_MISSING", "REVIEW_PENDING", "REVIEW_REJECTED", "EVIDENCE_INCOMPLETE"],
+  "forbidden_patterns": ["\\b\\d{7}\\b", "[0-9a-f]{32,}", "<\\?xml", "<Document", "[\\u3040-\\u30ff\\uff66-\\uff9f]"]
+}

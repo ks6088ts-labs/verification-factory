@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gif binary
+uv.lock linguist-generated=true
+infra/.terraform.lock.hcl linguist-generated=true
+docs/images/*.drawio.svg linguist-generated=true

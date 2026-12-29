@@ -1,0 +1,38 @@
+name: Feature request / 機能要望
+description: Propose a change to requirements, design or tooling. / 要件・設計・ツールの変更を提案する。
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Requirements live in the [PRD](https://github.com/ks6088ts-labs/verification-factory/blob/main/docs/prd.md) and design decisions in [ADRs](https://github.com/ks6088ts-labs/verification-factory/blob/main/docs/adr/README.md). Proposals must keep synthetic-only data, the independent oracle, human approval and the absence of any production payment path.
+        要件は PRD、設計判断は ADR にあります。合成データのみ・独立オラクル・人による承認・本番決済経路を持たないことを維持してください。
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / 課題
+      description: Who is affected and why the current behaviour is insufficient. / 誰が困り、現状のどこが不十分か。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal / 提案
+      description: Desired behaviour and acceptance criteria. / 望む挙動と受入基準。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered / 検討した代替案
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints / 制約
+      options:
+        - label: Uses synthetic data only / 合成データのみを使う
+          required: true
+        - label: LLMs do not decide pass/fail, approvals or alerts / LLM が合否・承認・アラートを決めない
+          required: true
+        - label: Adds no path that could execute, switch or roll back a real payment system / 実決済系を実行・切替・切戻しする経路を追加しない
+          required: true

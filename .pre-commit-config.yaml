@@ -1,0 +1,82 @@
+# Git hooks run with prek (`make install-hooks`, `make hooks-check`); `.pre-commit-config.yaml` is the shared format.
+# Python tools run from uv.lock so hooks, Make targets and CI use identical versions. Remote hook repositories are
+# updated by Dependabot (pre-commit ecosystem).
+# Evaluation inputs (synthetic/), generated kits/expectations (kit/, golden/, banks/), evidence (including the
+# accelerator's case-study copies, whose SHA-256 is pinned in PROVENANCE.json), supplied source
+# documents and generated diagrams keep their exact bytes and are excluded from rewriting hooks.
+exclude: ^(synthetic|kit|golden|banks)/|^docs/(internals/)?evidence/|^accelerator/evidence/case-study/|^docs/internals/given/|\.svg$
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-json
+      - id: check-toml
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: uv-lock
+        name: uv lock --check
+        entry: uv lock --check
+        language: system
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --frozen ruff check --fix --force-exclude
+        language: system
+        types_or: [python, pyi]
+        files: ^(src|tests|tools|accelerator)/
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+        files: ^(src|tests|tools)/
+      - id: pyright
+        name: pyright
+        entry: uv run --frozen pyright
+        language: system
+        files: ^(src|accelerator/src)/.*\.py$
+        pass_filenames: false
+      - id: check-docs
+        name: documentation pairs and local references
+        entry: uv run --frozen python tools/check_docs.py
+        language: system
+        files: \.md$
+        pass_filenames: false
+      - id: actionlint
+        name: actionlint
+        entry: uv run --frozen actionlint
+        language: system
+        files: ^\.github/workflows/.+\.ya?ml$
+      - id: zizmor
+        name: zizmor
+        entry: uv run --frozen zizmor --offline --min-severity low .github
+        language: system
+        files: ^\.github/
+        pass_filenames: false
+      - id: shellcheck
+        name: shellcheck
+        entry: uv run --frozen shellcheck --severity=warning
+        language: system
+        types: [shell]
+      - id: terraform-fmt
+        name: terraform fmt
+        entry: terraform -chdir=infra fmt -check -recursive
+        language: system
+        files: ^infra/.+\.(tf|tfvars|tftest\.hcl)$
+        pass_filenames: false

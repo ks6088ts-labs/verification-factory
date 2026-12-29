@@ -1,0 +1,120 @@
+{
+ "evidence_id": "EV-LOAD",
+ "requirements": [
+  "NFR-04"
+ ],
+ "purpose": "Read API latency while concurrency rises; finds the ceiling, does not set a new acceptance line",
+ "eval_version": "2026.11.25-1",
+ "captured_at": "2026-12-27T11:20:59.782428+00:00",
+ "kit_version": "1.0.0",
+ "rule_version": "1.0.0",
+ "environment": "azure",
+ "region": "japaneast",
+ "host": "caj-eval-redacted-env-evjt8s6-vxjm",
+ "python": "3.13.18",
+ "container_app_job": "caj-eval-redacted-env",
+ "data": "synthetic only",
+ "where": "azure (Container Apps, through Easy Auth, from a job inside the environment)",
+ "targets": [
+  "api/runs",
+  "api/runs",
+  "api/readiness",
+  "api/alerts"
+ ],
+ "line": "p95 <= 1000 ms, errors = 0",
+ "steps": [
+  {
+   "concurrency": 5,
+   "seconds": 30.0,
+   "requests": 3184,
+   "errors": 0,
+   "status_counts": {
+    "200": 3184
+   },
+   "latency_ms": {
+    "p50": 21.86,
+    "p95": 114.04,
+    "p99": 201.21,
+    "max": 3304.4
+   },
+   "requests_per_s": 106.1,
+   "within_line": true
+  },
+  {
+   "concurrency": 10,
+   "seconds": 30.0,
+   "requests": 4586,
+   "errors": 0,
+   "status_counts": {
+    "200": 4586
+   },
+   "latency_ms": {
+    "p50": 23.67,
+    "p95": 213.29,
+    "p99": 522.68,
+    "max": 1480.5
+   },
+   "requests_per_s": 152.9,
+   "within_line": true
+  },
+  {
+   "concurrency": 20,
+   "seconds": 30.0,
+   "requests": 3064,
+   "errors": 0,
+   "status_counts": {
+    "200": 3064
+   },
+   "latency_ms": {
+    "p50": 32.6,
+    "p95": 908.2,
+    "p99": 1676.45,
+    "max": 5350.4
+   },
+   "requests_per_s": 102.1,
+   "within_line": true
+  },
+  {
+   "concurrency": 40,
+   "seconds": 30.0,
+   "requests": 4617,
+   "errors": 0,
+   "status_counts": {
+    "200": 4617
+   },
+   "latency_ms": {
+    "p50": 49.16,
+    "p95": 1184.42,
+    "p99": 1825.25,
+    "max": 2806.1
+   },
+   "requests_per_s": 153.9,
+   "within_line": false
+  },
+  {
+   "concurrency": 80,
+   "seconds": 30.0,
+   "requests": 5685,
+   "errors": 0,
+   "status_counts": {
+    "200": 5685
+   },
+   "latency_ms": {
+    "p50": 188.75,
+    "p95": 1415.66,
+    "p99": 1974.12,
+    "max": 3073.2
+   },
+   "requests_per_s": 189.5,
+   "within_line": false
+  }
+ ],
+ "highest_level_within_line": 20,
+ "first_level_over_line": 40,
+ "limitations": [
+  "closed-loop readers from one job replica: the client can become the limit before the service does",
+  "read endpoints only; writes, runs and model calls are not loaded",
+  "levels run in ascending order, so later levels benefit from replicas started by earlier ones"
+ ],
+ "verdict": "measured"
+}

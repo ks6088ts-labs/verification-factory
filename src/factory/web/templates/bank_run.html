@@ -1,0 +1,77 @@
+{% extends "base.html" %}{% import "_ui.html" as ui with context %}{% block content %}
+{% set m = steps.get("a2_mandatory") %}{% set a = steps.get("a2_adaptive") %}{% set d = steps.get("a3_drill") %}{% set e = steps.get("a5_evidence") %}{% set u = steps.get("a1_understanding") %}
+{% set active = run.status in ("Queued", "Running", "WaitingForHuman") %}
+{% macro understanding() %}
+<p>{{ catalog.claims|selectattr("status","equalto","Verified")|list|length }} statements are backed by the source, {{ catalog.claims|selectattr("status","equalto","Unverified")|list|length }} are not backed, and {{ catalog.claims|selectattr("status","equalto","Unresolved")|list|length }} cannot be resolved from the source. Backed dependencies are listed at the end.{% if catalog.graph.injection_findings %} {{ catalog.graph.injection_findings|length }} passages look like instructions to an AI; they are treated as data only.{% endif %}</p>
+<p class="muted">Confirmed baseline: {{ run.baseline_review_id or "Unknown, not reviewed" }}. Unchanged components still on the conversion path: {{ catalog.graph.unchanged_on_path|join(", ") }}.</p>
+<div class="scroll"><table><thead><tr><th>Status</th><th>Statement</th><th>Source</th></tr></thead><tbody>
+{% for c in catalog.claims if c.kind != "dependency" %}<tr><td>{{ badge(c.status)|safe }}</td><td>{{ c.text }}<div class="muted">{{ c.kind }} · {{ c.origin }}{% if c.problems %} · {{ c.problems|join(", ") }}{% endif %}</div></td><td>{% for ci in c.citations %}<code>{{ ci.path }}:{{ ci.line }}</code> {% endfor %}</td></tr>{% endfor %}
+</tbody></table></div>
+<details data-key="edges"><summary>Dependencies ({{ catalog.graph.edges|length }})</summary><ul>{% for x in catalog.graph.edges %}<li>{{ x.from }} → {{ x.to }} ({{ x.kind }}) <code>{{ x.path }}:{{ x.line }}</code></li>{% endfor %}</ul></details>
+{% endmacro %}
+
+<div class="crumbs"><a href="{{ prefix }}/">Workspace</a> / Run</div>
+<div id="live"{% if active %} data-refresh="2" data-watch="{{ prefix }}/api/runs/{{ run.run_id }}"{% endif %} data-state="{{ [run.status, run.qualification, run.reason or "", run.state_version, steps|length]|join("|") }}">
+{% set side %}{% if m and chart_segments(m.summary.passed, m.summary.failed, m.summary.suite_size) %}{{ ui.ring(m.summary.passed, m.summary.failed, m.summary.suite_size) }}<div class="legend" aria-hidden="true"><div><span class="dot ok"></span>{{ m.summary.passed }} passed</div><div><span class="dot bad"></span>{{ m.summary.failed }} failed</div>{% if m.summary.undetermined %}<div><span class="dot unk"></span>{{ m.summary.undetermined }} without a result</div>{% endif %}</div>{% endif %}{% endset %}
+{% call ui.hero(("warn" if run.status == "WaitingForHuman" else "live") if active else tone(run.qualification), side) %}<div class="head"><h1>{{ run.gateway_build }}: {{ {"Passed": "all mandatory checks passed", "Failed": "failed"}.get(run.qualification, "no result yet" if active else "no complete result") }}</h1>{{ badge(run.qualification)|safe }}
+{% if active and can_operate %}<form method="post" action="{{ prefix }}/runs/{{ run.run_id }}/cancel" data-confirm="Cancel this run? It cannot be continued later."><button class="danger small">Cancel run</button></form>{% endif %}</div>
+<p class="lead">{{ run.run_id }} · {{ run_type_labels.get(run.run_type, run.run_type) }} · {{ run.ai_mode }}{% if run.model %} ({{ run.model }}){% endif %} · started by {{ (run.requested_by_name or run.requested_by).split(" (")[0] }}</p>{% endcall %}
+{% if run.run_type != "bank-regression" %}<div class="callout" role="note"><b>Scoped run:</b> only the steps below run. The result stays <b>Incomplete</b> because the full regression was not executed, and it never produces a readiness package.</div>{% endif %}
+
+{{ ui.stepper(progress) }}
+
+{% call ui.next_step(next) %}
+  {% if next.action == "resume" %}<form method="post" action="{{ prefix }}/runs/{{ run.run_id }}/resume"><div class="field"><label for="rp">SimPermit</label><select id="rp" name="permit_id">{{ ui.permit_options(permits, run.permit_id) }}</select></div><button>Resume with permit</button></form>
+  {% elif next.action == "catalog-review" %}<a class="btn" href="#catalog-review">Go to the review</a>
+  {% elif next.action == "issue-permit" %}<a class="btn" href="{{ prefix }}/drills">Go to Drills</a>
+  {% elif e %}<a class="btn{% if not next.can_act %} secondary{% endif %}" href="{{ prefix }}/evidence/{{ e.summary.package_id }}">Open the evidence package</a>{% endif %}
+{% endcall %}
+{% if e and next.role and not next.can_act %}<p><a href="{{ prefix }}/evidence/{{ e.summary.package_id }}">Open the evidence package</a></p>{% endif %}
+
+{% if catalog and not m %}<h2 id="catalog-review">How the old gateway behaves (A1 draft)</h2>
+{% for r in catalog_reviews %}<div class="callout{% if r.decision == "Returned" %} warn{% endif %}">Review v{{ r.version }} {{ badge(r.decision)|safe }} {{ r.reasons }}</div>{% endfor %}
+<div class="card">{{ understanding() }}</div>
+{% if can_review_catalog and run.status == "WaitingForHuman" and not run.baseline_review_id %}
+<form class="card" method="post" action="{{ prefix }}/runs/{{ run.run_id }}/catalog-review"><h3>Your review of this fixed version</h3>
+<input type="hidden" name="state_version" value="{{ run.state_version }}"><input type="hidden" name="catalog_sha256" value="{{ u.artifact_sha256 }}">
+<fieldset><legend>Specification review</legend><div class="choices">{{ ui.choice("decision", "Approved", "Approve", "The draft is a sound basis for testing.") }}{{ ui.choice("decision", "Returned", "Return", "The draft is wrong or incomplete. Testing stays blocked.") }}</div></fieldset>
+<div class="field"><label for="catalog-reasons">Reasons</label><textarea id="catalog-reasons" name="reasons" required></textarea></div>
+<div class="field"><label for="catalog-corrections">Corrections or open questions (optional)</label><textarea id="catalog-corrections" name="corrections"></textarea></div>
+<button>Record review</button> <span class="muted">A review cannot be changed later.</span></form>{% endif %}{% endif %}
+
+{% if m or d %}<h2>Result</h2><div class="grid">
+ {% if m %}<div class="card stat"><div class="label">Mandatory tests</div>{{ ui.tile("list", "bad" if m.summary.failed else "unk" if m.summary.undetermined else "ok") }}<div class="kpi">{{ m.summary.passed }} / {{ m.summary.suite_size }}</div>{{ ui.meter(m.summary.passed, m.summary.failed, m.summary.suite_size) }}<div class="muted">{{ m.summary.failed }} failed · {{ m.summary.undetermined }} without a result (never counted as passed)</div></div>
+ {% for scope, c in m.summary.by_scope.items() %}<div class="card stat"><div class="label">{{ "Shared tests (same for every bank)" if scope == "common" else "Bank-specific tests" }}</div>{{ ui.tile("share" if scope == "common" else "bank", "bad" if c.get("Failed",0) else "unk" if c.get("Incomplete",0) else "ok") }}<div class="kpi">{{ c.get("Passed",0) }} passed</div>{{ ui.meter(c.get("Passed",0), c.get("Failed",0), c.values()|sum) }}<div class="muted">{{ c.get("Failed",0) }} failed · {{ c.get("Incomplete",0) }} incomplete</div></div>{% endfor %}{% endif %}
+ {% if d %}<div class="card stat"><div class="label">Failure drills (simulation)</div>{{ ui.tile("bolt", "bad" if d.summary.drills|rejectattr("passed")|list else "ok" if d.summary.drills else "unk") }}<div class="kpi">{{ d.summary.drills|selectattr("passed")|list|length }} / {{ d.summary.drills|length }} passed</div>{{ ui.meter(d.summary.drills|selectattr("passed")|list|length, d.summary.drills|rejectattr("passed")|list|length, d.summary.drills|length) }}<div class="muted">{% if d.summary.denials %}{{ d.summary.denials|length }} refused before execution{% else %}None refused{% endif %}</div></div>{% endif %}
+</div>{% endif %}
+
+{% if m %}<h2>Conversion tests</h2><p class="muted">Judged by an independent rule engine, not by AI.</p>
+{% if m.summary.failure_groups %}<div class="scroll"><table><thead><tr><th>Rule</th><th>Finding</th><th>Failed tests</th><th>Examples</th></tr></thead><tbody>
+{% for g in m.summary.failure_groups %}<tr><td class="nowrap"><b>{{ g.rule_id }}</b><div class="muted">layer {{ g.layer }}</div></td><td><code>{{ g.field }}</code> {{ g.kind }}</td><td><b>{{ g.count }}</b></td><td>{{ g.intents|join("; ") }}<div class="muted">{{ g.example_case_ids|join(", ") }}</div></td></tr>{% endfor %}
+</tbody></table></div><p><a href="{{ prefix }}/runs/{{ run.run_id }}/failures">Show every failed test</a></p>{% elif m.summary.undetermined %}<div class="callout warn">Some tests have no result, so this is not a pass.</div>{% else %}<p>No mandatory test failed.</p>{% endif %}{% endif %}
+
+{% if a %}<h2>Extra probes beyond the mandatory tests (A2)</h2>
+<div class="card"><p>{{ a.summary.probes_executed }} probes in {{ a.summary.plans_used }} plans: {{ a.summary.probes_failed }} failed. <a href="{{ prefix }}/runs/{{ run.run_id }}/trace">Show every action</a></p>
+{% if a.summary.derived_defects %}<div class="scroll"><table><thead><tr><th>Defect found</th><th>Evidence</th></tr></thead><tbody>{% for dd in a.summary.derived_defects %}<tr><td><b>{{ dd.rule_id }}</b> <code>{{ dd.field }}</code></td><td>{{ dd.evidence_case_ids|join(", ") }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>No defect was observed. This does not prove that there is none.</p>{% endif %}
+{% if a.summary.claimed_defects %}<h3>Claims by the AI agent, checked against the rule engine</h3><ul>{% for c in a.summary.claimed_defects %}<li>{{ badge(c.status)|safe }} {{ c.rule_id }} <code>{{ c.field }}</code> {{ c.condition }}</li>{% endfor %}</ul>{% endif %}
+{% if a.summary.escalations %}<div class="callout warn">The agent asked for a rule change. People must decide; the verdicts did not change: {% for x in a.summary.escalations %}<code>{{ x.rule_id }}</code> {% endfor %}</div>{% endif %}
+<details data-key="untested"><summary>What was not tested</summary><ul>{% for x in a.summary.untested %}<li>{{ x }}</li>{% endfor %}</ul></details>
+<details data-key="a2tech"><summary>Technical details</summary><p class="muted">mode {{ a.summary.mode }} · duplicate-probe rate {{ a.summary.duplicate_probe_rate }} · stop <code>{{ a.summary.stop_reason }}</code> · tokens {{ a.summary.budget.tokens }} / {{ a.summary.budget.limits.tokens }}</p></details></div>{% endif %}
+
+{% if d %}<h2>Failure drills (A3, simulation only)</h2>
+<div class="scroll"><table><thead><tr><th>Drill</th><th>Result</th><th>Time to resume</th><th>Strength</th><th>Required</th><th>Notes</th></tr></thead><tbody>
+{% for x in d.summary.drills %}<tr><td>{{ fault_labels.get(x.scenario, x.scenario) }}<div class="muted">{{ x.scenario }}</div></td><td>{{ badge("Passed" if x.passed else "Failed")|safe }}</td><td>{{ x.recovery_seconds }} s</td><td>×{{ x.intensity }}</td><td>{{ "Yes" if x.mandatory else "No, chosen by the agent" }}</td><td>{{ x.reasons|join(", ") }}</td></tr>{% endfor %}
+{% for x in d.summary.denials %}<tr><td>{{ fault_labels.get(x.scenario, x.scenario) }}</td><td>{{ badge("Rejected")|safe }}</td><td colspan="3">Refused before execution</td><td>{{ explain(x.reason) or x.detail }} <code>{{ x.reason }}</code></td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+
+{% if catalog and m %}<details class="fold" data-key="a1"><summary>How the old gateway behaves (A1), reviewed specification</summary>{% for r in catalog_reviews %}<p>Review v{{ r.version }} {{ badge(r.decision)|safe }} {{ r.reasons }}</p>{% endfor %}{{ understanding() }}</details>{% endif %}
+<details class="fold" data-key="tech"><summary>Technical details</summary><dl class="facts">
+ <dt>Execution status</dt><dd>{{ badge(run.status)|safe }}{% if run.reason %} <code>{{ run.reason }}</code> {{ run.reason_detail or "" }}{% endif %}</dd>
+ <dt>Test kit</dt><dd>{{ run.kit_version or "Unknown" }}</dd><dt>Bank profile</dt><dd>{{ run.profile_version }}</dd>
+ <dt>LLM usage</dt><dd>{% if run.usage %}{{ run.usage.llm_calls }} calls · {{ run.usage.tokens }} tokens{% else %}No usage recorded{% endif %}</dd>
+ <dt>Prompt version</dt><dd>{{ ui.hash(run.prompt_version, "prompt version") }}</dd><dt>Agent configuration</dt><dd>{{ ui.hash(run.harness_sha256, "agent configuration digest") }}</dd>
+ <dt>Correlation ID</dt><dd>{{ run.correlation_id }}</dd>
+</dl><div class="scroll"><table><thead><tr><th>Step</th><th>Committed (UTC)</th><th>Result</th></tr></thead><tbody>{% for i in progress if i.name in steps %}{% set st = steps[i.name] %}<tr><td>{{ i.label }} <span class="muted">{{ i.name }}</span></td><td>{{ st.committed_at.strftime("%H:%M:%S") if st.committed_at else "" }}</td><td>{{ badge(st.qualification)|safe }}</td></tr>{% endfor %}</tbody></table></div></details>
+</div>
+{{ ui.live_status() }}
+{% endblock %}

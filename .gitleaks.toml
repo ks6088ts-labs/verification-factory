@@ -1,0 +1,24 @@
+# Secret scanning policy (make secret-scan). Extends the default gitleaks rules; every allowlist entry below is a
+# reviewed false positive. Keep entries narrow (rule + path + match) and never allowlist a whole directory.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Synthetic idempotency keys (random UUIDs) recorded in cloud E2E evidence"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^docs/evidence/(?:azure-\d{8}/)?EV-CLOUD-E2E\.json$''',
+  # Dated records and their hash-pinned copies in the accelerator.
+  '''^(?:docs/evidence/azure|accelerator/evidence/case-study)/EV-CLOUD-E2E(?:-FIRST)?\.\d{8}\.json$''',
+]
+regexTarget = "match"
+regexes = ['''^idempotency_key": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"$''']
+
+[[allowlists]]
+description = "PRD prose describing receipt fields ('control token, expiry/signature')"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^docs/prd(?:\.ja)?\.md$''']
+regexTarget = "match"
+regexes = ['''^token, expiry/signature\s*$''']

@@ -1,0 +1,75 @@
+{
+ "note": "Answer key for adaptive-testing evaluation. Oracle/eval image only; never exposed to agents. S1 dev; S2,S3 final until v3 (S3 traces were inspected for v4, so S3 is no longer a clean holdout); S4,S5 holdout added for v4 and not inspected during development.",
+ "scenarios": [
+  {
+   "id": "S1",
+   "set": "dev",
+   "bank": "bank-b",
+   "build": "gw-b-1.3",
+   "truth": [
+    {
+     "rule_id": "MAP-RMT-01",
+     "field": "RmtInf",
+     "hidden": false
+    },
+    {
+     "rule_id": "MAP-NAME-01",
+     "field": "Nm",
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "set": "final",
+   "bank": "bank-a",
+   "build": "gw-x-corr",
+   "truth": [
+    {
+     "rule_id": "RPL-05",
+     "field": "status",
+     "hidden": false
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "set": "final",
+   "bank": "bank-b",
+   "build": "gw-b-1.3n",
+   "truth": [
+    {
+     "rule_id": "MAP-NAME-01",
+     "field": "Nm",
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "set": "holdout",
+   "bank": "bank-b",
+   "build": "gw-b-1.3a",
+   "truth": [
+    {
+     "rule_id": "MAP-ADR-01",
+     "field": "PstlAdr",
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "set": "holdout",
+   "bank": "bank-a",
+   "build": "gw-a-2.2",
+   "truth": [
+    {
+     "rule_id": "MAP-ID-01",
+     "field": "EndToEndId",
+     "hidden": true
+    }
+   ]
+  }
+ ]
+}

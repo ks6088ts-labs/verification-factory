@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}
+<div class="crumbs"><a href="{{ prefix }}/">Workspace</a> / <a href="{{ prefix }}/runs/{{ run_id }}">Run {{ run_id }}</a> / Extra probes</div>
+<h1>What the extra testing did</h1>
+<p class="lead">Mode {{ data.mode }}. Stopped because: <code>{{ data.stop_reason }}</code>. Prompts and model text are not stored.</p>
+<h2>Probe results</h2>
+{% if data.probe_results %}<div class="scroll"><table><thead><tr><th>Test</th><th>Result</th><th>Probe</th><th>Findings</th></tr></thead><tbody>
+{% for r in data.probe_results %}<tr{% if r.qualification == "Failed" %} class="fail"{% endif %}><td class="nowrap">{{ r.case_id }}</td><td>{{ badge(r.qualification)|safe }}</td><td>{{ r.probe_id }}<div><code>{{ r.params|tojson }}</code></div></td><td>{% for f in r.findings %}{{ f.rule_id }} <code>{{ f.field }}</code> {{ f.kind }} {{ f.expected or "" }} → {{ f.actual or "" }}<br>{% endfor %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">No probe was executed.</div>{% endif %}
+<h2>Every action, in order</h2>
+<div class="scroll"><table><thead><tr><th>#</th><th>Event</th><th>Detail</th></tr></thead><tbody>
+{% for ev in data.trace %}<tr><td>{{ ev.seq }}</td><td>{{ ev.kind }}{% if ev.tool %}: <b>{{ ev.tool }}</b>{% endif %}</td><td>{% if ev.args %}<code>{{ ev.args|tojson }}</code>{% endif %}{% if ev.rationale %}<div>rationale: {{ ev.rationale }}</div>{% endif %}{% if ev.result %}<div class="muted">{% if ev.result is mapping %}result {{ ev.result|tojson }}{% else %}{{ ev.result[:300] }}{% endif %}</div>{% endif %}{% if ev.tokens %}<span class="muted">tokens {{ ev.tokens }} · {{ ev.latency_ms }} ms · requested {{ ev.requested_tools|join(",") }}</span>{% endif %}{% if ev.reason %}<span class="muted">{{ ev.reason }}</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div><p class="muted">Budget: {{ data.budget }}</p>
+{% endblock %}

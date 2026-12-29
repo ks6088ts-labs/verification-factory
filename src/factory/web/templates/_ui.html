@@ -1,0 +1,50 @@
+{# Shared building blocks. Import with context: {% import "_ui.html" as ui with context %} #}
+
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+
+{% macro avatar(name, big=false) %}<span class="avatar{% if big %} big{% endif %}" data-who="{{ name[:1] }}" aria-hidden="true">{{ name[:1] }}</span>{% endmacro %}
+
+{% macro tile(name, tone="") %}<span class="tile {{ tone }}">{{ icon(name) }}</span>{% endmacro %}
+
+{# Call block: the .head with the page title, and the lead. `side` is markup from a {% set %} block. #}
+{% macro hero(tone, side="", icon_name="") %}
+<div class="hero {{ tone }}" data-track="hero"><div class="hero-icon">{{ icon(icon_name or {"ok": "check", "bad": "cross", "warn": "pause", "unk": "help", "live": "pulse", "off": "ban"}.get(tone, "clock")) }}</div>
+<div class="hero-body">{{ caller() }}</div>{% if side %}<div class="hero-side">{{ side }}</div>{% endif %}</div>
+{% endmacro %}
+
+{# The charts repeat numbers that the page also gives as text, so they are hidden from screen readers. #}
+{% macro ring(passed, failed, total) %}{% set segments = chart_segments(passed, failed, total) %}{% if segments %}<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="43"/><g transform="rotate(-90 50 50)">{% for t, start, length in segments %}<circle class="seg {{ t }}" cx="50" cy="50" r="43" pathLength="100" stroke-dasharray="{{ length }} 100" stroke-dashoffset="-{{ start }}"/>{% endfor %}</g><text x="50" y="54">{{ passed }}</text><text class="of" x="50" y="70">of {{ total }}</text></svg>{% endif %}{% endmacro %}
+
+{% macro meter(passed, failed, total) %}{% set segments = chart_segments(passed, failed, total) %}{% if segments %}<div class="meter" aria-hidden="true">{% for t, start, length in segments %}<span class="{{ t }}" style="width:{{ length }}%"></span>{% endfor %}</div>{% endif %}{% endmacro %}
+
+{% macro bank_states(items) %}<ul>{% for name, state in items %}<li>{{ tile("bank", tone(state)) }}{{ name }} {{ badge(state)|safe }}</li>{% endfor %}</ul>{% endmacro %}
+
+{% macro next_step(n, current=true) %}{# Call block: the form or link shown when the signed-in person can act. #}
+{% set stand_in = local_stand_in(n) if n.role and not n.can_act else none %}
+<section class="next {{ n.tone }}{% if n.can_act %} mine{% endif %}" aria-labelledby="next-title">
+  {% if n.can_act %}{{ avatar(principal.name, true) }}{% elif stand_in %}{{ avatar(stand_in[1].name, true) }}{% else %}{{ tile("user" if n.role else {"progress": "pulse", "blocked": "pause"}.get(n.tone, "check")) }}{% endif %}
+  <div class="next-body">
+  <div class="eyebrow">{% if n.can_act %}Your turn{% elif n.role %}Waiting for: {{ n.actor }}{% elif n.tone == "progress" %}In progress{% elif n.tone == "blocked" %}Cannot continue yet{% else %}Done{% endif %}</div>
+  <h2 id="next-title">{{ n.title }}</h2>
+  {% if n.detail %}<p>{{ n.detail }}</p>{% endif %}
+  {% if n.role and not n.can_act and principal.oid in n.not_by and principal.has_role(n.role) %}<p class="muted">You have this role, but you cannot approve your own work or act twice. Someone else must do this step.</p>{% endif %}
+  </div>
+  {% if n.role and not n.can_act %}
+    {% if stand_in %}<div class="next-do"><a class="btn secondary small" href="{{ login_path }}?user={{ stand_in[0] }}&amp;next={{ return_to|urlencode }}">Continue as {{ stand_in[1].name.split(" (")[0] }}</a> <span class="muted">Local only: switches the signed-in person.</span></div>{% endif %}
+  {% elif caller %}{% set action = caller() %}{% if action|trim %}<div class="next-do">{{ action }}</div>{% endif %}{% endif %}
+</section>
+{% endmacro %}
+
+{% macro live_status() %}<div class="live-line" id="live-status" role="status"><span data-text></span> <button type="button" class="secondary small" data-reload hidden>Reload now</button></div>{% endmacro %}
+
+{% macro code(value) %}<code>{{ value }}</code>{% endmacro %}
+
+{% macro hash(value, name) %}{% if value %}<code title="{{ value }}">{{ value[:12] }}…</code><button type="button" class="copy" data-copy="{{ value }}" aria-label="Copy {{ name }}" hidden>Copy</button>{% else %}<span class="muted">Unknown</span>{% endif %}{% endmacro %}
+
+{% macro reasons(codes) %}{% if codes %}<ul class="reasons">{% for c in codes %}<li>{{ explain(c) or "No explanation is available for this code." }} <code>{{ c }}</code></li>{% endfor %}</ul>{% endif %}{% endmacro %}
+
+{% macro stepper(items) %}<ol class="stepper" aria-label="Progress">{% for s in items %}{% set tones = {"Passed": "ok", "Failed": "bad", "Incomplete": "unk"}.get(s.note) or {"now": "live", "stopped": "warn"}.get(s.state, "") %}{% if s.note == "Waiting for a person" %}{% set tones = "warn" %}{% endif %}<li class="{{ s.state }}{% if tones and tones != s.state %} {{ tones }}{% elif s.state == "done" %} neutral{% endif %}" data-track="step-{{ s.name }}"{% if s.state == "now" %} aria-current="step"{% endif %} title="{{ s.name }}"><span class="node">{{ icon(step_icons.get(s.name, "check")) }}{% if s.state and s.state != "now" %}<span class="mark"></span>{% endif %}</span><b>{{ s.label }}</b><span class="note">{{ s.note }}</span></li>{% endfor %}</ol>{% endmacro %}
+
+{% macro choice(name, value, label, hint="") %}<label class="choice"><input type="radio" name="{{ name }}" value="{{ value }}" required><span>{{ label }}{% if hint %}<span class="hint">{{ hint }}</span>{% endif %}</span></label>{% endmacro %}
+
+{% macro permit_options(permits, selected=none) %}{% for p in permits %}<option value="{{ p.permit_id }}"{% if p.permit_id == selected %} selected{% endif %}>{{ p.permit_id }} · {{ p.env_id }} · issued by {{ (p.approved_by_name or p.approved_by).split(" (")[0] }} · until {{ p.expires_at.strftime("%m-%d %H:%M") }} UTC</option>{% endfor %}{% endmacro %}

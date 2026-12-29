@@ -1,0 +1,40 @@
+name: kit-release
+# Publishes the shared verification kit with SLSA build provenance (GitHub artifact attestation).
+# Consumers verify provenance with: gh attestation verify kit-<version>.tar.gz --repo <owner>/<repo>
+on:
+  push:
+    branches: [main]
+    paths: ["kit/**", "tools/gen_kit.py"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build deterministic kit archive (no secrets, synthetic only, no ISO XSD redistribution)
+        run: |
+          version=$(python3 -c 'import json;print(json.load(open("kit/KIT.json"))["version"])')
+          tar --sort=name --mtime='2026-01-01 00:00Z' --owner=0 --group=0 --numeric-owner --exclude='kit/schemas/iso20022' --exclude='kit/MANIFEST.json' -czf "kit-$version.tar.gz" kit
+          sha256sum "kit-$version.tar.gz" | tee kit.sha256
+          echo "KIT_FILE=kit-$version.tar.gz" >> "$GITHUB_ENV"
+      # Attestations need a public repository or GitHub Enterprise Cloud (set the ATTESTATIONS_ENABLED variable).
+      - if: github.event.repository.visibility == 'public' || vars.ATTESTATIONS_ENABLED == 'true'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ env.KIT_FILE }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kit
+          path: |
+            ${{ env.KIT_FILE }}
+            kit.sha256

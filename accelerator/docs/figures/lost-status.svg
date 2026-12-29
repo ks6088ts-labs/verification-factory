@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="372" viewBox="0 0 1100 372" role="img" aria-label="The summary did not say that the run was unfinished, so the bank was shown as Ready and the approval was accepted. After the fix, the summary said so, the bank was shown as Unknown and the approval was refused">
+<title>The summary did not say that the run was unfinished, so the bank was shown as Ready and the approval was accepted. After the fix, the summary said so, the bank was shown as Unknown and the approval was refused</title>
+<defs><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1e7b34"/></marker></defs>
+<style>
+text { font-family: 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', 'Helvetica Neue', Arial, sans-serif; }
+.h { font-size: 20px; font-weight: 600; } .t { font-size: 17px; fill: #4b5563; } .s { font-size: 21px; font-weight: 600; }
+</style>
+<rect width="1100" height="372" fill="#ffffff"/>
+<text x="20" y="36" class="h" fill="#b42318">12 December, first round: the summary dropped the status</text>
+<rect x="20" y="54" width="232" height="100" rx="10" fill="#f3f4f6" stroke="#4b5563" stroke-width="2"/><text x="136" y="92" text-anchor="middle" class="t">Run</text><text x="136" y="126" text-anchor="middle" class="s" fill="#4b5563">did not finish</text>
+<line x1="252" y1="104" x2="294" y2="104" stroke="#b42318" stroke-width="3" marker-end="url(#r)"/>
+<rect x="296" y="54" width="232" height="100" rx="10" fill="#fdecec" stroke="#b42318" stroke-width="2"/><text x="412" y="92" text-anchor="middle" class="t">Signed summary</text><text x="412" y="126" text-anchor="middle" class="s" fill="#b42318">did not say so</text>
+<line x1="528" y1="104" x2="570" y2="104" stroke="#b42318" stroke-width="3" marker-end="url(#r)"/>
+<rect x="572" y="54" width="232" height="100" rx="10" fill="#fdecec" stroke="#b42318" stroke-width="2"/><text x="688" y="92" text-anchor="middle" class="t">Bank</text><text x="688" y="126" text-anchor="middle" class="s" fill="#b42318">Ready</text>
+<line x1="804" y1="104" x2="846" y2="104" stroke="#b42318" stroke-width="3" marker-end="url(#r)"/>
+<rect x="848" y="54" width="232" height="100" rx="10" fill="#fdecec" stroke="#b42318" stroke-width="2"/><text x="964" y="92" text-anchor="middle" class="t">Approval</text><text x="964" y="126" text-anchor="middle" class="s" fill="#b42318">accepted</text>
+<text x="20" y="216" class="h" fill="#1e7b34">12 December, after the fix: the summary kept the status</text>
+<rect x="20" y="234" width="232" height="100" rx="10" fill="#f3f4f6" stroke="#4b5563" stroke-width="2"/><text x="136" y="272" text-anchor="middle" class="t">Run</text><text x="136" y="306" text-anchor="middle" class="s" fill="#4b5563">did not finish</text>
+<line x1="252" y1="284" x2="294" y2="284" stroke="#1e7b34" stroke-width="3" marker-end="url(#g)"/>
+<rect x="296" y="234" width="232" height="100" rx="10" fill="#e9f6ec" stroke="#1e7b34" stroke-width="2"/><text x="412" y="272" text-anchor="middle" class="t">Signed summary</text><text x="412" y="306" text-anchor="middle" class="s" fill="#1e7b34">said so</text>
+<line x1="528" y1="284" x2="570" y2="284" stroke="#1e7b34" stroke-width="3" marker-end="url(#g)"/>
+<rect x="572" y="234" width="232" height="100" rx="10" fill="#e9f6ec" stroke="#1e7b34" stroke-width="2"/><text x="688" y="272" text-anchor="middle" class="t">Bank</text><text x="688" y="306" text-anchor="middle" class="s" fill="#1e7b34">Unknown</text>
+<line x1="804" y1="284" x2="846" y2="284" stroke="#1e7b34" stroke-width="3" marker-end="url(#g)"/>
+<rect x="848" y="234" width="232" height="100" rx="10" fill="#e9f6ec" stroke="#1e7b34" stroke-width="2"/><text x="964" y="272" text-anchor="middle" class="t">Approval</text><text x="964" y="306" text-anchor="middle" class="s" fill="#1e7b34">refused</text>
+</svg>

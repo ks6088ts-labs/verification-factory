@@ -1,0 +1,9 @@
+{
+  "version": "1.1.0",
+  "receipt_max_age_hours": 72,
+  "snapshot_validity_hours": 24,
+  "cab_quorum": 2,
+  "require": ["mandatory_all_passed", "drill_passed", "review_accepted", "receipt_valid_and_fresh", "rollback_criteria_frozen_in_snapshot", "cab_quorum_of_distinct_human_members"],
+  "unknown_when": ["receipt_missing", "receipt_expired", "receipt_revoked", "signature_invalid", "mandatory_undetermined"],
+  "irreversible_point": "simulated settlement finality (ACSC) for any wave payment"
+}

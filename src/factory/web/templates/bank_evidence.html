@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% import "_ui.html" as ui with context %}{% block content %}
+<div class="crumbs"><a href="{{ prefix }}/">Workspace</a> / <a href="{{ prefix }}/runs/{{ pkg.run_id }}">Run {{ pkg.run_id }}</a> / Evidence</div>
+<div class="head"><h1>Evidence for {{ run.gateway_build }}</h1></div>
+<p class="lead">{{ pkg.package_id }} · {{ manifest.kind }} v{{ manifest.version }}</p>
+{% if revocation_pending %}<div class="callout warn" role="alert">An earlier receipt has not been withdrawn from the federation yet. Retries are pending, and new Ready receipts stay blocked until then.</div>{% endif %}
+{% set contradicted = manifest.claims|selectattr("status","equalto","Contradicted")|list %}
+{% if contradicted %}<div class="callout bad" role="alert"><b>{{ contradicted|length }} drafted claim(s) contradict the recorded results:</b> {{ contradicted|map(attribute="claim_id")|join(", ") }}. The drafted text asserts a pass that the oracle or drill results deny. Rely on the deterministic claims, and state how you handled this in the review reasons. A claim without this flag is still unverified.</div>{% endif %}
+<div class="grid">
+ <div class="card stat"><div class="label">1. Test result</div>{{ ui.tile("list", tone(run.qualification)) }}<div class="kpi">{{ badge(run.qualification)|safe }}</div><div class="muted">Decided by the rule engine.</div></div>
+ <div class="card stat"><div class="label">2. Integrity of the evidence</div>{{ ui.tile("shield", "ok" if report.ok else "bad") }}<div class="kpi">{{ badge("Passed" if report.ok else "Failed")|safe }}</div><div class="muted">Signature {{ "valid" if report.signature_ok else "INVALID" }}, signer {{ report.issuer or "untrusted" }}. Shows that nothing changed, not that the result is good.</div>{{ ui.reasons(report.reasons) }}</div>
+ <div class="card stat"><div class="label">3. Accepted by a person</div>{{ ui.tile("user", tone(pkg.review_status)) }}<div class="kpi">{{ badge(pkg.review_status)|safe }}</div><div class="muted">Means that the report is accurate, not that the test passed.</div></div>
+</div>
+
+{% call ui.next_step(next) %}
+  {% if next.action == "review" %}<a class="btn" href="#review">Go to the decision</a>
+  {% elif next.action == "share" %}<form method="post" action="{{ prefix }}/evidence/{{ pkg.package_id }}/receipt"><button>Share signed readiness receipt with the federation</button></form>{% endif %}
+{% endcall %}
+
+<h2>What the evidence says</h2>
+<p class="muted">Text drafted by AI is never marked Verified, even when its references exist.</p>
+<div class="scroll"><table><thead><tr><th>Status</th><th>Claim</th><th>Based on</th><th>Written by</th></tr></thead><tbody>{% for c in manifest.claims %}<tr{% if c.status == "Contradicted" %} class="fail"{% endif %}><td>{{ badge(c.status)|safe }}</td><td>{{ c.text }}</td><td>{{ c.artifact_refs|join(", ") }}</td><td>{{ "Rules" if c.origin == "deterministic" else c.origin }}</td></tr>{% endfor %}</tbody></table></div>
+{% if manifest.open_items %}<div class="callout warn"><b>Not covered by this evidence</b><ul class="reasons">{% for o in manifest.open_items %}<li>{{ o }}</li>{% endfor %}</ul></div>{% endif %}
+
+<details class="fold" data-key="files"{% if not report.ok %} open{% endif %}><summary>Signed files ({{ manifest.artifacts|length }})</summary><div class="scroll"><table><thead><tr><th>File</th><th>Required</th><th>Unchanged</th><th>SHA-256</th></tr></thead><tbody>
+{% for a in manifest.artifacts %}{% set chk = report.artifact_checks|selectattr("artifact_id","equalto",a.artifact_id)|first %}<tr{% if not (chk and chk.ok) %} class="fail"{% endif %}><td>{{ a.artifact_id }}{% if not a.present %}<div class="muted">missing when sealed</div>{% endif %}</td><td>{{ "Yes" if a.required else "No" }}</td><td>{{ badge("Passed" if chk and chk.ok else "Failed")|safe }}{% if chk and chk.reason %}<div class="muted">{{ explain(chk.reason) or chk.reason }}</div>{% endif %}</td><td>{{ ui.hash(a.sha256, "SHA-256 of " ~ a.artifact_id) }}</td></tr>{% endfor %}
+</tbody></table></div><p class="muted">Seal {{ badge(manifest.status)|safe }} signed with key <code>{{ kid[-40:] }}</code></p></details>
+
+{% if reviews %}<h2>Reviews</h2>{% for r in reviews %}<div class="card">{{ badge(r.decision)|safe }} {{ r.reasons }}<div class="muted">{{ r.reviewer_name }} · {{ r.created_at.strftime("%m-%d %H:%M") }} UTC</div></div>{% endfor %}{% endif %}
+{% if can_review and pkg.review_status == "Pending" %}
+<form class="card" id="review" method="post" action="{{ prefix }}/evidence/{{ pkg.package_id }}/review"><h2 style="margin-top:0">Your decision</h2>
+<fieldset><legend>Is this report accurate and complete?</legend><div class="choices">{% if report.ok %}{{ ui.choice("decision", "Accepted", "Accept the report", "It describes the result correctly, whether the test passed or failed.") }}{% endif %}{{ ui.choice("decision", "Rejected", "Reject the report", "It is wrong or incomplete.") }}</div></fieldset>
+<div class="field"><label for="rs">Reasons (required)</label><textarea id="rs" name="reasons" required></textarea></div>
+<button>Record review</button> <span class="muted">One review per package. It cannot be changed later.</span></form>{% endif %}
+
+{% if receipts %}<h2>Shared receipts</h2><div class="scroll"><table><thead><tr><th>Receipt</th><th>Reported as</th><th>Status</th><th>Sent</th><th>When (UTC)</th></tr></thead><tbody>{% for r in receipts %}<tr><td>{{ r.receipt_id }}</td><td>{{ badge(r.payload.get("readiness", "Unknown"))|safe }}</td><td>{{ badge(r.status)|safe }}</td><td>{{ badge(r.send_status)|safe }}</td><td class="nowrap">{{ r.issued_at.strftime("%m-%d %H:%M") }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+
+{% if can_operate and manifest.kind == "readiness" and pkg.review_status != "Superseded" %}
+{% if next.action != "share" %}<details class="fold" data-key="share"><summary>{{ "Share before the review" if pkg.review_status == "Pending" else "Share again" }}</summary><form method="post" action="{{ prefix }}/evidence/{{ pkg.package_id }}/receipt"><p>{% if pkg.review_status == "Pending" %}The federation will see the result as not reviewed, so it cannot count as Ready.{% else %}Sends a new receipt with the current state. It replaces the earlier one.{% endif %}</p><button class="secondary">Share signed readiness receipt with the federation</button></form></details>{% endif %}
+{% if pkg.review_status in ("Accepted", "Rejected") %}<details class="fold" data-key="resubmit"><summary>Submit a new version of this evidence</summary><p>The original stays unchanged. The new version needs its own independent review.</p>
+<form method="post" action="{{ prefix }}/evidence/{{ pkg.package_id }}/resubmit"><input type="hidden" name="idempotency_key" value="{{ idem }}">
+<div class="field"><label for="revision-run">Replacement run ID</label><input id="revision-run" name="run_id" placeholder="run-…"><span class="hint">Leave empty only if the test evidence itself did not change.</span></div>
+<div class="field"><label for="revision-reason">What changed</label><textarea id="revision-reason" name="reasons" required></textarea></div><button class="secondary">Submit for independent review</button></form></details>{% endif %}
+{% if pkg.review_status == "Accepted" %}<details class="fold" data-key="closure"><summary>Create closure evidence after the simulated cutover</summary><p>A separate package. It stays Incomplete while approved decisions or monitoring data are missing, and it does not certify a production cutover.</p>
+<form method="post" action="{{ prefix }}/evidence/{{ pkg.package_id }}/closure"><input type="hidden" name="idempotency_key" value="{{ idem }}"><div class="field"><label for="closure-reason">Notes and limits</label><textarea id="closure-reason" name="reasons" required></textarea></div><button class="secondary">Create closure package</button></form></details>{% endif %}{% endif %}
+{% endblock %}

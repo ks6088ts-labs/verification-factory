@@ -1,0 +1,90 @@
+{
+ "evidence_id": "EV-EVIDENCE",
+ "requirements": [
+  "US-17",
+  "US-18",
+  "NFR-10"
+ ],
+ "purpose": "Evidence package integrity against an independent trust registry",
+ "eval_version": "2026.11.25-1",
+ "captured_at": "2026-12-27T09:51:39.386960+00:00",
+ "kit_version": "1.0.0",
+ "rule_version": "1.0.0",
+ "environment": "local",
+ "region": "japaneast",
+ "host": "caj-eval-redacted-env-q27g7nc-j656",
+ "python": "3.13.18",
+ "container_app_job": "caj-eval-redacted-env",
+ "data": "synthetic only",
+ "package_status": "Sealed",
+ "required_artifacts": [
+  "kit_verification",
+  "catalog",
+  "oracle_verdicts",
+  "agent_trace_a2",
+  "drill_results",
+  "catalog_review",
+  "suite"
+ ],
+ "claims": 4,
+ "cases": [
+  {
+   "case": "genuine package",
+   "ok": true,
+   "reasons": [],
+   "expected_ok": true
+  },
+  {
+   "case": "trusted signature with omitted mandatory artifacts",
+   "ok": false,
+   "reasons": [
+    "MissingArtifact",
+    "DanglingClaimReference"
+   ],
+   "expected_ok": false
+  },
+  {
+   "case": "artifact content altered",
+   "ok": false,
+   "reasons": [
+    "DigestMismatch"
+   ],
+   "expected_ok": false
+  },
+  {
+   "case": "changed accepted evidence cannot share Ready",
+   "ok": false,
+   "reasons": [
+    "EVIDENCE_INVALID"
+   ],
+   "expected_ok": false
+  },
+  {
+   "case": "content AND manifest digest altered, re-signed by attacker key",
+   "ok": false,
+   "reasons": [
+    "UntrustedIssuer"
+   ],
+   "expected_ok": false
+  },
+  {
+   "case": "manifest edited, original signature reused",
+   "ok": false,
+   "reasons": [
+    "SignatureInvalid"
+   ],
+   "expected_ok": false
+  },
+  {
+   "case": "artifact reference broken",
+   "ok": false,
+   "reasons": [
+    "SignatureInvalid",
+    "ArtifactUnavailable"
+   ],
+   "expected_ok": false
+  }
+ ],
+ "note": "integrity verification never implies business acceptance; acceptance is a separate human review",
+ "verdict": "pass"
+}

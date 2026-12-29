@@ -1,0 +1,52 @@
+name: rollback
+# Returns an environment to the image digests that ran before one deploy run. Images only: waves, approvals, evidence
+# and databases are not touched. When and by whom: docs/operations.md.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: azd environment name
+        required: true
+      deploy_run_id:
+        description: id of the deploy run whose previous-release artifact is restored
+        required: true
+permissions:
+  actions: read
+  contents: read
+  id-token: write
+# Shares the deploy group, so a rollback never overlaps a deployment.
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: capstone-${{ inputs.environment }}
+    env:
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      AZURE_ENV_NAME: ${{ inputs.environment }}
+      AZD_ENV_VALUES: ${{ vars.AZD_ENV_VALUES }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Azure/setup-azd@413f112a14d9b57e38ed09d704c451124cd4ff08 # v2.4.1
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: azd environment
+        run: |
+          azd env new "$AZURE_ENV_NAME" --no-prompt --location japaneast --subscription "$AZURE_SUBSCRIPTION_ID"
+          printf '%s\n' "$AZD_ENV_VALUES" > ".azure/$AZURE_ENV_NAME/.env"
+      - name: Fetch the recorded digests
+        run: gh run download "$DEPLOY_RUN_ID" --repo "$GITHUB_REPOSITORY" --name previous-release --dir "$RUNNER_TEMP"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_RUN_ID: ${{ inputs.deploy_run_id }}
+      - name: Roll back and verify
+        run: ./scripts/azd/release.sh rollback "$RUNNER_TEMP/previous-release.txt"

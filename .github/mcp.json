@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "factoryHarness": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--frozen", "factory", "harness", "mcp"],
+      "env": {
+        "BANK_ID": "${BANK_ID:-bank-a}",
+        "FACTORY_API_URL": "${FACTORY_API_URL:-http://127.0.0.1:8000/bank-a}",
+        "FACTORY_API_SCOPE": "${FACTORY_API_SCOPE:-}",
+        "FACTORY_MCP_DEV_USER": "${FACTORY_MCP_DEV_USER:-}"
+      },
+      "tools": ["validate_harness", "start_run", "get_run", "get_evidence"]
+    }
+  }
+}

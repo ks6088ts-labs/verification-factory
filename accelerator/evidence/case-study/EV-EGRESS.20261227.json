@@ -1,0 +1,102 @@
+{
+ "evidence_id": "EV-EGRESS",
+ "requirements": [
+  "NFR-01",
+  "HG-RES"
+ ],
+ "purpose": "Outbound Internet access from the Container Apps subnet is blocked by the network rule",
+ "captured_at": "2026-12-27T10:00:18+00:00",
+ "environment": "azure",
+ "method": "same probe with the deny rule, with a temporary allow rule for the same addresses, and with that rule removed",
+ "deny_rule": {
+  "name": "deny-internet",
+  "priority": 4000,
+  "access": "Deny",
+  "direction": "Outbound",
+  "destinationAddressPrefix": "Internet",
+  "destinationPortRange": "*"
+ },
+ "temporary_rule": {
+  "name": "allow-egress-check",
+  "priority": 3990,
+  "destinations": [
+   "104.20.23.154",
+   "172.66.147.243"
+  ],
+  "port": 443,
+  "removed": true
+ },
+ "phases": {
+  "deny": {
+   "evidence_id": "EV-EGRESS-DENY",
+   "phase": "deny",
+   "host": "example.com",
+   "captured_at": "2026-12-27T09:55:51.454282+00:00",
+   "attempts": [
+    {
+     "address": "104.20.23.154",
+     "port": 443,
+     "result": "timeout",
+     "ms": 8005
+    },
+    {
+     "address": "172.66.147.243",
+     "port": 443,
+     "result": "timeout",
+     "ms": 8004
+    }
+   ],
+   "verdict": "measured",
+   "execution": "caj-probe-a-redacted-env-p2zhhbv"
+  },
+  "allow": {
+   "evidence_id": "EV-EGRESS-ALLOW",
+   "phase": "allow",
+   "host": "example.com",
+   "captured_at": "2026-12-27T09:57:39.195294+00:00",
+   "attempts": [
+    {
+     "address": "104.20.23.154",
+     "port": 443,
+     "result": "connected",
+     "ms": 4
+    },
+    {
+     "address": "172.66.147.243",
+     "port": 443,
+     "result": "connected",
+     "ms": 4
+    }
+   ],
+   "verdict": "measured",
+   "execution": "caj-probe-a-redacted-env-rigbxs1"
+  },
+  "deny-again": {
+   "evidence_id": "EV-EGRESS-DENY-AGAIN",
+   "phase": "deny-again",
+   "host": "example.com",
+   "captured_at": "2026-12-27T10:00:06.571444+00:00",
+   "attempts": [
+    {
+     "address": "104.20.23.154",
+     "port": 443,
+     "result": "timeout",
+     "ms": 8008
+    },
+    {
+     "address": "172.66.147.243",
+     "port": 443,
+     "result": "timeout",
+     "ms": 8003
+    }
+   ],
+   "verdict": "measured",
+   "execution": "caj-probe-a-redacted-env-mqwrvu5"
+  }
+ },
+ "limitations": [
+  "one host, IPv4 and TCP 443 only",
+  "service tags that the network rules allow on purpose are not tested"
+ ],
+ "verdict": "pass"
+}

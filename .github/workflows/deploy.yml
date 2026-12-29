@@ -1,0 +1,104 @@
+name: deploy
+# Deploys code images with azd through GitHub OIDC (no stored cloud secrets) and attests the pushed app and oracle image digests.
+# Infrastructure (Entra app registration, RBAC) is applied by an operator with `azd provision`.
+# Environment variables: AZURE_CLIENT_ID (GITHUB_OIDC_CLIENT_ID output), AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID,
+# AZD_ENV_VALUES (output of `azd env get-values`; contains no secrets); secret KIT_PUBLISHER_KEY_PEM (kit release key).
+# Release conditions: the commit passed ci, and scripts/azd/release.sh verify accepts the result. If it does not, the
+# previous image digests are put back and the job still fails. A person can return to them later with rollback.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: azd environment name
+        default: cap6
+permissions:
+  actions: read
+  contents: read
+  id-token: write
+  attestations: write
+# Never run two deployments of the same environment at once; never cancel a running deployment.
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: capstone-${{ inputs.environment }}
+    env:
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      AZURE_ENV_NAME: ${{ inputs.environment }}
+      AZD_ENV_VALUES: ${{ vars.AZD_ENV_VALUES }}
+    steps:
+      - name: Refuse a commit without a successful ci run
+        run: |
+          passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          [ "$passed" -ge 1 ] || { echo "::error::ci has not succeeded for $GITHUB_SHA"; exit 1; }
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --frozen --no-dev
+      - uses: Azure/setup-azd@413f112a14d9b57e38ed09d704c451124cd4ff08 # v2.4.1
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: azd login (federated) and environment
+        run: |
+          azd auth login --client-id "$AZURE_CLIENT_ID" --federated-credential-provider github --tenant-id "$AZURE_TENANT_ID"
+          azd env new "$AZURE_ENV_NAME" --no-prompt --location japaneast --subscription "$AZURE_SUBSCRIPTION_ID" || azd env select "$AZURE_ENV_NAME"
+          printf '%s\n' "$AZD_ENV_VALUES" > ".azure/$AZURE_ENV_NAME/.env"
+      - name: Kit release key from the environment secret (public key is pinned in IaC)
+        run: |
+          umask 077
+          printf '%s\n' "$KIT_PUBLISHER_KEY_PEM" > "$RUNNER_TEMP/kit-publisher.pem"
+          echo "KIT_PUBLISHER_KEY_FILE=$RUNNER_TEMP/kit-publisher.pem" >> "$GITHUB_ENV"
+        env:
+          KIT_PUBLISHER_KEY_PEM: ${{ secrets.KIT_PUBLISHER_KEY_PEM }}
+      - name: Record the images that run now (rollback target)
+        run: ./scripts/azd/release.sh snapshot "$RUNNER_TEMP/previous-release.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: previous-release
+          path: ${{ runner.temp }}/previous-release.txt
+          if-no-files-found: error
+      - name: Deploy (predeploy hook signs the kit; postdeploy propagates images)
+        run: azd deploy --no-prompt
+        env:
+          KIT_BUILDER: github:${{ github.repository }}/.github/workflows/deploy.yml@${{ github.ref }}
+      - name: Verify the release
+        run: ./scripts/azd/release.sh verify
+      - name: Put the previous images back
+        if: failure() && hashFiles('scripts/azd/release.sh') != ''
+        run: |
+          [ -s "$RUNNER_TEMP/previous-release.txt" ] || { echo "nothing was deployed; no rollback needed"; exit 0; }
+          ./scripts/azd/release.sh rollback "$RUNNER_TEMP/previous-release.txt"
+      - name: Remove the key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/kit-publisher.pem"
+      - name: Resolve pushed image digests (app and oracle)
+        run: |
+          acr=$(azd env get-value AZURE_CONTAINER_REGISTRY_NAME)
+          for service in APP ORACLE; do
+            img=$(azd env get-value "SERVICE_${service}_IMAGE_NAME")
+            digest=$(az acr repository show --name "$acr" --image "${img#*/}" --query digest -o tsv)
+            echo "${service}_IMAGE_REPO=${img%:*}" >> "$GITHUB_ENV"
+            echo "${service}_IMAGE_DIGEST=$digest" >> "$GITHUB_ENV"
+          done
+      # Attestations need a public repository or GitHub Enterprise Cloud (set the ATTESTATIONS_ENABLED variable).
+      - if: github.event.repository.visibility == 'public' || vars.ATTESTATIONS_ENABLED == 'true'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.APP_IMAGE_REPO }}
+          subject-digest: ${{ env.APP_IMAGE_DIGEST }}
+      - if: github.event.repository.visibility == 'public' || vars.ATTESTATIONS_ENABLED == 'true'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.ORACLE_IMAGE_REPO }}
+          subject-digest: ${{ env.ORACLE_IMAGE_DIGEST }}

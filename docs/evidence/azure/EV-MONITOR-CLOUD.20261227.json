@@ -1,0 +1,136 @@
+{
+ "evidence_id": "EV-MONITOR-CLOUD",
+ "requirements": [
+  "US-15",
+  "US-16",
+  "NFR-05",
+  "NFR-06",
+  "NFR-14"
+ ],
+ "purpose": "B0 fixed replay with labelled anomalies, LLM forced unavailable",
+ "eval_version": "2026.11.25-1",
+ "captured_at": "2026-12-27T09:53:05.799935+00:00",
+ "kit_version": "1.0.0",
+ "rule_version": "1.0.0",
+ "environment": "azure",
+ "region": "japaneast",
+ "host": "caj-monbench-redacted-env-ddfw2jl-",
+ "python": "3.13.18",
+ "container_app_job": "caj-monbench-redacted-env",
+ "data": "synthetic only",
+ "load": {
+  "participants": 20,
+  "target_windows_per_s": 100,
+  "achieved_windows_per_s": 26.3,
+  "seconds": 60,
+  "windows_sent": 1576,
+  "duplicate_deliveries": "~1%"
+ },
+ "truth": [
+  [
+   "MON-DATA-01",
+   "P-0007"
+  ],
+  [
+   "MON-FRESH-01",
+   "P-0005"
+  ],
+  [
+   "MON-FRESH-01",
+   "P-0006"
+  ],
+  [
+   "MON-INT-01",
+   "P-0003"
+  ],
+  [
+   "MON-INT-01",
+   "P-0004"
+  ],
+  [
+   "MON-REJ-01",
+   "P-0000"
+  ],
+  [
+   "MON-REJ-01",
+   "P-0001"
+  ],
+  [
+   "MON-REJ-01",
+   "P-0002"
+  ]
+ ],
+ "alerts": [
+  {
+   "rule_id": "MON-FRESH-01",
+   "target": "P-0006",
+   "detection_latency_ms": 917.0,
+   "explanation_status": "Unavailable"
+  },
+  {
+   "rule_id": "MON-DATA-01",
+   "target": "P-0007",
+   "detection_latency_ms": 350.0,
+   "explanation_status": "Unavailable"
+  },
+  {
+   "rule_id": "MON-INT-01",
+   "target": "P-0004",
+   "detection_latency_ms": 400.0,
+   "explanation_status": "Unavailable"
+  },
+  {
+   "rule_id": "MON-REJ-01",
+   "target": "P-0000",
+   "detection_latency_ms": 804.0,
+   "explanation_status": "Unavailable"
+  },
+  {
+   "rule_id": "MON-REJ-01",
+   "target": "P-0001",
+   "detection_latency_ms": 447.0,
+   "explanation_status": "Unavailable"
+  },
+  {
+   "rule_id": "MON-FRESH-01",
+   "target": "P-0005",
+   "detection_latency_ms": 824.0,
+   "explanation_status": "Unavailable"
+  },
+  {
+   "rule_id": "MON-REJ-01",
+   "target": "P-0002",
+   "detection_latency_ms": 507.0,
+   "explanation_status": "Unavailable"
+  },
+  {
+   "rule_id": "MON-INT-01",
+   "target": "P-0003",
+   "detection_latency_ms": 247.0,
+   "explanation_status": "Unavailable"
+  }
+ ],
+ "quality": {
+  "tp": 8,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0
+ },
+ "detection_latency_ms": {
+  "p50": 507.0,
+  "p95": 917.0,
+  "max": 917.0,
+  "n": 8,
+  "method": "recorded_at - condition_met_at (rule satisfied at federation receipt / freshness limit crossing)"
+ },
+ "freshness_detection_after_limit_ms_max": 917.0,
+ "ingest_ms": {
+  "p50": 36.04,
+  "p95": 47.13
+ },
+ "tick_errors": 0,
+ "storage": "mssql: disposable database on the federation server, written directly by the job (the portal's HTTP ingest is not in this path)",
+ "verdict": "pass",
+ "database": "federation-bench"
+}

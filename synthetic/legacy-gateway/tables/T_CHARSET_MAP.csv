@@ -1,0 +1,5 @@
+FROM_CHAR,TO_CHAR,NOTE
+ｱ,ア,half-width to full-width katakana
+ｶﾞ,ガ,voiced mark composed
+ﾊﾟ,パ,semi-voiced mark composed
+),）,parenthesis used in corporate abbreviations

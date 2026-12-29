@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Verification factory: find out who is not ready before the switch</title>
+<meta name="description" content="An interactive guide for software engineers: how to decide that a shared migration may go ahead, shown with fictional banks, working simulators, recorded failures and the development process behind it.">
+</head>
+<body>
+<a class="skip" href="#summary">Skip to the content</a>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+<strong>Verification factory</strong>
+<a href="./ja/" hreflang="ja" lang="ja" data-language="ja">日本語で読む</a>
+<ol>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#problem">1. The problem</a></li>
+<li><a href="#banking">2. Banking in plain words</a></li>
+<li><a href="#architecture">3. How it is built</a></li>
+<li><a href="#verigate">4. Rules as configuration</a></li>
+<li><a href="#cutover">5. Try the cutover risks</a></li>
+<li><a href="#results">6. What worked, what broke</a></li>
+<li><a href="#security">7. Security</a></li>
+<li><a href="#process">8. Development process</a></li>
+<li><a href="#abstraction">9. Abstract late</a></li>
+<li><a href="#scale">10. One person or many</a></li>
+<li><a href="#lessons">11. Lessons</a></li>
+<li><a href="#map">12. Map of the repository</a></li>
+<li><a href="#start">13. Start, limits, sources</a></li>
+</ol>
+</nav>
+<main>
+
+<section class="hero" id="summary">
+<p class="kicker">A guide for software engineers. No knowledge of banking needed.</p>
+<h1>Many teams must switch together. Which one is not ready?</h1>
+<p class="lead">This repository holds a test platform that answers the question with evidence instead of dates. It was built around a hard example: fictional banks that replace a payment system they share. The method also fits other migrations with the same constraints.</p>
+
+<h3>Executive summary</h3>
+<ul>
+<li><strong>The question.</strong> When many organisations move to a new system together, can you tell which one is not ready, without seeing its data?</li>
+<li><strong>The answer.</strong> Yes, in a test with two fictional banks and made-up data. Every bank runs the same tests in its own environment. Fixed rules judge the results, only a signed summary leaves the bank, and people approve the switch.</li>
+<li><strong>What broke.</strong> On 12 December 2026 a test run stopped early. All {{kpi.mandatory}} mandatory tests had passed, so the bank was shown as ready, and the approval went through. It was fixed the same day.</li>
+<li><strong>What you can reuse.</strong> A way to divide work between AI, rules and people. A small library, verigate, that takes your domain rules as configuration. And a record of how the project got there, including the wrong turns.</li>
+</ul>
+
+<ol class="flow">
+<li class="ai"><b>AI explores</b>It reads old code, suggests where to look and drafts explanations. Its word never counts as a result.</li>
+<li class="rule"><b>Rules judge</b>A separate program compares output with fixed rules. The same input always gives the same verdict.</li>
+<li class="people"><b>People decide</b>They set the limits, check the evidence, and approve, hold or reject the switch.</li>
+</ol>
+<p class="note">These three colours mean the same thing on the whole page.</p>
+
+<h3>The numbers, good and bad</h3>
+<div class="facts">
+<div class="good"><b>{{kpi.mutants_detected}} of {{kpi.mutants_total}}</b>planted faults found by the rules, with {{kpi.false_rejects}} false alarms. One author wrote both the faults and the rules. <a href="repo:docs/evidence/azure/EV-ORACLE.20261227.json">Record</a></div>
+<div class="good"><b>{{kpi.access_denied}} of {{kpi.access_denied}}</b>forbidden requests across a boundary refused on Azure. {{kpi.access_unclear}} more check, on Internet access, had no clear result. <a href="repo:docs/evidence/azure/EV-ACCESS-CLOUD.20261227.json">Record</a></div>
+<div class="bad"><b>{{kpi.holdout.ai}}% against {{kpi.holdout.random}}%</b>The AI agent found fewer new faults than random choice with the same number of tests. <a href="repo:docs/evidence/azure/EV-HOLDOUT.20261227.json">Record</a></div>
+<div class="bad"><b>3 of 4</b>complete rounds on Azure in December have the overall verdict “fail”. <a href="#rounds">Why</a></div>
+<div class="open"><b>0</b>real banks, real payments or outside users so far. Saved effort has not been measured.</div>
+</div>
+
+<h3>Choose your path</h3>
+<ul>
+<li><strong>Three minutes:</strong> this summary, then <a href="#problem">the problem</a>.</li>
+<li><strong>You run migrations:</strong> <a href="#cutover">try the cutover risks</a>, then <a href="#results">what broke</a>.</li>
+<li><strong>You build software:</strong> <a href="#process">the development process</a>, then <a href="#abstraction">why to abstract late</a>.</li>
+<li><strong>You want the files:</strong> <a href="#map">the map of the repository</a>.</li>
+</ul>
+</section>
+
+<section id="problem">
+<h2>1. The problem, before any solution</h2>
+<p>Imagine a group of regional banks that share one <a class="term" href="#g-gateway">payment gateway</a>. It connects them to the national payment network. The network moves to a new message format, so the gateway has to be replaced, and the banks switch in groups called <a class="term" href="#g-wave">waves</a>.</p>
+<p class="key">Today, readiness is judged by dates and reports, not by evidence that someone else can check.</p>
+<div class="scroll"><table>
+<thead><tr><th>Condition</th><th>Why it is dangerous</th></tr></thead>
+<tbody>
+<tr><th scope="row">One shared system</th><td>One failed switch can stop every bank at once.</td></tr>
+<tr><th scope="row">A fixed date</th><td>Someone outside the project sets it, so there is pressure to report “ready”.</td></tr>
+<tr><th scope="row">Experts are retiring</th><td>The rules of the old system are spread across code, settings and memories.</td></tr>
+<tr><th scope="row">Everyone tests differently</th><td>The results cannot be compared.</td></tr>
+<tr><th scope="row">Data cannot be collected</th><td>Banks may not hand over code, payments or detailed results.</td></tr>
+<tr><th scope="row">The way back is untested</th><td>A plan exists on paper, but nobody knows if it can carry the load.</td></tr>
+</tbody></table></div>
+<p>None of this is special to banks. Suppliers that move from files to an API, or customers that move to a new version of your service, can be in the same position.</p>
+
+<h3>Four requirements came before the design</h3>
+<p>Choose a requirement to see why it exists, how the design meets it and what is still open.</p>
+<div data-picker>
+<div class="picks"><a class="pick" href="#req-1">1. No power over production</a><a class="pick" href="#req-2">2. AI cannot change a verdict</a><a class="pick" href="#req-3">3. Details stay home</a><a class="pick" href="#req-4">4. People approve a fixed version</a></div>
+<div class="view" id="req-1"><h4>No power over production</h4>
+<p><strong>Why.</strong> A test system must never cause the incident that it should prevent.</p>
+<p><strong>In the design.</strong> There is no route, no credential and no button that acts on a real payment system. The platform records a decision. People carry it out elsewhere.</p>
+<p><strong>Still open.</strong> On Azure, one account played every role, so separate people have not been shown there.</p></div>
+<div class="view" id="req-2"><h4>AI cannot change a verdict</h4>
+<p><strong>Why.</strong> A model can sound certain and be wrong, and its answer can change from run to run. If AI could bend the verdict, the other three requirements would only protect a wrong answer.</p>
+<p><strong>In the design.</strong> A separate service, the <a class="term" href="#g-oracle">oracle</a>, judges with fixed rules. AI agents never see the expected answers. A test that did not finish is <a class="term" href="#g-unknown">Unknown</a>, never Ready.</p>
+<p><strong>Still open.</strong> Faults that nobody imagined, and rules that are wrong themselves.</p></div>
+<div class="view" id="req-3"><h4>Details stay with the participant</h4>
+<p><strong>Why.</strong> Payment data may not leave the bank or the country.</p>
+<p><strong>In the design.</strong> Each bank runs its own full copy. Only a signed <a class="term" href="#g-receipt">receipt</a> leaves: versions, counts, status and reasons.</p>
+<p><strong>Still open.</strong> Nobody has reviewed whether a customer could be identified from the summaries. Internet access was tested for one address and port only.</p></div>
+<div class="view" id="req-4"><h4>People approve a fixed version</h4>
+<p><strong>Why.</strong> Someone has to answer for the decision, and an approved document can outlive its facts.</p>
+<p><strong>In the design.</strong> Two members of the <a class="term" href="#g-cab">change board</a> approve a frozen copy of the evidence. If the evidence changes, they vote again.</p>
+<p><strong>Still open.</strong> Approval by two different people was tested locally, not on Azure.</p></div>
+</div>
+<p>One question divides the work: <strong>must the result be the same every time and stand up to an audit?</strong> If yes, a rule or a person owns it. If no, AI may help.</p>
+<p class="note">Sources: <a href="repo:docs/prd.md">PRD</a>, <a href="repo:docs/reuse.md#3-four-design-requirements">reuse guide, chapter 3</a>.</p>
+</section>
+
+<section id="banking">
+<h2>2. Banking in plain words</h2>
+<p>You need five ideas, not a course in finance. Follow one transfer.</p>
+<div data-picker>
+<div class="picks"><a class="pick" href="#pay-1">1. Request</a><a class="pick" href="#pay-2">2. Translate</a><a class="pick" href="#pay-3">3. Relay</a><a class="pick" href="#pay-4">4. Settle</a><a class="pick" href="#pay-5">5. Recognise</a></div>
+<div class="view" id="pay-1"><h4>A company asks its bank to pay an invoice</h4>
+<p>No money moves through a wire. The bank creates a <strong>message</strong>: pay this amount to that account, and here is a note that says which invoice it is for.</p>
+<p><strong>Think of it as</strong> a request with a payload.</p></div>
+<div class="view" id="pay-2"><h4>The gateway translates the message</h4>
+<p>The bank's old internal format and the network's format are different. The <a class="term" href="#g-gateway">gateway</a> converts one into the other, checks it, and makes sure that a repeated message does not pay twice.</p>
+<p><strong>Think of it as</strong> an adapter with validation and idempotency. This is the part that is being replaced.</p></div>
+<div class="view" id="pay-3"><h4>The payment network passes it on</h4>
+<p>The <a class="term" href="#g-rail">payment rail</a> checks the message, sends it to the other bank and returns a status: accepted or rejected.</p>
+<p><strong>Think of it as</strong> a shared message broker with strict contracts. “Accepted” is not yet “paid”.</p></div>
+<div class="view" id="pay-4"><h4>The banks settle, and it becomes final</h4>
+<p>The banks settle what they owe each other. From that point the payment is <a class="term" href="#g-finality">final</a>. A mistake can only be corrected with a new payment in the other direction.</p>
+<p><strong>Think of it as</strong> a commit without rollback. This is why “we can always go back” is wrong.</p></div>
+<div class="view" id="pay-5"><h4>The receiver matches the money to an invoice</h4>
+<p>The receiving company reads the note. If the note was cut on the way, the money arrives and nobody knows what it is for.</p>
+<p><strong>Think of it as</strong> a valid response with missing data. The format check passes, and the business still has a problem.</p></div>
+</div>
+
+<h3>The new format: ISO 20022</h3>
+<p><a class="term" href="#g-iso">ISO 20022</a> gives every field a name, a little like moving from fixed-width text to a typed schema. It can carry more information, but each field has a limit. In the message type used here, the main note field holds 140 characters, and the rest has to go into another field.</p>
+<pre><code>Old (sketch)   CT01 1910371 JPY 3270745 1668644 INVOICE 2026-1001 ...
+New (excerpt)  &lt;IntrBkSttlmAmt Ccy="JPY"&gt;1910371&lt;/IntrBkSttlmAmt&gt;
+               &lt;RmtInf&gt;&lt;Ustrd&gt;INVOICE 2026-1001 ...&lt;/Ustrd&gt;&lt;/RmtInf&gt;</code></pre>
+
+<h3>Glossary</h3>
+<p>Words with a dotted line show their meaning when you point at them or reach them with the Tab key.</p>
+<div data-filter="#glossary"><label for="glossary-search">Find a word</label> <input type="search" id="glossary-search"><p class="count" aria-live="polite"></p></div>
+<dl class="glossary" id="glossary" data-rows="div">
+<div id="g-gateway"><dt>Payment gateway</dt><dd>The adapter between a bank's own systems and the payment network. Here, several banks share one.</dd></div>
+<div id="g-rail"><dt>Payment rail</dt><dd>The shared network and rules that carry payments between banks.</dd></div>
+<div id="g-iso"><dt>ISO 20022</dt><dd>An international standard for financial messages. A transfer is a “pacs.008” message, and the status reply is a “pacs.002”.</dd></div>
+<div id="g-note"><dt>Remittance information</dt><dd>The note in a transfer that says what the money is for, such as an invoice number.</dd></div>
+<div id="g-truncation"><dt>Truncation</dt><dd>Text that is cut because the new field is shorter. The message stays valid, but its content is lost.</dd></div>
+<div id="g-finality"><dt>Finality</dt><dd>The moment after which a payment cannot be taken back. It works like a commit without rollback.</dd></div>
+<div id="g-cutover"><dt>Cutover</dt><dd>The moment when work moves from the old system to the new one.</dd></div>
+<div id="g-wave"><dt>Wave</dt><dd>A group of participants that switch together. All of them must be ready.</dd></div>
+<div id="g-rollback"><dt>Rollback</dt><dd>Going back to the old system. It is possible only before the point of no return.</dd></div>
+<div id="g-fallback"><dt>Fallback</dt><dd>Continuing the work in another way while the main path is down. It usually carries less load.</dd></div>
+<div id="g-forward"><dt>Fix forward</dt><dd>Staying on the new system, comparing records and repairing the differences.</dd></div>
+<div id="g-backlog"><dt>Backlog</dt><dd>Work that piled up during an outage and still has to be processed.</dd></div>
+<div id="g-cab"><dt>Change board (CAB)</dt><dd>The people who approve, hold or reject a change. CAB stands for change advisory board.</dd></div>
+<div id="g-accept"><dt>Acceptance of evidence</dt><dd>An auditor confirms that a report is accurate. An accurate report of a failed test can be accepted. It is still a failed test.</dd></div>
+<div id="g-oracle"><dt>Oracle</dt><dd>In testing, the part that knows whether a result is correct. It has nothing to do with the company.</dd></div>
+<div id="g-kit"><dt>Test kit</dt><dd>The signed set of tests and rules that every bank runs unchanged.</dd></div>
+<div id="g-profile"><dt>Bank profile</dt><dd>A settings file with what is special about one bank, such as the number of lines in a payment note.</dd></div>
+<div id="g-receipt"><dt>Receipt</dt><dd>The signed summary that leaves a bank. It holds versions, counts, status and reasons, but no payment.</dd></div>
+<div id="g-unknown"><dt>Unknown</dt><dd>Evidence is missing, old or unfinished. It is a state of its own, and it is never treated as ready.</dd></div>
+<div id="g-permit"><dt>SimPermit</dt><dd>A permit that says which failure may be rehearsed, how strongly and until when. It works in simulation only.</dd></div>
+</dl>
+</section>
+
+<section id="architecture">
+<h2>3. How it is built</h2>
+<p>You can take the asset in three layers. Start with the smallest one that answers your question.</p>
+<div class="scroll"><table>
+<thead><tr><th>Layer</th><th>What you get</th><th>What you need</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="repo:docs/reuse.md">Method</a></th><td>Four requirements, six design patterns, three checks for a pass count</td><td>Recorded output, and an owner for the rules</td></tr>
+<tr><th scope="row"><a href="repo:accelerator/README.md">verigate</a></th><td>A rule engine, generated boundary tests, readiness and approval logic</td><td>Python 3.13. No cloud and no AI</td></tr>
+<tr><th scope="row"><a href="repo:README.md">Azure reference implementation</a></th><td>One isolated environment for each bank, portals, signed summaries, approval, monitoring, drills</td><td>An Azure subscription and people for the roles</td></tr>
+</tbody></table></div>
+
+<h3>Interactive architecture</h3>
+<p>Choose a part to see its job, the reason for it and where it is in the repository.</p>
+<div data-picker>
+<div class="map">
+<div class="zone"><strong>Bank A (Bank B runs its own copy)</strong><div class="picks">
+<a class="pick people" href="#part-portal">Bank portal</a><a class="pick" href="#part-worker">Test worker</a><a class="pick ai" href="#part-agents">AI agents</a><a class="pick rule" href="#part-oracle">Oracle (judge)</a><a class="pick rule" href="#part-drills">Failure drills</a><a class="pick" href="#part-evidence">Evidence and signing</a></div></div>
+<div class="bridge"><b>→</b>Only the signed summary and, during a cutover, totals</div>
+<div class="zone"><strong>Alliance (shared)</strong><div class="picks">
+<a class="pick people" href="#part-alliance">Alliance portal</a><a class="pick rule" href="#part-monitor">Monitor</a></div></div>
+<div class="zone wide"><strong>Material and foundation</strong><div class="picks">
+<a class="pick rule" href="#part-verigate">verigate</a><a class="pick" href="#part-kit">Test kit</a><a class="pick" href="#part-profiles">Bank profiles</a><a class="pick" href="#part-infra">Azure infrastructure</a><a class="pick rule" href="#part-ci">Automated checks</a></div></div>
+</div>
+<div class="view" id="part-portal"><h4>Bank portal</h4><p>Bank staff start a test, review what the AI drafted, accept the evidence and send the summary. The person who starts a run cannot review it.</p><p><strong>Why:</strong> data cannot leave the bank, so the tests come to the bank.</p><p><strong>Where:</strong> <a href="repo:src/factory/web/bank_app.py">bank_app.py</a></p></div>
+<div class="view" id="part-worker"><h4>Test worker</h4><p>A job that runs the stages one by one and saves each stage in a database. If it is stopped, it continues: {{kpi.recovered}} of {{kpi.stopped}} interrupted runs did so in a test inside one job.</p><p><strong>Why:</strong> a run takes minutes and waits for people in the middle.</p><p><strong>Where:</strong> <a href="repo:src/factory/orchestrator.py">orchestrator.py</a>, <a href="repo:docs/adr/ADR-I02_sql-persisted-state-graph-and-role-agents.md">ADR-I02</a></p></div>
+<div class="view" id="part-agents"><h4>AI agents</h4><p>Five narrow roles: understand the old gateway, plan extra tests, plan extra drills, explain alerts, and draft the report. Each has a fixed list of tools and a budget. The whole system also works with AI switched off.</p><p><strong>Why:</strong> exploring benefits from variety. Judging does not.</p><p><strong>Where:</strong> <a href="repo:src/factory/agents">src/factory/agents</a>, <a href="repo:docs/agent-harness.md">agent guide</a></p></div>
+<div class="view" id="part-oracle"><h4>Oracle: the judge</h4><p>A small service in its own container with its own identity. It compares every output with {{kpi.rules}} rules. Checking the format is only {{kpi.format_rules}} of them.</p><p><strong>Why:</strong> whoever builds something should not grade it, and agents must not be able to read the answers.</p><p><strong>Where:</strong> <a href="repo:src/factory/oracle">src/factory/oracle</a>, <a href="repo:docs/adr/ADR-I04_isolate-oracle-image-identity-auth.md">ADR-I04</a></p></div>
+<div class="view" id="part-drills"><h4>Failure drills</h4><p>A simulator breaks one or both gateways and measures how fast the work resumes and how long the backlog takes to clear. <a href="#sim-drill">You can run it below</a>.</p><p><strong>Why:</strong> a way back that was never tried is only a document.</p><p><strong>Where:</strong> <a href="repo:src/factory/twin/resilience.py">resilience.py</a></p></div>
+<div class="view" id="part-evidence"><h4>Evidence and signing</h4><p>The records of a run are listed with their fingerprints and signed with the bank's key. An export check lets only permitted fields out.</p><p><strong>Why:</strong> others must be able to see that nothing was changed. A signature does not show that nothing is missing.</p><p><strong>Where:</strong> <a href="repo:src/factory/evidence.py">evidence.py</a>, <a href="repo:src/factory/federation/export_gate.py">export_gate.py</a></p></div>
+<div class="view" id="part-alliance"><h4>Alliance portal</h4><p>The change board sees each bank as Ready, NotReady or Unknown, with counts and reasons. If any bank is not Ready, the server refuses an approval.</p><p><strong>Why:</strong> one late bank is everybody's problem, but nobody may look inside it.</p><p><strong>Where:</strong> <a href="repo:src/factory/federation/service.py">service.py</a>, <a href="repo:docs/adr/ADR-E07_single-decision-authority.md">ADR-E07</a></p></div>
+<div class="view" id="part-monitor"><h4>Monitor</h4><p>During a simulated cutover, fixed rules watch the totals. An alert stops the wave and lists the options that are still possible. 95% of the alerts came within {{kpi.monitor_p95_s}} seconds on Azure SQL, at about a quarter of the target load.</p><p><strong>Why:</strong> an alert must not depend on how a model feels today.</p><p><strong>Where:</strong> <a href="repo:src/factory/monitor/engine.py">engine.py</a>, <a href="repo:docs/adr/ADR-I06_single-deterministic-monitor-batch-evaluation.md">ADR-I06</a></p></div>
+<div class="view" id="part-verigate"><h4>verigate</h4><p>The judging engine as a separate library. It knows nothing about banks. Domain rules come in as a data file. <a href="#verigate">Chapter 4</a> shows how.</p><p><strong>Why:</strong> the next migration has other rules, but the same way of judging.</p><p><strong>Where:</strong> <a href="repo:accelerator">accelerator/</a>, <a href="repo:docs/adr/ADR-I12_self-contained-accelerator-one-way-dependency.md">ADR-I12</a></p></div>
+<div class="view" id="part-kit"><h4>Test kit</h4><p>Each bank runs {{kpi.mandatory}} mandatory tests: 150 that all banks share and 50 for its own settings. The kit is generated, versioned and signed.</p><p><strong>Why:</strong> results can be compared only if everybody ran the same thing.</p><p><strong>Where:</strong> <a href="repo:kit">kit/</a>, <a href="repo:tools/gen_kit.py">gen_kit.py</a>, <a href="repo:docs/validation.md#12-where-the-verification-assets-come-from">where the tests come from</a></p></div>
+<div class="view" id="part-profiles"><h4>Bank profiles</h4><p>One settings file for each bank: line limits, character set, capacities, gateway version. A third bank needs only a new file.</p><p><strong>Why:</strong> the same output can be right for one bank and wrong for another.</p><p><strong>Where:</strong> <a href="repo:banks/bank-a/profile.json">bank-a</a>, <a href="repo:banks/bank-b/profile.json">bank-b</a></p></div>
+<div class="view" id="part-infra"><h4>Azure infrastructure</h4><p>Terraform creates a separate set of apps, databases, storage and keys for each bank, in one region, with private networking. Azure charged USD {{kpi.cost.26}} for 26 December 2026.</p><p><strong>Why:</strong> a boundary that the platform enforces is stronger than a rule in a document.</p><p><strong>Where:</strong> <a href="repo:infra/README.md">infra/</a>, <a href="repo:infra/DEPLOY.md">deployment guide</a></p></div>
+<div class="view" id="part-ci"><h4>Automated checks</h4><p>Tests, types, reproducible test data, document links and security scans run on every change, without AI. This page is checked in the same way.</p><p><strong>Why:</strong> AI wrote much of the code, so its work needs a judge that it cannot persuade.</p><p><strong>Where:</strong> <a href="repo:.github/workflows/ci.yml">ci.yml</a>, <a href="repo:tests">tests/</a>, <a href="repo:CONTRIBUTING.md">CONTRIBUTING</a></p></div>
+</div>
+
+<h3>One run, from start to decision</h3>
+<ol class="steps">
+<li><strong>Start.</strong> A bank operator chooses a version of the new gateway.</li>
+<li><strong>Understand.</strong> An agent describes the old gateway with line references. The run stops until an expert confirms the description.</li>
+<li><strong>Test.</strong> The mandatory tests run, then a fixed list of extra tests and, if switched on, tests chosen by an agent. After that, failures are rehearsed.</li>
+<li><strong>Judge.</strong> The oracle gives each result a verdict. A run ends as Passed, Failed or Incomplete.</li>
+<li><strong>Share.</strong> An auditor in the bank accepts the report as accurate. The signed summary goes to the alliance.</li>
+<li><strong>Decide.</strong> The board approves, holds or rejects a frozen copy. Nothing switches automatically.</li>
+</ol>
+<figure><img src="{{asset:docs/images/ui-wave-not-ready.png}}" width="1200" loading="lazy" alt="The board's page. Bank-A is ready with 200 of 200 mandatory tests passed. Bank-B is not ready, because 180 passed and 20 failed. A box says that the wave cannot be approved yet.">
+<figcaption>What the change board sees, from a local run with made-up data: a status and a reason, and no payment.</figcaption></figure>
+<details><summary>The full deployment on Azure</summary>
+<figure><img src="{{asset:docs/images/01-overview.drawio.svg}}" loading="lazy" alt="The full deployment in Azure Japan East: two identical bank environments, the shared environment, private networking, evaluation jobs, AI services, container registry, monitoring and Azure Policy, with deployment from GitHub. The production payment system is outside, and there is no connection to it.">
+<figcaption>Generated from code. The other diagrams: <a href="repo:docs/images/02-bank-stamp.drawio.svg">one bank</a>, <a href="repo:docs/images/03-federation.drawio.svg">alliance</a>, <a href="repo:docs/images/04-network-security.drawio.svg">network</a>, <a href="repo:docs/images/05-identity-access.drawio.svg">identities</a>, <a href="repo:docs/images/08-flow-verification-run.drawio.svg">run</a>, <a href="repo:docs/images/10-flow-cab-approval.drawio.svg">approval</a>, <a href="repo:docs/images/11-flow-wave-monitoring.drawio.svg">monitoring</a>. The <a href="repo:docs/README.md#diagrams">documentation index</a> lists all fourteen.</figcaption></figure></details>
+</section>
+
+<section id="verigate">
+<h2>4. Domain knowledge goes in as configuration</h2>
+<p>The judging engine contains no banking code. Knowledge from experts is written down as data and passed in.</p>
+<ol class="chain">
+<li class="unk"><b>Rule pack</b>What “correct” means in this domain</li>
+<li class="unk"><b>Settings</b>What is different for this participant</li>
+<li class="unk"><b>Recorded output</b>What the new system produced</li>
+<li class="ok"><b>Verdict</b>Pass, fail or unfinished, with the rule and the field</li>
+</ol>
+<div class="scroll"><table>
+<thead><tr><th>What an expert says</th><th>What it becomes</th><th>Where it lives</th></tr></thead>
+<tbody>
+<tr><th scope="row">“The note must arrive whole.”</th><td>Rule <code>MAP-RMT-01</code>: both note fields together reproduce the full text</td><td><a href="repo:accelerator/packs/payments_iso20022/pack.json">Rule pack</a></td></tr>
+<tr><th scope="row">“The same payment sent again must not be paid twice.”</th><td>Rule <code>RPL-01</code>: an identical resend never settles twice</td><td><a href="repo:accelerator/packs/payments_iso20022/pack.json">Rule pack</a></td></tr>
+<tr><th scope="row">“An amount of zero must be rejected.”</th><td>An expected rejection with code <code>AM12</code>, shown below</td><td><a href="repo:accelerator/packs/payments_iso20022/pack.json">Rule pack</a></td></tr>
+<tr><th scope="row">“Our customers may write six lines.”</th><td><code>"remittance_max_lines": 6</code></td><td><a href="repo:banks/bank-b/profile.json">Bank profile</a></td></tr>
+<tr><th scope="row">“Stop if more than 1% is rejected.”</th><td>Rule <code>MON-REJ-01</code> with a threshold and a time window</td><td><a href="repo:kit/rules/monitor-rules.json">Monitoring rules</a></td></tr>
+</tbody></table></div>
+<pre><code>{ "code": "AM12",
+  "when": { "fn": "le", "args": [ { "input": "amount_minor" }, 0 ] } }</code></pre>
+<p>A pack holds data and small expressions, never code. From the same file, verigate also generates tests at every input limit, and lists what an AI agent may try.</p>
+
+<h3>One engine, three domains</h3>
+<div class="scroll"><table>
+<thead><tr><th>Pack</th><th>Migration</th><th>Participant</th><th>A fault that looks valid</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="repo:accelerator/packs/payments_iso20022/pack.json">payments_iso20022</a></th><td>Old payment format to XML</td><td>Bank</td><td>A payment note is cut</td></tr>
+<tr><th scope="row"><a href="repo:accelerator/packs/orders_edi/pack.json">orders_edi</a></th><td>Order files to a JSON API</td><td>Seller</td><td>A postal code loses its leading zero</td></tr>
+<tr><th scope="row"><a href="repo:accelerator/packs/api_v2/pack.json">api_v2</a></th><td>Customer API v1 to v2</td><td>Tenant</td><td>A long name is cut</td></tr>
+</tbody></table></div>
+<p class="note"><strong>Limits.</strong> The same author wrote all three packs. The banking example covers the conversion of transfers and status replies, not accounts, lending or other bank business. The portals and simulators on Azure were written for payments and need changes for another domain (<a href="repo:docs/reuse.md#4-choose-the-layer-that-you-need">list</a>).</p>
+
+<div class="sim" id="sim-settings">
+<h4>Try it: same output, two verdicts</h4>
+<p>A customer API returned 12 responses for a tenant that wants the family name first. The responses do not change. Only the settings of the judge do.</p>
+<div class="controls"><fieldset><legend>Judge with</legend><label><input type="radio" name="set" value="own" checked> the tenant's own settings</label><label><input type="radio" name="set" value="default"> the default settings</label></fieldset></div>
+<div class="out" id="out-settings" aria-live="polite"><noscript>With the tenant's own settings, {{settings.own}} of {{settings.total}} pass. With the default settings, {{settings.default}} pass.</noscript></div>
+</div>
+<p><strong>What this shows.</strong> A test can be wrong while the system is right. A team that “fixed” the API here would break it. So every report has to name the settings it used.</p>
+<p class="note">More: <a href="repo:accelerator/docs/configuration.md">configuration guide</a>, <a href="repo:accelerator/docs/authoring.md">how to write a pack</a>, <a href="repo:docs/adr/ADR-I11_declarative-oracle-and-domain-packs.md">ADR-I11</a>.</p>
+</section>
+
+<section id="cutover">
+<h2>5. Try the cutover risks yourself</h2>
+<h3>It has happened</h3>
+<p>In October 2023, 14 Japanese banks replaced the shared devices that connect them to the national transfer system. On the next working day, transfers stopped at ten financial institutions. Recovery took about 43 hours. The operator's report names causes that any engineer will recognise:</p>
+<div class="scroll"><table>
+<thead><tr><th>What the report says</th><th>What this project tests because of it</th></tr></thead>
+<tbody>
+<tr><th scope="row">A system change broke start-up files, including tables that nobody had meant to change</th><td>The list of affected parts must include shared parts that do not change</td></tr>
+<tr><th scope="row">Only banks that used one particular function stopped at first</th><td>Every bank is tested with its own settings</td></tr>
+<tr><th scope="row">Nobody had trained for a failure of both sites at once</th><td>A failure of both sides is a mandatory drill</td></tr>
+<tr><th scope="row">The other ways to send could not carry everything</th><td>Drills measure capacity and backlog, not only the restart</td></tr>
+</tbody></table></div>
+<p class="note">Sources: <a href="https://www.zengin-net.jp/announcement/pdf/announcement_20231201.pdf">operator's report (Japanese, PDF)</a>, <a href="repo:docs/research/payment-rail-cases.md#d1-zengin-shared-connection-upgrade-complete-outage-and-layered-renewal">case D1 in the research</a>. This does not claim that the project would have prevented the outage.</p>
+
+<h3>Four small experiments</h3>
+<p>The results come from the code of this repository. They were calculated in advance for every setting that you can choose.</p>
+
+<div class="sim" id="sim-cut">
+<h4>Experiment 1: a valid message that lost its content</h4>
+<p>Change the length of the payment note, and compare two versions of Bank B's new gateway.</p>
+<div class="controls"><fieldset><legend>Gateway version</legend><label><input type="radio" name="cut" value="gw-b-1.3" checked> 1.3 (faulty)</label><label><input type="radio" name="cut" value="gw-b-1.4"> 1.4 (repaired)</label></fieldset>
+<div><label class="head" for="cut-length">Length of the note: <output id="cut-length-out" for="cut-length"></output></label><input type="range" id="cut-length" min="1" max="{{truncation.max}}" value="174"></div></div>
+<div class="out" id="out-cut" aria-live="polite"><noscript>Version 1.3 keeps 140 of 174 characters. Version 1.4 keeps all of them.</noscript></div>
+</div>
+<p><strong>What this shows.</strong> The format check passes either way. In the mandatory tests of Bank B, {{kpi.bank_b_failed}} of {{kpi.mandatory}} payments lost part of the note like this. A rule about content found them, not the format check and not AI.</p>
+
+<div class="sim" id="sim-drill">
+<h4>Experiment 2: the outage is over, but the work is not</h4>
+<p>Break the gateway during 60 seconds of traffic. The line shows how many payments are waiting.</p>
+<div class="controls"><fieldset><legend>Bank</legend><label><input type="radio" name="bank" value="bank-a"> Bank A (fallback: {{drills.banks.bank-a.fallback_tps}} per second)</label><label><input type="radio" name="bank" value="bank-b" checked> Bank B ({{drills.banks.bank-b.fallback_tps}} per second)</label></fieldset>
+<fieldset><legend>Failure</legend><label><input type="radio" name="drill" value="single_node"> one side fails</label><label><input type="radio" name="drill" value="dual_common_cause"> both sides fail</label><label><input type="radio" name="drill" value="capacity_after_recovery"> short stop, then full load</label><label><input type="radio" name="drill" value="surge_during_fallback" checked> both fail while traffic rises</label></fieldset>
+<div><label class="head" for="drill-load">Traffic: <output id="drill-load-out" for="drill-load"></output></label><input type="range" id="drill-load" min="1" max="2" step="0.1" value="1.5"></div></div>
+<div class="out" id="out-drill" aria-live="polite"><noscript>With 1.5 times the traffic, Bank B restarts after 50 seconds but needs 68.1 seconds to clear the backlog. The limit is 60 seconds.</noscript></div>
+</div>
+<p><strong>What this shows.</strong> Bank B passes every mandatory drill. In this model it also copes with up to {{kpi.surge_limit}} times the traffic, and then the fallback is too slow. “We were back in 50 seconds” would hide that. This is a simple model, not the recovery time of a real bank.</p>
+
+<div class="sim" id="sim-ready">
+<h4>Experiment 3: is this bank ready?</h4>
+<p>Change one piece of evidence at a time. Then replay what happened on 12 December.</p>
+<p class="picks"><button type="button" data-ready="ppppyf">Everything complete</button><button type="button" data-ready="fpppyf">Faulty gateway</button><button type="button" data-ready="puppyo">12 December, before the fix</button><button type="button" data-ready="puppyf">12 December, after the fix</button></p>
+<div class="controls">
+<fieldset><legend>Mandatory tests</legend><label><input type="radio" name="rt" value="p" checked> all passed</label><label><input type="radio" name="rt" value="f"> some failed</label><label><input type="radio" name="rt" value="u"> no clear result</label></fieldset>
+<fieldset><legend>The run itself</legend><label><input type="radio" name="rr" value="p"> finished</label><label><input type="radio" name="rr" value="u" checked> stopped early</label></fieldset>
+<fieldset><legend>Failure drill</legend><label><input type="radio" name="rd" value="p" checked> passed</label><label><input type="radio" name="rd" value="f"> failed</label><label><input type="radio" name="rd" value="m"> not done</label></fieldset>
+<fieldset><legend>Auditor</legend><label><input type="radio" name="rv" value="p" checked> accepted</label><label><input type="radio" name="rv" value="f"> returned</label><label><input type="radio" name="rv" value="m"> not yet</label></fieldset>
+<fieldset><legend>Age of the evidence</legend><label><input type="radio" name="rf" value="y" checked> within 48 hours</label><label><input type="radio" name="rf" value="s"> too old</label></fieldset>
+<fieldset><legend>Does the judge ask whether the run finished?</legend><label><input type="radio" name="rq" value="o" checked> no (first design)</label><label><input type="radio" name="rq" value="f"> yes (now)</label></fieldset>
+</div>
+<div class="out" id="out-ready" aria-live="polite"><noscript>If the judge does not ask whether the run finished, a bank whose run stopped early is Ready. If it asks, the bank is Unknown.</noscript></div>
+</div>
+<p><strong>What this shows.</strong> A rule can notice missing evidence only if someone has told it to require that evidence.</p>
+
+<div class="sim" id="sim-monitor">
+<h4>Experiment 4: something goes wrong during the switch</h4>
+<p>Move the time past the point of no return, and watch the options change. In this demonstration that point is 60 seconds after the start.</p>
+<div class="controls"><fieldset><legend>What the monitor sees</legend><label><input type="radio" name="mon" value="MON-REJ-01" checked> too many rejections</label><label><input type="radio" name="mon" value="MON-INT-01"> lost or duplicate payments</label><label><input type="radio" name="mon" value="MON-FRESH-01"> no data arrives</label><label><input type="radio" name="mon" value="MON-CRIT-01"> the stop criteria were changed</label></fieldset>
+<div><label class="head" for="mon-time">Time since the start: <output id="mon-time-out" for="mon-time"></output></label><input type="range" id="mon-time" min="0" max="120" step="5" value="30"></div></div>
+<div class="out" id="out-monitor" aria-live="polite"><noscript>Before the point of no return, the board can go back to the old gateway. After it, only repair is possible.</noscript></div>
+</div>
+<p><strong>What this shows.</strong> “We can always roll back” is true only for a while. Once payments are <a class="term" href="#g-finality">final</a>, you compare records and <a class="term" href="#g-forward">fix forward</a>. And silence is not good news: no data means Unknown.</p>
+
+<h3>When to stop, when to go back</h3>
+<ul>
+<li><strong>Stop</strong> whenever a rule fires or evidence is missing. Stopping is cheap and can be undone.</li>
+<li><strong>Go back</strong> only if the cause is in the new path, the point of no return has not passed, and a drill has shown that the old path can carry the load.</li>
+<li><strong>Otherwise, fix forward.</strong> Compare both sides by business ID, count and amount. A timeout does not prove that a payment was rejected.</li>
+</ul>
+<p class="note">This is the proposal in the <a href="repo:docs/design.md#42-stop-hold-roll-back-or-fix-forward">design guide, section 4.2</a>. The thresholds are for demonstration, not for production.</p>
+</section>
+
+<section id="results">
+<h2>6. What worked, and what broke</h2>
+<h3>An “unknown” became a “yes”</h3>
+<div data-picker>
+<div class="picks"><a class="pick" href="#lost-before">First run, 12 December</a><a class="pick" href="#lost-after">After the fix, same day</a></div>
+<div class="view" id="lost-before"><h4>The status got lost between two correct parts</h4>
+<ol class="chain"><li class="unk"><b>Run</b>did not finish</li><li class="ng"><b>Signed summary</b>did not say so</li><li class="ng"><b>Bank</b>shown as Ready</li><li class="ng"><b>Approval</b>accepted</li></ol>
+<p>The rule “missing evidence is Unknown” existed, and it had passed its own tests. But the summary did not contain the outcome of the run, so the rule saw nothing missing. The signature was valid too. It proves that nothing was changed, not that nothing is missing.</p></div>
+<div class="view" id="lost-after"><h4>The summary has to carry the outcome</h4>
+<ol class="chain"><li class="unk"><b>Run</b>did not finish</li><li class="ok"><b>Signed summary</b>said so</li><li class="ok"><b>Bank</b>shown as Unknown</li><li class="ok"><b>Approval</b>refused</li></ol>
+<p>The outcome of the run is now a required part of the summary. In two later rounds a run stopped early again, and the server refused both times.</p></div>
+</div>
+<p><strong>One gap is still open.</strong> The agent that looks for more tests can end without a final report, and the system still counts that as finished. You also have to define what “finished” means.</p>
+
+<h3 id="rounds">All four rounds of December</h3>
+<div class="scroll"><table>
+<thead><tr><th>Round</th><th>Bank A</th><th>Bank B, repaired</th><th>Readiness</th><th>Approval</th><th>Verdict of the record</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="repo:docs/evidence/azure/EV-CLOUD-E2E-FIRST.20261212.json">12 December, first</a></th><td>{{rounds.0.bank_a}}</td><td>{{rounds.0.bank_b}}</td><td>{{rounds.0.readiness}}</td><td><strong>Accepted by mistake</strong></td><td>{{rounds.0.verdict}}</td></tr>
+<tr><th scope="row"><a href="repo:docs/evidence/azure/EV-CLOUD-E2E.20261212.json">12 December, after the fix</a></th><td>{{rounds.1.bank_a}}</td><td>{{rounds.1.bank_b}}</td><td>{{rounds.1.readiness}}</td><td>Refused, correctly</td><td>{{rounds.1.verdict}}</td></tr>
+<tr><th scope="row"><a href="repo:docs/evidence/azure/EV-CLOUD-E2E.20261225.json">25 December</a></th><td>{{rounds.2.bank_a}}</td><td>{{rounds.2.bank_b}}</td><td>{{rounds.2.readiness}}</td><td>Accepted, correctly</td><td>{{rounds.2.verdict}}</td></tr>
+<tr><th scope="row"><a href="repo:docs/evidence/azure/EV-CLOUD-E2E.20261227.json">27 December</a></th><td>{{rounds.3.bank_a}}</td><td>{{rounds.3.bank_b}}</td><td>{{rounds.3.readiness}}</td><td>Refused, correctly</td><td>{{rounds.3.verdict}}</td></tr>
+</tbody></table></div>
+<p>After the fix, “fail” does not mean that the protection failed. The test script expected every run to finish, and one did not. Two facts are both true: the safeguard worked, and runs with AI did not finish reliably.</p>
+
+<h3>Three reasons why a pass count can mislead</h3>
+<div class="scroll"><table>
+<thead><tr><th>What is wrong</th><th>Do more tests help?</th><th>How to find out</th></tr></thead>
+<tbody>
+<tr><th scope="row">The expected value is wrong</th><td>No</td><td>Judge the same output with the right settings and with the wrong ones</td></tr>
+<tr><th scope="row">An important case is missing</th><td>Yes, up to a point</td><td>Test every input limit and its neighbours, first on a version that you trust</td></tr>
+<tr><th scope="row">The run did not finish</th><td>No</td><td>Stop a run early, and follow it until the server refuses the approval</td></tr>
+</tbody></table></div>
+<p>More tests are not always the answer, even in the second row. A tool put {{kpi.faults}} small faults into a correct program, one at a time. The mandatory tests missed {{kpi.faults_missed_mandatory}}, and all tests together still missed {{kpi.faults_missed_all}}. Only four of those needed another test. Thirteen first needed someone to decide what is correct. The <a href="repo:accelerator/docs/white-paper.md">white paper</a> explains the method.</p>
+
+<h3>Has AI earned its place as a tester? Not yet</h3>
+<p>On 20 new faults, each method got the same number of extra tests. The bars show how often it found the fault.</p>
+<div class="bars">
+<span>AI agent</span><div class="is-ai" style="--v:{{kpi.holdout.ai}}"><i></i>{{kpi.holdout.ai}}%</div>
+<span>Generated from the limits</span><div style="--v:{{kpi.holdout.derived}}"><i></i>{{kpi.holdout.derived}}%</div>
+<span>Random choice</span><div style="--v:{{kpi.holdout.random}}"><i></i>{{kpi.holdout.random}}%</div>
+</div>
+<p>An earlier comparison looked better: a fixed list plus the agent found the hidden fault in {{kpi.hybrid.nov}} of 20 runs. The next two rounds gave {{kpi.hybrid.dec12}} and {{kpi.hybrid.dec27}}. So the agent is optional, and a pass must not depend on it. This was one small model with one set of instructions. The values for generated tests and random choice are calculated probabilities, not runs.</p>
+</section>
+
+<section id="security">
+<h2>7. Security: what could go wrong on purpose</h2>
+<p>The threat model starts from one idea: <strong>a limit written in a prompt is not a limit.</strong> Whatever protects the system is code, an identity or a network rule outside the model.</p>
+<ul>
+<li><strong>What is protected:</strong> payment data, the expected answers, the signing keys, the verdicts and the record of the decision.</li>
+<li><strong>Where the boundaries are:</strong> between banks, between agents and the judge, between applications and people, and between everything here and production.</li>
+<li><strong>What a signature proves:</strong> who sent something and that it was not changed. It does not prove that it is correct, complete or accepted.</li>
+</ul>
+<div data-filter="#threats"><div class="picks"><button type="button" class="chip" data-group="" aria-pressed="true">All</button><button type="button" class="chip" data-group="1" aria-pressed="false">AI behaviour</button><button type="button" class="chip" data-group="2" aria-pressed="false">Forgery and identities</button><button type="button" class="chip" data-group="3" aria-pressed="false">Answers and records</button><button type="button" class="chip" data-group="4" aria-pressed="false">Availability and supply chain</button><button type="button" class="chip" data-group="5" aria-pressed="false">Headers and lost status</button></div>
+<label for="threat-search">Search the threats</label> <input type="search" id="threat-search"><p class="count" aria-live="polite"></p></div>
+<div class="limited" tabindex="0"><table id="threats" data-rows="tbody tr">
+<thead><tr><th>Threat</th><th>What could happen</th><th>What remains</th></tr></thead>
+<tbody>
+{{threats}}
+</tbody></table></div>
+<p class="note">A1 to A5 are the five AI roles: understanding, extra tests, drills, alerts and the report. Generated from the <a href="repo:docs/threat-model.md">threat model</a>, which also lists the controls and tests. Nobody from outside has attacked the system, and a hostile administrator was not tested.</p>
+</section>
+
+<section id="process">
+<h2>8. The development process, read backwards from the files</h2>
+<p>The repository records not only the result but also how it came about. This chapter reconstructs the process from the dates and texts of the PRD, the decision records, the research and the evidence. The names of the steps were added afterwards.</p>
+<div class="ring" data-picker>
+<div class="picks"><a class="pick" href="#loop-1">1. Frame the problem</a><a class="pick" href="#loop-2">2. Learn the domain</a><a class="pick" href="#loop-3">3. Study earlier cases</a><a class="pick" href="#loop-4">4. Build a spike</a><a class="pick" href="#loop-5">5. Measure</a><a class="pick" href="#loop-6">6. Feed back</a></div>
+<div class="view" id="loop-1"><h4>Frame the problem and fix the pass lines</h4>
+<p><strong>Good practice.</strong> Understand the users, the constraints and the problem before you commit to building a service. Turn a given solution back into a problem. (<a href="https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works">GOV.UK, discovery phase</a>)</p>
+<p><strong>In this project.</strong> The <a href="repo:docs/prd.md">PRD</a> states the scope, user stories, acceptance criteria and thresholds. It also says what is out of scope, such as moving real money.</p>
+<p><strong>What it changed.</strong> The first monitor needed 26.7 seconds for 95% of its alerts. The target was five. The target stayed, and the design changed.</p></div>
+<div class="view" id="loop-2"><h4>Learn the domain, and agree on its words</h4>
+<p><strong>Good practice.</strong> Build one precise language that experts and developers share, and let it grow with your understanding. (<a href="https://martinfowler.com/bliki/UbiquitousLanguage.html">Fowler on Evans, ubiquitous language</a>)</p>
+<p><strong>In this project.</strong> Terms became <a href="repo:docs/prd.md">definitions in the PRD</a>, then rules with IDs in the <a href="repo:accelerator/packs/payments_iso20022/pack.json">rule pack</a>. An invented <a href="repo:synthetic/legacy-gateway">old gateway</a> stands in for the real code that may not be used.</p>
+<p><strong>What it changed.</strong> “Completed”, “passed”, “accepted” and “ready” became four different states. Losing one of them on the way later caused the main incident.</p></div>
+<div class="view" id="loop-3"><h4>Study what already exists</h4>
+<p><strong>Good practice.</strong> Record the options that you ruled out and the trade-offs, not only the choice. (<a href="https://learn.microsoft.com/azure/well-architected/architect-role/architecture-decision-record">Azure Well-Architected, decision records</a>)</p>
+<p><strong>In this project.</strong> <a href="repo:docs/research/payment-rail-cases.md">{{kpi.cases}} public cases</a> of payment systems were studied, five <a href="repo:docs/research/implementation-approach-comparison.md">ways to build it</a> were compared, and <a href="repo:docs/research/README.md">eight research notes</a> check product claims against primary sources.</p>
+<p><strong>What it changed.</strong> Real outages turned into mandatory tests: both sides failing at once, and messages that are valid but have lost data.</p></div>
+<div class="view" id="loop-4"><h4>Build a spike: a small experiment that answers a question</h4>
+<p><strong>Good practice.</strong> A spike exists to find facts, not to deliver a feature. Make it repeatable, and keep the evidence. (<a href="https://microsoft.github.io/code-with-engineering-playbook/design/design-reviews/recipes/technical-spike/">Microsoft engineering playbook, technical spike</a>)</p>
+<p><strong>In this project.</strong> A first thin version with two fictional banks ran on Azure on 2 November 2026, four days after the first PRD.</p>
+<p><strong>What it changed.</strong> <a href="repo:docs/reuse.md#82-problems-found-only-in-the-cloud">Seven kinds of problems</a> appeared only in the cloud, such as closed network paths, sign-in consent and a different SQL dialect. No local test had shown them.</p></div>
+<div class="view" id="loop-5"><h4>Measure in small steps, and keep the failures</h4>
+<p><strong>Good practice.</strong> Small batches give faster feedback and let you correct assumptions. DORA reports that this matters even more when AI helps to write the code. (<a href="https://dora.dev/capabilities/working-in-small-batches/">DORA, working in small batches</a>)</p>
+<p><strong>In this project.</strong> Every claim points to a <a href="repo:docs/evidence/README.md">dated record</a> with its conditions. Old records are never edited, and failed rounds stay visible.</p>
+<p><strong>What it changed.</strong> The complete run exposed a gap that every single test had missed. A fair comparison ended the belief that AI finds more.</p></div>
+<div class="view" id="loop-6"><h4>Feed the result back into the requirements and decisions</h4>
+<p><strong>Good practice.</strong> When a decision changes, keep the history and say what replaced it. (<a href="https://learn.microsoft.com/azure/well-architected/architect-role/architecture-decision-record">Azure Well-Architected, decision records</a>)</p>
+<p><strong>In this project.</strong> <a href="repo:docs/adr/README.md">{{kpi.adrs}} decision records</a> state what would reopen each decision. Some are marked as rejected, optional or due for reassessment.</p>
+<p><strong>What it changed.</strong> The PRD moved from version 0.2 to 0.7. A claim that every model had passed its safety checks was withdrawn, because two of the checks could never fail.</p></div>
+</div>
+
+<h3>Who did what</h3>
+<div class="scroll"><table>
+<thead><tr><th>Step</th><th>Who</th><th>Result</th></tr></thead>
+<tbody>
+<tr><th scope="row">Define</th><td>A person. AI suggested some of the user stories</td><td>Problem, scope, pass lines</td></tr>
+<tr><th scope="row">Decide</th><td>A person, with drafts by AI</td><td>Decision records with rejected options</td></tr>
+<tr><th scope="row">Build</th><td>AI (GitHub Copilot), from the acceptance criteria</td><td>Code, tests, Terraform, documents</td></tr>
+<tr><th scope="row">Check</th><td>Automation without AI</td><td>Go on, or back to “Build”</td></tr>
+<tr><th scope="row">Learn</th><td>A person</td><td>A changed design, a corrected claim or a new check</td></tr>
+</tbody></table></div>
+<p>The process uses the same idea as the product: AI creates, fixed checks judge, a person decides. Nobody recorded the hours, so this is no proof that AI made the project faster.</p>
+
+<h3>Timeline</h3>
+<ul class="timeline">
+<li><b>27–29 October 2026</b>Research on public cases, then the first PRD.</li>
+<li><b>2 November</b>First deployment on Azure: about 8,200 lines of Python and 68 tests.</li>
+<li><b>6–7 November</b>Actions reserved for people, limits for agents, and the threat model.</li>
+<li><b>24–25 November</b>The judge's rules become data, and verigate is separated.</li>
+<li><b>12 December</b>An unfinished test is approved. Fixed and run again on the same day.</li>
+<li><b>25–27 December</b>More complete runs, load, cost and the fair comparison that AI lost.</li>
+</ul>
+</section>
+
+<section id="abstraction">
+<h2>9. Abstract late: make it work once, then make it general</h2>
+<p>verigate looks as if it had been planned as a general library. It was not. It was taken out of a working special case, after that case had shown which parts really repeat.</p>
+<p class="key">An abstraction that comes too early is a guess about a future that you have not seen.</p>
+<div data-picker>
+<div class="picks"><a class="pick" href="#abs-1">1. One concrete case</a><a class="pick" href="#abs-2">2. Notice what hurts</a><a class="pick" href="#abs-3">3. Extract with a net</a><a class="pick" href="#abs-4">4. Try other domains</a><a class="pick" href="#abs-5">5. Cut it loose</a></div>
+<div class="view" id="abs-1"><h4>Solve one concrete case with plain code</h4><p>The first judge was 387 lines of handwritten Python for one message type, one old format and two banks. The rules in the kit were only text for people.</p><p><strong>Why this was right:</strong> it ran on Azure within days, and it showed what a judge needs.</p></div>
+<div class="view" id="abs-2"><h4>Wait until the pain is concrete</h4><p>Even a third bank would have needed new code. And one person had written the faults, the rules and the answers as code, so nobody else could review them easily.</p><p><strong>The signal:</strong> a change that you expect often costs too much. Not: “we might need this one day”.</p></div>
+<div class="view" id="abs-3"><h4>Change the inside, and keep the behaviour</h4><p>The rules moved into a data file, and the handwritten judge became a 43-line adapter. Before the change, {{kpi.parity}} verdicts of the old judge were frozen. The new one had to reproduce every one of them.</p><p><strong>The net:</strong> without that comparison, a refactoring of the judge could have changed what “correct” means. (<a href="repo:docs/adr/ADR-I11_declarative-oracle-and-domain-packs.md">ADR-I11</a>)</p></div>
+<div class="view" id="abs-4"><h4>Test the abstraction on cases that it was not made for</h4><p>Orders came first and needed no change to the engine. The customer API then exposed one key that was still fixed in the code. It became a parameter.</p><p><strong>Why it matters:</strong> one example cannot show which parts are general. The second and third can. (<a href="repo:accelerator/evidence/VG-PORTABILITY.json">record</a>)</p></div>
+<div class="view" id="abs-5"><h4>Make it independent, and prove it on every change</h4><p>verigate may not know about the banks, but the banks' system may use verigate. The checks copy the folder to an empty place and run it alone.</p><p><strong>Why:</strong> a boundary that is only described drifts back. (<a href="repo:docs/adr/ADR-I12_self-contained-accelerator-one-way-dependency.md">ADR-I12</a>)</p></div>
+</div>
+
+<h3>What was not made general, on purpose</h3>
+<ul>
+<li>The portals, roles and simulators still speak about banks. Nobody has needed them in another domain yet.</li>
+<li>Products such as a second monitor or an API gateway stay optional, until a measurement shows the need.</li>
+<li>Settings for each bank existed from the start. That was not a guess: the scope had two banks with different rules.</li>
+</ul>
+
+<h3>Why this fits work with AI</h3>
+<p>Two well-known texts make the case. Sandi Metz writes that <a href="https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction">duplication is far cheaper than the wrong abstraction</a>. Martin Fowler explains <a href="https://martinfowler.com/bliki/Yagni.html">what it costs to build for needs that you only presume</a>.</p>
+<p>AI makes a second, concrete version cheaper to build. So you can afford to wait for concrete examples before you generalise. It also makes it easy to produce too many layers, options and documents. The limit is no longer typing. It is what people can still understand and check. This is an interpretation, not a measurement.</p>
+</section>
+
+<section id="scale">
+<h2>10. One person here, many teams in reality</h2>
+<p>This was a project of one person who wanted to learn fast. That made short cycles possible, and it left out most of what makes large projects hard. Do not copy those gaps.</p>
+<div class="scroll"><table>
+<thead><tr><th>Topic</th><th>In this project</th><th>In a larger programme</th></tr></thead>
+<tbody>
+<tr><th scope="row">Review</th><td>Automated checks and one person</td><td>Review by a colleague, recorded in the development platform, plus automation. DORA finds that this works better than heavy outside approval for software changes. (<a href="https://dora.dev/capabilities/streamlining-change-approval/">DORA</a>)</td></tr>
+<tr><th scope="row">Separate roles</th><td>One account held every role on Azure</td><td>Different people start, review and approve. An irreversible switch that affects many organisations still needs a joint decision</td></tr>
+<tr><th scope="row">Rules</th><td>The author wrote the rules, the faults and the answers</td><td>Each rule has an owner in the business. Someone else writes part of the faults</td></tr>
+<tr><th scope="row">Between teams</th><td>One repository, no negotiation</td><td>The rule pack and the summary are contracts between teams: versioned, reviewed, with notice before a change</td></tr>
+<tr><th scope="row">Team structure</th><td>Not needed</td><td>One option: a platform team offers the judge as a service, and each product team owns its settings. (<a href="https://teamtopologies.com/key-concepts">Team Topologies</a>)</td></tr>
+<tr><th scope="row">Rollout</th><td>Simulated, two banks</td><td>Small groups first, health checks between the steps, and a stop when something is wrong. (<a href="https://learn.microsoft.com/azure/well-architected/operational-excellence/safe-deployments">Azure Well-Architected</a>)</td></tr>
+<tr><th scope="row">Operations</th><td>Alerts fired and nobody answered</td><td>A named person on duty, a budget and agreed service levels</td></tr>
+</tbody></table></div>
+
+<h3>Where the real work is: the configuration</h3>
+<p>The engine is small. The knowledge is in the settings and rules, and collecting it is the slow part. If you use this approach, plan your time for these steps:</p>
+<ol class="steps">
+<li><strong>Write each rule as one sentence,</strong> and name who may change it.</li>
+<li><strong>Separate what is common from what differs.</strong> Common rules go into the pack, differences into the settings.</li>
+<li><strong>Judge a version that you trust first.</strong> Every failure is a fault, a wrong rule or an open question. Give it an owner.</li>
+<li><strong>Treat an open question as a result.</strong> In the payment example, generated tests raised four questions about correct behaviour that nobody had answered.</li>
+<li><strong>Version the pack,</strong> and collect new evidence after every change.</li>
+</ol>
+<p class="note">Step by step: <a href="repo:accelerator/docs/authoring.md">how to write a pack</a>, <a href="repo:accelerator/docs/verification.md">how to check it</a>.</p>
+</section>
+
+<section id="lessons">
+<h2>11. Lessons from the project</h2>
+<p>Each lesson comes from something that happened here. They are observations from one project, not measured effects.</p>
+<div class="scroll"><table>
+<thead><tr><th>Lesson</th><th>What happened</th><th>What to do next time</th></tr></thead>
+<tbody>
+<tr><th scope="row">Clear criteria widen what AI can do</th><td>Given the problem and the criteria, AI listed useful hypotheses and user stories, and implemented the PRD</td><td>Agree on the problem and the criteria first</td></tr>
+<tr><th scope="row">Decide early what AI must not decide</th><td>On 19 December, AI described {{kpi.bank_b_failed}} failed tests as a pass. The verdict stayed “failed”, because AI had no say in it (<a href="repo:tests/test_platform.py">now a test case</a>)</td><td>Draw the line between AI, rules and people before the work starts</td></tr>
+<tr><th scope="row">Understanding becomes the bottleneck</th><td>Code came faster than knowledge of payments. Some explanations by AI could not be judged</td><td>List what you do not know. Ask first what a thing solves and how it is structured. Involve an expert from the first rule</td></tr>
+<tr><th scope="row">Send “Unknown” along the whole path first</th><td>Every part was correct, and the whole path still approved an unfinished test</td><td>Build one thin path from end to end, and stop it early on purpose</td></tr>
+<tr><th scope="row">Test the tests</th><td>An error 500 was counted as “access refused”, and two checks could never fail</td><td>Give every check an error, a timeout and an empty input, and watch it fail</td></tr>
+<tr><th scope="row">Keep the pass line, change the design</th><td>Alerts took 26.7 seconds against a target of five</td><td>Fix the pass line before you see the result</td></tr>
+<tr><th scope="row">Count the logs</th><td>The bill was about twice the estimate, mostly because nobody had estimated the volume of logs</td><td>Compare the first full day with the bill</td></tr>
+</tbody></table></div>
+<p class="key">Work that can be undone may run ahead of your understanding. A decision that cannot be undone may not.</p>
+<p>With more time, two things would come first: a longer discussion of the scope, and the thin path from end to end. The <a href="repo:docs/reuse.md#8-lessons-you-can-use">reuse guide, chapter 8</a>, tells the longer story.</p>
+</section>
+
+<section id="map">
+<h2>12. Map of the repository</h2>
+<p>If two documents disagree, requirements come first, then decisions, then evidence. Guides explain them and never overrule them.</p>
+<div data-filter="#files"><div class="picks"><button type="button" class="chip" data-group="" aria-pressed="true">All</button><button type="button" class="chip" data-group="why" aria-pressed="false">Why and what</button><button type="button" class="chip" data-group="built" aria-pressed="false">What was built</button><button type="button" class="chip" data-group="test" aria-pressed="false">Test material</button><button type="button" class="chip" data-group="proof" aria-pressed="false">Results</button><button type="button" class="chip" data-group="run" aria-pressed="false">Run and reuse</button></div>
+<label for="file-search">Search the map</label> <input type="search" id="file-search"><p class="count" aria-live="polite"></p></div>
+<div class="scroll"><table id="files" data-rows="tbody tr">
+<thead><tr><th>You want to know</th><th>Open</th><th>What is inside</th></tr></thead>
+<tbody>
+<tr data-group="why"><th scope="row">What must it do?</th><td><a href="repo:docs/prd.md">PRD</a></td><td>Scope, user stories, acceptance criteria, thresholds</td></tr>
+<tr data-group="why"><th scope="row">Why is it designed like this?</th><td><a href="repo:docs/adr/README.md">Decision records (ADR)</a></td><td>{{kpi.adrs}} decisions with rejected options and reasons to reopen them</td></tr>
+<tr data-group="why"><th scope="row">What are the trade-offs?</th><td><a href="repo:docs/design.md">Design guide</a></td><td>Decision axes, six reusable patterns, monitoring and rollback</td></tr>
+<tr data-group="why"><th scope="row">What did others experience?</th><td><a href="repo:docs/research/payment-rail-cases.md">Past payment-system cases</a></td><td>{{kpi.cases}} public cases, with sources and confidence levels</td></tr>
+<tr data-group="why"><th scope="row">Which approaches were compared?</th><td><a href="repo:docs/research/implementation-approach-comparison.md">Comparison</a></td><td>Five approaches, their conditions and costs</td></tr>
+<tr data-group="why"><th scope="row">Which product facts were checked?</th><td><a href="repo:docs/research/README.md">Research notes</a></td><td>Eight notes on Azure, GitHub, sovereignty, resilience and price</td></tr>
+<tr data-group="why"><th scope="row">What could be attacked?</th><td><a href="repo:docs/threat-model.md">Threat model</a></td><td>19 threats with controls, tests and remaining risk</td></tr>
+<tr data-group="built"><th scope="row">Where is the application?</th><td><a href="repo:src/factory">src/factory/</a></td><td>Portals, worker, agents, oracle, evidence, monitor, simulators</td></tr>
+<tr data-group="built"><th scope="row">Where is the reusable library?</th><td><a href="repo:accelerator/README.md">accelerator/ (verigate)</a></td><td>Engine, three packs, guides, white paper, its own evidence</td></tr>
+<tr data-group="built"><th scope="row">Where is the infrastructure?</th><td><a href="repo:infra/README.md">infra/</a></td><td>Terraform, diagrams and connections</td></tr>
+<tr data-group="built"><th scope="row">How are the agents configured?</th><td><a href="repo:docs/agent-harness.md">Agent harness guide</a></td><td>Roles, limits, settings for a company, use from an IDE</td></tr>
+<tr data-group="test"><th scope="row">Which tests does a bank run?</th><td><a href="repo:kit">kit/</a></td><td>Cases, rules, extra tests, schemas</td></tr>
+<tr data-group="test"><th scope="row">Where are the expected answers?</th><td><a href="repo:golden">golden/</a></td><td>Only the oracle can read them</td></tr>
+<tr data-group="test"><th scope="row">What differs between banks?</th><td><a href="repo:banks">banks/</a></td><td>One settings file for each bank</td></tr>
+<tr data-group="test"><th scope="row">What does the old system look like?</th><td><a href="repo:synthetic/legacy-gateway">synthetic/legacy-gateway/</a></td><td>Invented COBOL-like code, tables and a runbook, with traps for AI</td></tr>
+<tr data-group="proof"><th scope="row">Is there a record for this claim?</th><td><a href="repo:docs/evidence/README.md">Evidence index</a></td><td>All records with date, environment and verdict</td></tr>
+<tr data-group="proof"><th scope="row">How was it tested?</th><td><a href="repo:docs/validation.md">Validation plan</a></td><td>Procedures, thresholds, results, origin of the tests</td></tr>
+<tr data-group="proof"><th scope="row">Why does a pass count mislead?</th><td><a href="repo:accelerator/docs/white-paper.md">White paper</a></td><td>Three checks, experiments that you can repeat, limits</td></tr>
+<tr data-group="run"><th scope="row">Can I use it for my migration?</th><td><a href="repo:docs/reuse.md">Reuse guide</a></td><td>Does it fit, what to replace, first steps, lessons</td></tr>
+<tr data-group="run"><th scope="row">How do I run it on my machine?</th><td><a href="repo:README.md#run-it-locally">README</a></td><td>Local start without cloud and without AI</td></tr>
+<tr data-group="run"><th scope="row">How do I deploy it?</th><td><a href="repo:infra/DEPLOY.md">Deployment guide</a></td><td>Permissions, steps, cost and removal</td></tr>
+<tr data-group="run"><th scope="row">How is it operated?</th><td><a href="repo:docs/operations.md">Operations guide</a></td><td>Service levels, runbooks, releases, what the bill showed</td></tr>
+<tr data-group="run"><th scope="row">How do I contribute?</th><td><a href="repo:CONTRIBUTING.md">CONTRIBUTING</a></td><td>Rules, checks and local users</td></tr>
+</tbody></table></div>
+<details><summary>All decision records</summary>
+<div data-filter="#adrs"><label for="adr-search">Search the decisions</label> <input type="search" id="adr-search"><p class="count" aria-live="polite"></p></div>
+<div class="limited" tabindex="0"><table id="adrs" data-rows="tbody tr">
+<thead><tr><th>ADR</th><th>Decision</th><th>Status</th></tr></thead>
+<tbody>
+{{adrs}}
+</tbody></table></div></details>
+</section>
+
+<section id="start">
+<h2>13. Start, limits and sources</h2>
+<h3>First step: no cloud, no AI</h3>
+<p>You need Python 3.13 and <a href="https://docs.astral.sh/uv/">uv</a>. This repeats the experiment with the two settings files from chapter 4.</p>
+<pre><code id="commands">git clone https://github.com/ks6088ts-labs/verification-factory
+cd verification-factory
+uv sync --frozen
+uv run --frozen verigate demo --domain api</code></pre>
+<p><button type="button" data-copy="#commands">Copy the commands</button></p>
+<p>Then try the idea on your own migration, with a script and recorded output:</p>
+<ol class="steps">
+<li>Take one message type and two participants with different settings.</li>
+<li>Judge a version that you trust with the right settings, and then with the wrong ones.</li>
+<li>Stop one run early, and follow it until the approval is refused.</li>
+</ol>
+<p><strong>Choose something simpler</strong> if a format check and a few contract tests already cover your risk, or if one team owns every change. If nobody owns the rules, solve that first.</p>
+
+<h3>What this does not show</h3>
+<ul>
+<li><strong>Real use.</strong> The banks, payments, faults and old code are invented. No other team has used the asset yet.</li>
+<li><strong>Savings.</strong> Nobody has measured hours or money saved.</li>
+<li><strong>Approval by different people on Azure.</strong> One account held every role.</li>
+<li><strong>Scale.</strong> Two banks ran on Azure. Up to eight were tested locally.</li>
+<li><strong>Compliance.</strong> Each organisation has to judge that for itself.</li>
+</ul>
+
+<h3>Outside sources</h3>
+<p>All links were checked on 29 December 2026. The facts about the outage come from the case research.</p>
+<ul>
+<li><a href="https://www.zengin-net.jp/announcement/pdf/announcement_20231201.pdf">Zengin-Net and NTT DATA: report on the outage of October 2023</a> (Japanese)</li>
+<li><a href="https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works">GOV.UK Service Manual: How the discovery phase works</a></li>
+<li><a href="https://martinfowler.com/bliki/UbiquitousLanguage.html">Martin Fowler: Ubiquitous Language</a></li>
+<li><a href="https://learn.microsoft.com/azure/well-architected/architect-role/architecture-decision-record">Azure Well-Architected Framework: architecture decision records</a></li>
+<li><a href="https://microsoft.github.io/code-with-engineering-playbook/design/design-reviews/recipes/technical-spike/">Microsoft Engineering Fundamentals Playbook: Technical Spike</a></li>
+<li><a href="https://dora.dev/capabilities/working-in-small-batches/">DORA: Working in small batches</a> and <a href="https://dora.dev/capabilities/streamlining-change-approval/">Streamlining change approval</a></li>
+<li><a href="https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction">Sandi Metz: The Wrong Abstraction</a></li>
+<li><a href="https://martinfowler.com/bliki/Yagni.html">Martin Fowler: Yagni</a></li>
+<li><a href="https://teamtopologies.com/key-concepts">Team Topologies: Key Concepts</a></li>
+<li><a href="https://learn.microsoft.com/azure/well-architected/operational-excellence/safe-deployments">Azure Well-Architected Framework: safe deployment practices</a></li>
+</ul>
+</section>
+
+<footer>
+<p><a href="repo:">Source on GitHub</a> · <a href="repo:LICENSE">MIT license</a> · Built from revision {{revision}}</p>
+<p>All data is synthetic. The author's code and this page were written with AI assistance. This is not advice on payment regulation.</p>
+</footer>
+</main>
+</div>
+<script type="application/json" id="strings">{
+"ok": "OK", "ng": "Problem", "can": "Possible", "cannot": "Not possible", "unk": "Unknown", "count": "Showing {shown} of {total}", "copied": "Copied", "chars": "{n} characters", "seconds": "{n} s", "times": "{n} times normal",
+"settings_expected": "The response for case A001 is “Sato Hana”. The judge expects “{name}”.",
+"settings_result": "{passed} of {total} pass",
+"settings_own": "The API is correct for this tenant.",
+"settings_default": "Nothing changed in the API. The expectation is wrong.",
+"cut_text": "INV-2026-1001 PARTS / INV-2026-1002 FREIGHT / ",
+"cut_kept": "The note has {length} characters. After the conversion, {kept} arrive.",
+"cut_format": "Format check: the message is valid.",
+"cut_lost": "Content rule MAP-RMT-01: the last {n} characters are gone.",
+"cut_whole": "Content rule MAP-RMT-01: the whole note arrives.",
+"drill_pass": "Drill passed", "drill_fail": "Drill failed", "drill_chart": "Waiting payments over time. Highest value: {peak}.",
+"drill_down": "stopped", "drill_input_end": "traffic ends", "drill_limit": "limit",
+"drill_resume": "Work resumes after {n} seconds (limit: {limit}).",
+"drill_clear": "The backlog is gone {n} seconds after the traffic ends (limit: {limit}).",
+"drill_count": "Counts and amounts match: {offered} payments, at most {peak} waiting.",
+"ready_state": "This bank is", "ready_none": "Nothing that the judge asks for is missing.",
+"ready_trap": "But the run stopped early, and nobody asked.",
+"ready_accepts": "If all other banks are ready too, the board can approve.",
+"ready_accepts_wrong": "The board can approve, and it should not.",
+"ready_refuses": "The server refuses an approval. The board can hold or reject.",
+"need_tests": "Mandatory tests", "need_run": "The run", "need_drill": "Failure drill", "need_review": "Auditor's review",
+"why_FAILED": "failed or returned", "why_UNDETERMINED": "no clear result", "why_MISSING": "not done yet", "why_STALE": "too old",
+"mon_stopped": "The wave is stopped.", "mon_before": "Going back is still possible.", "mon_past": "The point of no return has passed.",
+"mon_people": "The product carries out none of these. A board member chooses one and gives a reason, and the bank acts.",
+"opt_Hold": "Stop new payments in this wave.", "opt_Rollback": "Go back to the old gateway.", "opt_ContinueWatch": "Continue, and watch more closely.",
+"opt_ReconcileForwardFix": "Compare the settled payments and fix forward.", "opt_EscalateRailOperator": "Involve the operator of the payment network.",
+"opt_HoldUntilDataRestored": "Wait until the data is back.", "opt_ContactParticipant": "Ask the bank's operations team to restore the data.",
+"opt_HoldUntilCriteriaReapproved": "Wait until the board approves the criteria again.", "opt_Continue": "Continue as normal.",
+"not_Rollback": "Settled payments cannot simply be reversed.", "not_Continue": "Unknown is never treated as normal.",
+"not_criteria": "Only the criteria that the board approved may be used."
+}</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% import "_ui.html" as ui with context %}{% block content %}
+{% call ui.hero("neutral", icon_name="bank") %}<h1>Can the banks switch their payment gateway?</h1>
+<p class="lead">A local demo with two fictional banks. Rules judge the tests. People make the decisions.</p>{% endcall %}
+<ol class="stepper" aria-label="How it works">{% for i, t, d in [("list", "1. Test", "Each bank tests its new gateway"), ("user", "2. Review", "A second person checks the evidence"), ("share", "3. Share", "Only a signed summary leaves the bank"), ("vote", "4. Decide", "Two board members approve or hold"), ("pulse", "5. Monitor", "Rules watch the simulated cutover")] %}<li class="done live"><span class="node">{{ ui.icon(i) }}</span><b>{{ t }}</b>{{ d }}</li>{% endfor %}</ol>
+<h2>Start here: choose a person</h2><p>For a first try, continue as Bob, open Bank-B, and issue a drill permit. Then switch to Alice and start a run. Each page shows who acts next.</p>
+{% include "_people.html" %}
+<h2>Portals</h2><div class="grid">{% for path, label in portals %}<div class="card person"><header>{{ ui.tile("vote" if path == "/fed" else "bank") }}<h3>{{ label }}</h3></header><p class="muted">{{ "Readiness of all banks, board decisions and monitoring." if path == "/fed" else "Tests, drills and evidence of one bank." }}</p><a class="btn secondary small" href="{{ path }}/">Open {{ label }}</a></div>{% endfor %}</div>
+{% endblock %}

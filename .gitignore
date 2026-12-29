@@ -1,0 +1,21 @@
+.local/
+.venv/
+kit/MANIFEST.json
+kit/schemas/iso20022/
+.azure/
+infra/.terraform/
+infra/*.tfstate*
+infra/backend.tf
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+# Local cloud verification runs (scripts/evidence_run.py); commit only results promoted to docs/evidence/azure/
+docs/evidence/runs/
+# Locally recorded demo videos; not committed
+docs/internals/submission/media/
+# playwright-cli page snapshots and console logs
+.playwright-cli/
+# Local build outputs (Makefile)
+build/
+coverage.xml

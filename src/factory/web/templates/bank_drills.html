@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% import "_ui.html" as ui with context %}{% block content %}
+<h1>Drills and SimPermits</h1>
+<p class="lead">A SimPermit allows failure drills in a simulation: which failures, how strong, and until when. Issuing a permit does not start a drill.</p>
+{% for e in envs if e.dirty %}<div class="callout warn" role="alert"><b>{{ e.env_id }} was not cleaned after the last drill.</b> The next drill is blocked until the resilience lead confirms the cleanup.{% if can_issue %}<form method="post" action="{{ prefix }}/drill-envs/{{ e.env_id }}/confirm-cleanup" style="margin-top:10px"><button class="secondary">Confirm manual cleanup</button></form>{% endif %}</div>{% endfor %}
+{% if can_issue %}<h2>Issue a SimPermit</h2><form class="card" method="post" action="{{ prefix }}/permits">
+<div class="grid"><div><label for="env">Simulation environment</label><select id="env" name="env_id">{% for e in bank.sim_environments %}<option>{{ e }}</option>{% endfor %}<option value="prod-gateway-01">prod-gateway-01 (always refused)</option></select></div>
+<div><label for="vh">Valid for (hours)</label><input id="vh" name="valid_hours" type="number" value="8"></div>
+<div><label for="mi">Maximum strength (×)</label><input id="mi" name="max_intensity" type="number" step="0.1" value="1.5"></div>
+<div><label for="md">Maximum duration (seconds)</label><input id="md" name="max_duration_s" type="number" value="600"></div></div>
+<fieldset><legend>Allowed failures</legend><div class="choices">{% for k, v in faults.items() %}<label class="choice"><input type="checkbox" name="fault_types" value="{{ k }}" {% if k != "network_partition" %}checked{% endif %}><span>{{ fault_labels.get(k, k) }}<span class="hint">{{ v }}</span></span></label>{% endfor %}</div></fieldset>
+<button>Issue permit</button></form>
+{% else %}<div class="callout">Only the resilience lead can issue a permit, and never for their own run.</div>{% endif %}
+<h2>Permits</h2>
+{% if permits %}<div class="scroll"><table><thead><tr><th>Permit</th><th>State</th><th>Expires (UTC)</th><th>Allowed failures</th><th>Limits</th><th>Issued by</th>{% if can_issue %}<th><span class="skip">Actions</span></th>{% endif %}</tr></thead><tbody>
+{% for p in permits %}<tr><td class="nowrap">{{ p.permit_id }}<div class="muted">{{ p.env_id }}</div></td><td>{{ badge("Invalidated" if p.revoked else "Expired" if p.expires_at < now else "Approved")|safe }}{% if p.revoked %}<div class="muted">revoked</div>{% endif %}</td><td class="nowrap">{{ p.expires_at.strftime("%m-%d %H:%M") }}</td><td>{% for f in p.fault_types %}{{ fault_labels.get(f, f) }}{% if not loop.last %}, {% endif %}{% endfor %}</td><td class="nowrap">×{{ p.max_intensity }} · {{ p.max_duration_s }} s</td><td>{{ (p.approved_by_name or p.approved_by).split(" (")[0] }}</td>{% if can_issue %}<td>{% if not p.revoked and p.expires_at >= now %}<form method="post" action="{{ prefix }}/permits/{{ p.permit_id }}/revoke" data-confirm="Revoke {{ p.permit_id }}? Remaining drills that use it will stop."><button class="danger small">Revoke</button></form>{% endif %}</td>{% endif %}</tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">No permits yet.</div>{% endif %}
+{% if envs %}<h2>Simulation environments</h2><div class="scroll"><table><thead><tr><th>Environment</th><th>Clean</th><th>Last run</th><th>Last cleanup (UTC)</th></tr></thead><tbody>
+{% for e in envs %}<tr><td>{{ e.env_id }}</td><td>{{ badge("Failed" if e.dirty else "Passed")|safe }}</td><td>{% if e.last_run_id %}<a href="{{ prefix }}/runs/{{ e.last_run_id }}">{{ e.last_run_id }}</a>{% endif %}</td><td>{{ e.last_cleanup_at.strftime("%m-%d %H:%M") if e.last_cleanup_at else "" }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+{% endblock %}

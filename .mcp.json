@@ -1,0 +1,64 @@
+{
+  "mcpServers": {
+    "factoryHarness": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--frozen", "factory", "harness", "mcp"],
+      "env": {
+        "BANK_ID": "${BANK_ID:-bank-a}",
+        "FACTORY_API_URL": "${FACTORY_API_URL:-http://127.0.0.1:8000/bank-a}",
+        "FACTORY_API_SCOPE": "${FACTORY_API_SCOPE:-}",
+        "FACTORY_MCP_DEV_USER": "${FACTORY_MCP_DEV_USER:-}"
+      },
+      "tools": ["validate_harness", "start_run", "get_run", "get_evidence"]
+    },
+    "microsoftLearn": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp",
+      "tools": [
+        "microsoft_docs_search",
+        "microsoft_docs_fetch",
+        "microsoft_code_sample_search"
+      ]
+    },
+    "azureGuidance": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "msmcp-azure==3.0.0",
+        "azmcp",
+        "server",
+        "start",
+        "--read-only",
+        "--disable-proxy-tools",
+        "--tool",
+        "get_azure_bestpractices_get",
+        "--tool",
+        "get_azure_bestpractices_ai_app",
+        "--tool",
+        "azureterraformbestpractices_get",
+        "--tool",
+        "azureterraform_azurerm_get",
+        "--tool",
+        "azureterraform_azapi_get",
+        "--tool",
+        "azureterraform_avm_list",
+        "--tool",
+        "azureterraform_avm_get",
+        "--tool",
+        "azureterraform_avm_versions",
+        "--tool",
+        "bicepschema_get",
+        "--tool",
+        "cloudarchitect_design",
+        "--tool",
+        "wellarchitectedframework_serviceguide_get"
+      ],
+      "env": {
+        "AZURE_MCP_COLLECT_TELEMETRY": "false"
+      },
+      "tools": ["*"]
+    }
+  }
+}
