@@ -5,7 +5,7 @@
 # azd remote builds (ACR) do not pass azure.yaml `docker.target` and build the last stage, so that stage selects the
 # requested target from this build argument (azure.yaml `buildArgs`). The default is the image without the catalogue.
 ARG FACTORY_TARGET=app
-FROM python:3.13-slim-bookworm AS base
+FROM python:3.15-slim-bookworm AS base
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 RUN apt-get update \
