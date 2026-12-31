@@ -1,0 +1,1837 @@
+{
+ "evidence_id": "EV-MUTATION",
+ "requirements": [
+  "NFR-02",
+  "ADR-I11"
+ ],
+ "purpose": "Mutation adequacy of oracle + suite on mutants nobody chose (source mutation of the reference implementations)",
+ "eval_version": "2026.11.25-1",
+ "captured_at": "2026-11-25T00:40:16+00:00",
+ "environment": "local",
+ "base_commit": "8c0a872",
+ "python": "3.13.12",
+ "data": "synthetic only",
+ "expected": "kill rates reported with survivors; a derived suite raises the kill rate; survivors are triaged, not hidden",
+ "method": {
+  "operators": "comparison swap, + <-> -, * <-> //, and <-> or, drop not, integer +/-1, short string ('' <-> ' ')",
+  "scope": "functions executed by the suite on the correct builds (gateway.py for payments; validate/export/convert for orders, not the twins)",
+  "kill": "any Failed verdict; crashes are counted separately because the runtime, not the oracle, detected them",
+  "payments_derived_filter": "derived cases that pass on the correct builds only: bank-a 79/85, bank-b 79/85 (the rest are specification questions, see EV-DERIVED)"
+ },
+ "actual": {
+  "payments": {
+   "mandatory": {
+    "cases": 400,
+    "covered_lines": 154,
+    "mutants": 118,
+    "killed_by_oracle": 63,
+    "crashed": 8,
+    "incomplete": 0,
+    "survived": 47,
+    "oracle_kill_rate": 0.573,
+    "survivors": [
+     {
+      "mutant_id": "GW-027",
+      "line": 129,
+      "operator": "compare",
+      "before": "len(_nfkc(t.debtor.name)) > 140",
+      "after": "len(_nfkc(t.debtor.name)) >= 140",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-029",
+      "line": 129,
+      "operator": "int",
+      "before": "140",
+      "after": "141",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-030",
+      "line": 129,
+      "operator": "int",
+      "before": "140",
+      "after": "139",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-033",
+      "line": 131,
+      "operator": "compare",
+      "before": "len(' '.join((_nfkc(x) for x in t.remittance))) > 560",
+      "after": "len(' '.join((_nfkc(x) for x in t.remittance))) >= 560",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-034",
+      "line": 131,
+      "operator": "int",
+      "before": "560",
+      "after": "561",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-035",
+      "line": 131,
+      "operator": "int",
+      "before": "560",
+      "after": "559",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-036",
+      "line": 131,
+      "operator": "str",
+      "before": "' '",
+      "after": "''",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-039",
+      "line": 143,
+      "operator": "boolop",
+      "before": "'name_utf8_byte_truncate' in self.defects and (not name.isascii())",
+      "after": "'name_utf8_byte_truncate' in self.defects or not name.isascii()",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-040",
+      "line": 143,
+      "operator": "compare",
+      "before": "'name_utf8_byte_truncate' in self.defects",
+      "after": "'name_utf8_byte_truncate' not in self.defects",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-041",
+      "line": 143,
+      "operator": "not",
+      "before": "not name.isascii()",
+      "after": "name.isascii()",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-043",
+      "line": 150,
+      "operator": "int",
+      "before": "2",
+      "after": "3",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-044",
+      "line": 150,
+      "operator": "int",
+      "before": "2",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-048",
+      "line": 159,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-051",
+      "line": 163,
+      "operator": "compare",
+      "before": "len(joined) <= 140",
+      "after": "len(joined) < 140",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-052",
+      "line": 163,
+      "operator": "int",
+      "before": "140",
+      "after": "141",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-053",
+      "line": 163,
+      "operator": "int",
+      "before": "140",
+      "after": "139",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-057",
+      "line": 168,
+      "operator": "int",
+      "before": "3",
+      "after": "4",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-058",
+      "line": 168,
+      "operator": "int",
+      "before": "3",
+      "after": "2",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-064",
+      "line": 168,
+      "operator": "int",
+      "before": "140",
+      "after": "141",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-065",
+      "line": 168,
+      "operator": "int",
+      "before": "140",
+      "after": "139",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-066",
+      "line": 168,
+      "operator": "int",
+      "before": "140",
+      "after": "141",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-067",
+      "line": 168,
+      "operator": "int",
+      "before": "140",
+      "after": "139",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-069",
+      "line": 180,
+      "operator": "int",
+      "before": "35",
+      "after": "36",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-070",
+      "line": 180,
+      "operator": "int",
+      "before": "35",
+      "after": "34",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-071",
+      "line": 181,
+      "operator": "str",
+      "before": "'Z'",
+      "after": "''",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-072",
+      "line": 181,
+      "operator": "int",
+      "before": "0",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-075",
+      "line": 186,
+      "operator": "int",
+      "before": "35",
+      "after": "36",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-076",
+      "line": 186,
+      "operator": "int",
+      "before": "35",
+      "after": "34",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-078",
+      "line": 187,
+      "operator": "int",
+      "before": "35",
+      "after": "36",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-079",
+      "line": 187,
+      "operator": "int",
+      "before": "35",
+      "after": "34",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-080",
+      "line": 188,
+      "operator": "compare",
+      "before": "'e2e_truncate_30' in self.defects",
+      "after": "'e2e_truncate_30' not in self.defects",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-081",
+      "line": 191,
+      "operator": "int",
+      "before": "35",
+      "after": "36",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-082",
+      "line": 191,
+      "operator": "int",
+      "before": "35",
+      "after": "34",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-090",
+      "line": 210,
+      "operator": "boolop",
+      "before": "'address_utf8_byte_truncate' in self.defects and (not text.isascii())",
+      "after": "'address_utf8_byte_truncate' in self.defects or not text.isascii()",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-091",
+      "line": 208,
+      "operator": "int",
+      "before": "7",
+      "after": "8",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-093",
+      "line": 210,
+      "operator": "compare",
+      "before": "'address_utf8_byte_truncate' in self.defects",
+      "after": "'address_utf8_byte_truncate' not in self.defects",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-094",
+      "line": 210,
+      "operator": "not",
+      "before": "not text.isascii()",
+      "after": "text.isascii()",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-096",
+      "line": 209,
+      "operator": "int",
+      "before": "70",
+      "after": "71",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-099",
+      "line": 217,
+      "operator": "int",
+      "before": "4",
+      "after": "5",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-106",
+      "line": 247,
+      "operator": "binop",
+      "before": "(prior.submissions if prior else 0) + 1",
+      "after": "(prior.submissions if prior else 0) - 1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-107",
+      "line": 247,
+      "operator": "int",
+      "before": "1",
+      "after": "2",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-108",
+      "line": 247,
+      "operator": "int",
+      "before": "1",
+      "after": "0",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-109",
+      "line": 247,
+      "operator": "int",
+      "before": "0",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-110",
+      "line": 247,
+      "operator": "int",
+      "before": "0",
+      "after": "-1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-112",
+      "line": 254,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-113",
+      "line": 254,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-114",
+      "line": 254,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     }
+    ]
+   },
+   "mandatory+baseline_probes": {
+    "cases": 456,
+    "covered_lines": 154,
+    "mutants": 118,
+    "killed_by_oracle": 75,
+    "crashed": 8,
+    "incomplete": 0,
+    "survived": 35,
+    "oracle_kill_rate": 0.682,
+    "survivors": [
+     {
+      "mutant_id": "GW-033",
+      "line": 131,
+      "operator": "compare",
+      "before": "len(' '.join((_nfkc(x) for x in t.remittance))) > 560",
+      "after": "len(' '.join((_nfkc(x) for x in t.remittance))) >= 560",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-034",
+      "line": 131,
+      "operator": "int",
+      "before": "560",
+      "after": "561",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-035",
+      "line": 131,
+      "operator": "int",
+      "before": "560",
+      "after": "559",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-036",
+      "line": 131,
+      "operator": "str",
+      "before": "' '",
+      "after": "''",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-039",
+      "line": 143,
+      "operator": "boolop",
+      "before": "'name_utf8_byte_truncate' in self.defects and (not name.isascii())",
+      "after": "'name_utf8_byte_truncate' in self.defects or not name.isascii()",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-040",
+      "line": 143,
+      "operator": "compare",
+      "before": "'name_utf8_byte_truncate' in self.defects",
+      "after": "'name_utf8_byte_truncate' not in self.defects",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-041",
+      "line": 143,
+      "operator": "not",
+      "before": "not name.isascii()",
+      "after": "name.isascii()",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-043",
+      "line": 150,
+      "operator": "int",
+      "before": "2",
+      "after": "3",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-044",
+      "line": 150,
+      "operator": "int",
+      "before": "2",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-048",
+      "line": 159,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-051",
+      "line": 163,
+      "operator": "compare",
+      "before": "len(joined) <= 140",
+      "after": "len(joined) < 140",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-052",
+      "line": 163,
+      "operator": "int",
+      "before": "140",
+      "after": "141",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-053",
+      "line": 163,
+      "operator": "int",
+      "before": "140",
+      "after": "139",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-057",
+      "line": 168,
+      "operator": "int",
+      "before": "3",
+      "after": "4",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-058",
+      "line": 168,
+      "operator": "int",
+      "before": "3",
+      "after": "2",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-070",
+      "line": 180,
+      "operator": "int",
+      "before": "35",
+      "after": "34",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-071",
+      "line": 181,
+      "operator": "str",
+      "before": "'Z'",
+      "after": "''",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-072",
+      "line": 181,
+      "operator": "int",
+      "before": "0",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-075",
+      "line": 186,
+      "operator": "int",
+      "before": "35",
+      "after": "36",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-078",
+      "line": 187,
+      "operator": "int",
+      "before": "35",
+      "after": "36",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-081",
+      "line": 191,
+      "operator": "int",
+      "before": "35",
+      "after": "36",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-090",
+      "line": 210,
+      "operator": "boolop",
+      "before": "'address_utf8_byte_truncate' in self.defects and (not text.isascii())",
+      "after": "'address_utf8_byte_truncate' in self.defects or not text.isascii()",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-091",
+      "line": 208,
+      "operator": "int",
+      "before": "7",
+      "after": "8",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-093",
+      "line": 210,
+      "operator": "compare",
+      "before": "'address_utf8_byte_truncate' in self.defects",
+      "after": "'address_utf8_byte_truncate' not in self.defects",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-094",
+      "line": 210,
+      "operator": "not",
+      "before": "not text.isascii()",
+      "after": "text.isascii()",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-096",
+      "line": 209,
+      "operator": "int",
+      "before": "70",
+      "after": "71",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-099",
+      "line": 217,
+      "operator": "int",
+      "before": "4",
+      "after": "5",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-106",
+      "line": 247,
+      "operator": "binop",
+      "before": "(prior.submissions if prior else 0) + 1",
+      "after": "(prior.submissions if prior else 0) - 1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-107",
+      "line": 247,
+      "operator": "int",
+      "before": "1",
+      "after": "2",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-108",
+      "line": 247,
+      "operator": "int",
+      "before": "1",
+      "after": "0",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-109",
+      "line": 247,
+      "operator": "int",
+      "before": "0",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-110",
+      "line": 247,
+      "operator": "int",
+      "before": "0",
+      "after": "-1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-112",
+      "line": 254,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-113",
+      "line": 254,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-114",
+      "line": 254,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     }
+    ]
+   },
+   "mandatory+derived": {
+    "cases": 558,
+    "covered_lines": 156,
+    "mutants": 118,
+    "killed_by_oracle": 79,
+    "crashed": 8,
+    "incomplete": 0,
+    "survived": 31,
+    "oracle_kill_rate": 0.718,
+    "survivors": [
+     {
+      "mutant_id": "GW-033",
+      "line": 131,
+      "operator": "compare",
+      "before": "len(' '.join((_nfkc(x) for x in t.remittance))) > 560",
+      "after": "len(' '.join((_nfkc(x) for x in t.remittance))) >= 560",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-034",
+      "line": 131,
+      "operator": "int",
+      "before": "560",
+      "after": "561",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-035",
+      "line": 131,
+      "operator": "int",
+      "before": "560",
+      "after": "559",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-041",
+      "line": 143,
+      "operator": "not",
+      "before": "not name.isascii()",
+      "after": "name.isascii()",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-043",
+      "line": 150,
+      "operator": "int",
+      "before": "2",
+      "after": "3",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-044",
+      "line": 150,
+      "operator": "int",
+      "before": "2",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-048",
+      "line": 159,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-051",
+      "line": 163,
+      "operator": "compare",
+      "before": "len(joined) <= 140",
+      "after": "len(joined) < 140",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-052",
+      "line": 163,
+      "operator": "int",
+      "before": "140",
+      "after": "141",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-053",
+      "line": 163,
+      "operator": "int",
+      "before": "140",
+      "after": "139",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-057",
+      "line": 168,
+      "operator": "int",
+      "before": "3",
+      "after": "4",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-069",
+      "line": 180,
+      "operator": "int",
+      "before": "35",
+      "after": "36",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-070",
+      "line": 180,
+      "operator": "int",
+      "before": "35",
+      "after": "34",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-071",
+      "line": 181,
+      "operator": "str",
+      "before": "'Z'",
+      "after": "''",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-072",
+      "line": 181,
+      "operator": "int",
+      "before": "0",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-075",
+      "line": 186,
+      "operator": "int",
+      "before": "35",
+      "after": "36",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-076",
+      "line": 186,
+      "operator": "int",
+      "before": "35",
+      "after": "34",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-078",
+      "line": 187,
+      "operator": "int",
+      "before": "35",
+      "after": "36",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-081",
+      "line": 191,
+      "operator": "int",
+      "before": "35",
+      "after": "36",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-082",
+      "line": 191,
+      "operator": "int",
+      "before": "35",
+      "after": "34",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-094",
+      "line": 210,
+      "operator": "not",
+      "before": "not text.isascii()",
+      "after": "text.isascii()",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-096",
+      "line": 209,
+      "operator": "int",
+      "before": "70",
+      "after": "71",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-099",
+      "line": 217,
+      "operator": "int",
+      "before": "4",
+      "after": "5",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-106",
+      "line": 247,
+      "operator": "binop",
+      "before": "(prior.submissions if prior else 0) + 1",
+      "after": "(prior.submissions if prior else 0) - 1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-107",
+      "line": 247,
+      "operator": "int",
+      "before": "1",
+      "after": "2",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-108",
+      "line": 247,
+      "operator": "int",
+      "before": "1",
+      "after": "0",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-109",
+      "line": 247,
+      "operator": "int",
+      "before": "0",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-110",
+      "line": 247,
+      "operator": "int",
+      "before": "0",
+      "after": "-1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-112",
+      "line": 254,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-113",
+      "line": 254,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-114",
+      "line": 254,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     }
+    ]
+   },
+   "mandatory+baseline_probes+derived": {
+    "cases": 614,
+    "covered_lines": 156,
+    "mutants": 118,
+    "killed_by_oracle": 82,
+    "crashed": 8,
+    "incomplete": 0,
+    "survived": 28,
+    "oracle_kill_rate": 0.745,
+    "survivors": [
+     {
+      "mutant_id": "GW-033",
+      "line": 131,
+      "operator": "compare",
+      "before": "len(' '.join((_nfkc(x) for x in t.remittance))) > 560",
+      "after": "len(' '.join((_nfkc(x) for x in t.remittance))) >= 560",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-034",
+      "line": 131,
+      "operator": "int",
+      "before": "560",
+      "after": "561",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-035",
+      "line": 131,
+      "operator": "int",
+      "before": "560",
+      "after": "559",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-041",
+      "line": 143,
+      "operator": "not",
+      "before": "not name.isascii()",
+      "after": "name.isascii()",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-043",
+      "line": 150,
+      "operator": "int",
+      "before": "2",
+      "after": "3",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-044",
+      "line": 150,
+      "operator": "int",
+      "before": "2",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-048",
+      "line": 159,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-051",
+      "line": 163,
+      "operator": "compare",
+      "before": "len(joined) <= 140",
+      "after": "len(joined) < 140",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-052",
+      "line": 163,
+      "operator": "int",
+      "before": "140",
+      "after": "141",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-053",
+      "line": 163,
+      "operator": "int",
+      "before": "140",
+      "after": "139",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-057",
+      "line": 168,
+      "operator": "int",
+      "before": "3",
+      "after": "4",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-070",
+      "line": 180,
+      "operator": "int",
+      "before": "35",
+      "after": "34",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-071",
+      "line": 181,
+      "operator": "str",
+      "before": "'Z'",
+      "after": "''",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-072",
+      "line": 181,
+      "operator": "int",
+      "before": "0",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-075",
+      "line": 186,
+      "operator": "int",
+      "before": "35",
+      "after": "36",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-078",
+      "line": 187,
+      "operator": "int",
+      "before": "35",
+      "after": "36",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-081",
+      "line": 191,
+      "operator": "int",
+      "before": "35",
+      "after": "36",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-094",
+      "line": 210,
+      "operator": "not",
+      "before": "not text.isascii()",
+      "after": "text.isascii()",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-096",
+      "line": 209,
+      "operator": "int",
+      "before": "70",
+      "after": "71",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-099",
+      "line": 217,
+      "operator": "int",
+      "before": "4",
+      "after": "5",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-106",
+      "line": 247,
+      "operator": "binop",
+      "before": "(prior.submissions if prior else 0) + 1",
+      "after": "(prior.submissions if prior else 0) - 1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-107",
+      "line": 247,
+      "operator": "int",
+      "before": "1",
+      "after": "2",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-108",
+      "line": 247,
+      "operator": "int",
+      "before": "1",
+      "after": "0",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-109",
+      "line": 247,
+      "operator": "int",
+      "before": "0",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-110",
+      "line": 247,
+      "operator": "int",
+      "before": "0",
+      "after": "-1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-112",
+      "line": 254,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-113",
+      "line": 254,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "GW-114",
+      "line": 254,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     }
+    ]
+   }
+  },
+  "orders": {
+   "hand": {
+    "cases": 12,
+    "covered_lines": 113,
+    "mutants": 99,
+    "killed_by_oracle": 48,
+    "crashed": 17,
+    "incomplete": 0,
+    "survived": 34,
+    "oracle_kill_rate": 0.585,
+    "survivors": [
+     {
+      "mutant_id": "ORD-002",
+      "line": 42,
+      "operator": "str",
+      "before": "'Cc'",
+      "after": "''",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-008",
+      "line": 71,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-011",
+      "line": 74,
+      "operator": "int",
+      "before": "0",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-012",
+      "line": 74,
+      "operator": "int",
+      "before": "0",
+      "after": "-1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-013",
+      "line": 77,
+      "operator": "binop",
+      "before": "ln['qty'] * ln['unit_price_minor']",
+      "after": "ln['qty'] // ln['unit_price_minor']",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-019",
+      "line": 78,
+      "operator": "str",
+      "before": "'T'",
+      "after": "''",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-029",
+      "line": 97,
+      "operator": "compare",
+      "before": "len(name) > 40",
+      "after": "len(name) >= 40",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-030",
+      "line": 97,
+      "operator": "int",
+      "before": "40",
+      "after": "41",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-031",
+      "line": 97,
+      "operator": "int",
+      "before": "40",
+      "after": "39",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-033",
+      "line": 99,
+      "operator": "boolop",
+      "before": "len(order['ship_to']['postcode']) == 7 and order['ship_to']['postcode'].isdigit(",
+      "after": "len(order['ship_to']['postcode']) == 7 or order['ship_to']['postcode'].isdigit()",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-037",
+      "line": 101,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-038",
+      "line": 104,
+      "operator": "compare",
+      "before": "len(_nfkc(order.get('note', ''))) > 200",
+      "after": "len(_nfkc(order.get('note', ''))) >= 200",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-039",
+      "line": 104,
+      "operator": "int",
+      "before": "200",
+      "after": "201",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-040",
+      "line": 104,
+      "operator": "int",
+      "before": "200",
+      "after": "199",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-041",
+      "line": 104,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-044",
+      "line": 106,
+      "operator": "compare",
+      "before": "1 <= len(order['lines']) <= 50",
+      "after": "1 <= len(order['lines']) < 50",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-046",
+      "line": 106,
+      "operator": "int",
+      "before": "1",
+      "after": "0",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-047",
+      "line": 106,
+      "operator": "int",
+      "before": "50",
+      "after": "51",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-048",
+      "line": 106,
+      "operator": "int",
+      "before": "50",
+      "after": "49",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-052",
+      "line": 111,
+      "operator": "compare",
+      "before": "1 <= ln['qty'] <= 99999",
+      "after": "1 <= ln['qty'] < 99999",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-055",
+      "line": 111,
+      "operator": "int",
+      "before": "99999",
+      "after": "100000",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-056",
+      "line": 111,
+      "operator": "int",
+      "before": "99999",
+      "after": "99998",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-058",
+      "line": 113,
+      "operator": "compare",
+      "before": "0 <= ln['unit_price_minor'] <= 999999999",
+      "after": "0 < ln['unit_price_minor'] <= 999999999",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-059",
+      "line": 113,
+      "operator": "compare",
+      "before": "0 <= ln['unit_price_minor'] <= 999999999",
+      "after": "0 <= ln['unit_price_minor'] < 999999999",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-060",
+      "line": 113,
+      "operator": "int",
+      "before": "0",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-061",
+      "line": 113,
+      "operator": "int",
+      "before": "0",
+      "after": "-1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-062",
+      "line": 113,
+      "operator": "int",
+      "before": "999999999",
+      "after": "1000000000",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-063",
+      "line": 113,
+      "operator": "int",
+      "before": "999999999",
+      "after": "999999998",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-064",
+      "line": 115,
+      "operator": "compare",
+      "before": "len(_nfkc(ln['description'])) > 30",
+      "after": "len(_nfkc(ln['description'])) >= 30",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-065",
+      "line": 115,
+      "operator": "int",
+      "before": "30",
+      "after": "31",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-066",
+      "line": 115,
+      "operator": "int",
+      "before": "30",
+      "after": "29",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-075",
+      "line": 142,
+      "operator": "compare",
+      "before": "'postcode_int' in self.defects",
+      "after": "'postcode_int' not in self.defects",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-078",
+      "line": 151,
+      "operator": "compare",
+      "before": "'total_first_page' in self.defects",
+      "after": "'total_first_page' not in self.defects",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-089",
+      "line": 155,
+      "operator": "int",
+      "before": "8",
+      "after": "9",
+      "status": "survived",
+      "killing_cases": 0
+     }
+    ]
+   },
+   "derived": {
+    "cases": 75,
+    "covered_lines": 118,
+    "mutants": 98,
+    "killed_by_oracle": 67,
+    "crashed": 23,
+    "incomplete": 0,
+    "survived": 8,
+    "oracle_kill_rate": 0.893,
+    "survivors": [
+     {
+      "mutant_id": "ORD-008",
+      "line": 71,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-011",
+      "line": 74,
+      "operator": "int",
+      "before": "0",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-012",
+      "line": 74,
+      "operator": "int",
+      "before": "0",
+      "after": "-1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-019",
+      "line": 78,
+      "operator": "str",
+      "before": "'T'",
+      "after": "''",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-037",
+      "line": 101,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-041",
+      "line": 104,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-089",
+      "line": 155,
+      "operator": "int",
+      "before": "8",
+      "after": "9",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-098",
+      "line": 179,
+      "operator": "compare",
+      "before": "current != 'CONFIRMED'",
+      "after": "current == 'CONFIRMED'",
+      "status": "survived",
+      "killing_cases": 0
+     }
+    ]
+   },
+   "hand+derived": {
+    "cases": 87,
+    "covered_lines": 122,
+    "mutants": 99,
+    "killed_by_oracle": 69,
+    "crashed": 23,
+    "incomplete": 0,
+    "survived": 7,
+    "oracle_kill_rate": 0.908,
+    "survivors": [
+     {
+      "mutant_id": "ORD-008",
+      "line": 71,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-011",
+      "line": 74,
+      "operator": "int",
+      "before": "0",
+      "after": "1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-012",
+      "line": 74,
+      "operator": "int",
+      "before": "0",
+      "after": "-1",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-019",
+      "line": 78,
+      "operator": "str",
+      "before": "'T'",
+      "after": "''",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-037",
+      "line": 101,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-041",
+      "line": 104,
+      "operator": "str",
+      "before": "''",
+      "after": "' '",
+      "status": "survived",
+      "killing_cases": 0
+     },
+     {
+      "mutant_id": "ORD-089",
+      "line": 155,
+      "operator": "int",
+      "before": "8",
+      "after": "9",
+      "status": "survived",
+      "killing_cases": 0
+     }
+    ]
+   }
+  },
+  "output_leaf_sensitivity": {
+   "payments C001 (pacs.008)": {
+    "leaves": 20,
+    "constrained": 19,
+    "unconstrained": [
+     "Document/FIToFICstmrCdtTrf/GrpHdr/MsgId"
+    ]
+   },
+   "orders O002 (JSON)": {
+    "leaves": 26,
+    "constrained": 26,
+    "unconstrained": []
+   }
+  }
+ },
+ "limitations": "Mutation operators are a small fixed set; equivalent mutants are not removed automatically, so a kill rate below 1 does not by itself mean a gap. Seeded hand-written mutants (M01-M12) remain in EV-ORACLE.",
+ "verdict": "measured"
+}

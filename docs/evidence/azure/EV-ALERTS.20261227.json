@@ -1,0 +1,121 @@
+{
+ "evidence_id": "EV-ALERTS",
+ "requirements": [
+  "NFR-06",
+  "NFR-14"
+ ],
+ "purpose": "Azure Monitor alerts that fired, and the telemetry before two of them",
+ "captured_at": "2026-12-27T11:06:19+00:00",
+ "environment": "azure",
+ "fired": [
+  {
+   "rule": "alert-redacted-env-cutover-hold",
+   "fired_at": "2026-12-25T00:27:40.1522036Z"
+  },
+  {
+   "rule": "alert-redacted-env-cutover-hold",
+   "fired_at": "2026-12-25T00:28:45.1268974Z"
+  },
+  {
+   "rule": "alert-redacted-env-cutover-hold",
+   "fired_at": "2026-12-25T00:29:37.6983839Z"
+  },
+  {
+   "rule": "alert-redacted-env-cutover-hold",
+   "fired_at": "2026-12-25T00:30:41.583587Z"
+  },
+  {
+   "rule": "alert-redacted-env-cutover-hold",
+   "fired_at": "2026-12-25T00:31:39.6415049Z"
+  },
+  {
+   "rule": "alert-redacted-env-cutover-hold",
+   "fired_at": "2026-12-25T21:53:41.8279179Z"
+  },
+  {
+   "rule": "alert-redacted-env-cutover-hold",
+   "fired_at": "2026-12-25T21:54:38.5369148Z"
+  },
+  {
+   "rule": "alert-redacted-env-cutover-hold",
+   "fired_at": "2026-12-25T21:55:38.9209929Z"
+  },
+  {
+   "rule": "alert-redacted-env-cutover-hold",
+   "fired_at": "2026-12-25T21:56:42.7604626Z"
+  },
+  {
+   "rule": "alert-redacted-env-cutover-hold",
+   "fired_at": "2026-12-25T21:57:41.5624607Z"
+  },
+  {
+   "rule": "alert-redacted-env-work-stopped",
+   "fired_at": "2026-12-27T09:53:48.1490692Z"
+  },
+  {
+   "rule": "alert-redacted-env-work-stopped",
+   "fired_at": "2026-12-27T09:58:48.991202Z"
+  },
+  {
+   "rule": "alert-redacted-env-work-stopped",
+   "fired_at": "2026-12-27T10:03:50.3866379Z"
+  },
+  {
+   "rule": "alert-redacted-env-api-slow",
+   "fired_at": "2026-12-27T10:41:48.4791567Z"
+  }
+ ],
+ "chain_lost_window_20261225": {
+  "request_failed_in_sign_in_sidecar": [
+   {
+    "TimeGenerated": "2026-12-25T21:52:29.5402703Z",
+    "app": "ca-redacted-env-fed-portal",
+    "line": "fail: Middleware[0]\n       Failed to forward request to http://127.0.0.1:8000. Encountered a System.Net.Http.HttpRequestException exception after 7.147ms with message: An error occ"
+   }
+  ],
+  "caller_saw": [
+   {
+    "Name": "POST /api/ingest/metrics",
+    "ResultCode": "500",
+    "TimeGenerated": "2026-12-25T21:52:28.12615Z"
+   }
+  ],
+  "events": [
+   {
+    "TimeGenerated": "2026-12-25T21:52:28.168842Z",
+    "event": "federation.send_failed",
+    "rule": "",
+    "severity": "",
+    "target": ""
+   },
+   {
+    "TimeGenerated": "2026-12-25T21:52:33.985325Z",
+    "event": "monitor.alert",
+    "rule": "MON-DATA-01",
+    "severity": "Unknown",
+    "target": "P-7F3A"
+   }
+  ]
+ },
+ "chain_agent_stopped_20261227": {
+  "events": [
+   {
+    "TimeGenerated": "2026-12-27T09:49:28.785025Z",
+    "event": "agent.stopped",
+    "reason": "BudgetExhausted",
+    "role": "a2"
+   },
+   {
+    "TimeGenerated": "2026-12-27T09:49:28.792765Z",
+    "event": "agent.stopped",
+    "reason": "BudgetExhausted",
+    "role": "a2"
+   }
+  ]
+ },
+ "limitations": [
+  "a repeated entry of one rule is one evaluation that was still true, not a new problem",
+  "no person acknowledged any alert"
+ ],
+ "verdict": "measured"
+}

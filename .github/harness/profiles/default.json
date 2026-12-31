@@ -1,0 +1,16 @@
+{
+  "profile_id": "default",
+  "model": "gpt-6.3-astra",
+  "limits": {"max_plans": 5, "max_llm_calls": 30, "max_tokens": 200000},
+  "reasoning_effort": "medium",
+  "llm_timeout_s": 120.0,
+  "llm_max_retries": 2,
+  "deadline_s": 900.0,
+  "max_optional_drills": 3,
+  "agents": {
+    "a4-cutover-explainer": {
+      "limits": {"max_plans": 1, "max_llm_calls": 2, "max_tokens": 8000},
+      "deadline_s": 20.0
+    }
+  }
+}

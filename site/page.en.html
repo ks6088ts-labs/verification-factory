@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Decide a shared migration on evidence: a design pattern with four boundaries</title>
+<meta name="description" content="A white paper that proposes a design pattern for deciding, on evidence, whether many organizations are ready to switch together. It covers the gap in existing guidance, an implementation on Azure, results and limits, alternatives, and when to use it.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Decide a shared migration on evidence: a design pattern with four boundaries">
+<meta property="og:description" content="A white paper that proposes a design pattern for deciding, on evidence, whether many organizations are ready to switch together. It covers the gap in existing guidance, an implementation on Azure, results and limits, alternatives, and when to use it.">
+<meta property="og:image" content="https://ks6088ts-labs.github.io/verification-factory/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<div class="bar">
+<span>Verification factory: white paper</span>
+<label class="switch"><input type="checkbox" id="theme-light" autocomplete="off"> Light theme</label>
+<a href="./ja/" hreflang="ja" lang="ja" data-language="ja">日本語</a>
+<a href="repo:">GitHub</a>
+</div>
+<header class="hero" style="background-image:url('{{asset:site/images/hero-wave.jpg}}')">
+<div class="inner">
+<div>
+<p class="kicker">White paper</p>
+<h1>Decide a shared migration on evidence<span>A design pattern with four boundaries, for migrations that many organizations must complete together</span></h1>
+<dl class="meta">
+<div><dt>Version</dt><dd>31 December 2026</dd></div>
+<div><dt>Readers</dt><dd>People who decide whether a migration may proceed, and architects who design its tests. No knowledge of payments is needed</dd></div>
+<div><dt>Scope</dt><dd>An example in which two fictional banks replace a shared payment gateway. A reference implementation that ran on Azure, measured with synthetic data</dd></div>
+</dl>
+</div>
+<img src="{{asset:site/images/ring-unknown.webp}}" width="760" height="760" alt="Nine banks are connected to one shared gateway in the middle. Every bank has a question mark, because nobody knows whether it is ready.">
+</div>
+<ul class="kpi">
+<li><b>{{kpi.defects_found}} of {{kpi.defects}}</b><span>planted defects detected, with {{kpi.false_rejects}} false rejections of a correct version</span></li>
+<li><b>{{kpi.forbidden_refused}} of {{kpi.forbidden}}</b><span>forbidden requests to the other bank and the shared environment refused</span></li>
+<li><b>{{kpi.ai}}% vs {{kpi.random}}%</b><span>of new defects found by the best AI model and by random choice: not the lead required in advance</span></li>
+<li><b>Fail</b><span>overall verdict of the full validation on Azure on 31 December, because of one inconclusive check. Chapter 6 gives the reasons</span></li>
+</ul>
+</header>
+<div class="layout">
+<nav aria-label="Contents">
+<p>Contents</p>
+<ol>
+<li><a href="#summary">1. Executive summary</a></li>
+<li><a href="#problem">2. Problem statement</a></li>
+<li><a href="#gap">3. Existing approaches and gap</a></li>
+<li><a href="#pattern">4. Proposed pattern</a></li>
+<li><a href="#architecture">5. Architecture and implementation</a></li>
+<li><a href="#evidence">6. Evidence and results</a></li>
+<li><a href="#tradeoffs">7. Trade-offs and alternatives</a></li>
+<li><a href="#fit">8. When to use it, and when not</a></li>
+<li><a href="#lessons">9. Lessons learned</a></li>
+<li><a href="#conclusion">10. Conclusion</a></li>
+<li><a href="#references">References</a></li>
+</ol>
+</nav>
+<main>
+<p class="notice">All data in this paper is synthetic, and the banks are fictional. The results show only whether the design worked under these conditions. They do not show an effect at a real bank, a saving of effort or compliance with any regulation.</p>
+
+<section>
+<h2 id="summary">1. Executive summary</h2>
+<p>When many organizations move to one system together, a single one that is not ready can harm all the others. Yet readiness is often judged by reports of dates and pass counts. A pass count alone can hide a wrong expectation, a missing test or a run that stopped halfway.</p>
+<p class="claim">Whether a migration may proceed should be decided on evidence that four boundaries protect, not on dates or pass counts.</p>
+<ul class="cards">
+<li><b>1. Stay off production</b><span>A test that should prevent an incident must not be able to cause one</span></li>
+<li><b>2. Keep verdicts away from AI</b><span>Independent rules judge, and the same input always gets the same result</span></li>
+<li><b>3. Keep details inside</b><span>Only a signed summary leaves each organization</span></li>
+<li><b>4. Have people approve a fixed version</b><span>If the evidence changes, they approve again</span></li>
+</ul>
+<p>The pattern was implemented on Azure and tried on an example in which two fictional banks replace a shared payment gateway. It stopped a gateway that lost data before the switch, and it refused every forbidden request to the other bank. It also exposed a defect of its own: a test run that had stopped halfway was approved. That defect has been fixed.</p>
+<p>The platform ran end to end on Azure in 14 automated rounds in December 2026, and 8 of them passed. With AI and without it, all 30 bank runs of 31 December reached the right verdict. <a href="#ran">Section 6.1</a> separates what ran on Azure, what ran only on a workstation and what has not been shown.</p>
+<p>Architects can take away three points.</p>
+<ol>
+<li><strong>Enforce boundaries with identities, networks and servers, not with instructions to an AI.</strong> The harder a rule is to break, the less it depends on how an AI or a person behaves.</li>
+<li><strong>Carry the status “unknown” all the way to the server that accepts the approval, not only to the page.</strong> A status can be lost between parts that are each correct (<a href="#evidence">chapter 6</a>).</li>
+<li><strong>Place AI where the decision still stands without it.</strong> How well AI chooses tests depends on the model. On {{kpi.defects_new}} new defects, the best model found {{kpi.ai}}% and random choice {{kpi.random}}%. The lead of {{ai.unused.0.lead}} points is below the 10 points required in advance. A second comparison inside the Azure environment did not show an advantage either. On the {{deployed.shared.defects}} defects that all five models could test there, they found between {{deployed.shared.models.4.ai}}% and {{deployed.shared.models.0.ai}}%, and random choice {{deployed.shared.random60}}%.</li>
+</ol>
+</section>
+
+<section>
+<h2 id="problem">2. Problem statement</h2>
+<h3>2.1 The business problem: readiness is judged by dates and reports</h3>
+<div class="media">
+<img src="{{asset:site/images/ring-failed.webp}}" width="760" height="760" loading="lazy" alt="A failure at the connection of one bank has reached the shared gateway in the middle, and all nine banks have turned red.">
+<div>
+<p>A payment gateway converts and relays messages between a bank's systems and the national payment network. Smaller banks may share one.</p>
+<p>A failure in shared equipment reaches far. In October 2023, an upgrade of shared connection equipment <a href="https://www.zengin-net.jp/announcement/pdf/announcement_20231201.pdf">disrupted transfers at ten Japanese financial institutions</a>. In contrast, the European Central Bank <a href="https://www.ecb.europa.eu/press/pr/date/2022/html/ecb.pr221020~432ea01228.en.html">postponed its new settlement system by four months</a> in 2022 to give users time to finish testing. Neither case is evidence that the design in this paper works.</p>
+</div>
+</div>
+<p>Evidence can also be weakened on its way to the people who decide. When the British bank TSB changed its IT platform in 2018, performance was tested in one of two data centres. According to the regulator, the final report mentioned this, but neither the report nor its summary named the risk, and the departments that signed off did not know about it <a class="cite" href="#r3">[3]</a>. The regulator fined the bank £29.75 million for failings in the programme as a whole. The case is far larger than this example, and it does not show that this design would have helped.</p>
+<p>In a shared migration, several conditions come together that make a wrong decision more likely.</p>
+<div class="scroll" role="region" aria-label="Conditions that make a wrong decision more likely" tabindex="0"><table class="slim">
+<thead><tr><th>Condition</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><th scope="row">Shared impact</th><td>One organization that fails to switch can affect all of them</td></tr>
+<tr><th scope="row">Fixed deadline</th><td>Someone outside sets the date, so there is pressure to report “ready”</td></tr>
+<tr><th scope="row">Knowledge held by few</th><td>The rules of the old system are spread across code, settings and memories</td></tr>
+<tr><th scope="row">Different tests</th><td>Each organization tests in its own way, so results cannot be compared</td></tr>
+<tr><th scope="row">Untested way back</th><td>A procedure exists, but nobody has shown that it works or can carry the load</td></tr>
+</tbody></table></div>
+<p>And noticing a mistake does not mean that it can still be undone.</p>
+<figure class="wide">
+<div class="timeline"><div class="before"><b>Before payments are final</b>You can go back to the old gateway</div><div class="point">Final</div><div class="after"><b>After payments are final</b>You cannot. You compare the records and fix forward</div></div>
+<figcaption>Figure 1. What you can do after the switch. You have to notice a problem while you can still go back.</figcaption>
+</figure>
+
+<h3>2.2 The technical problem: common approaches cannot meet all the constraints</h3>
+<div class="scroll" role="region" aria-label="Constraints and what common approaches lead to" tabindex="0"><table>
+<thead><tr><th>Constraint</th><th>Common approach</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><th scope="row">Content changes while the format stays valid</th><td>Check the format against a schema</td><td>Lost content goes unnoticed (Figure 2)</td></tr>
+<tr><th scope="row">The right answer differs by organization</th><td>Judge everyone with the default settings</td><td>A correct system fails. In another example, <a href="repo:accelerator/docs/verification.md#4-judge-every-participant-with-its-own-settings">8 of 12 checks failed wrongly</a></td></tr>
+<tr><th scope="row">Detailed data may not leave</th><td>Collect it in one place and compare</td><td>It breaks the condition that data stays inside</td></tr>
+<tr><th scope="row">A verdict must be repeatable later</th><td>Let AI decide pass or fail</td><td>The answer can vary, so it cannot be explained to an auditor</td></tr>
+<tr><th scope="row">Evidence can be missing or out of date</th><td>Report only the pass count</td><td>An unfinished or expired result looks like a pass</td></tr>
+</tbody></table></div>
+<p>The first constraint looks like this in practice. A transfer carries a note that says what it is for. One of the gateways under test cut this note short.</p>
+<figure class="wide">
+<div class="letters">
+<div class="letter"><b>The note that was sent</b><em>{{note.full_length}} characters</em><p class="mono">{{note.kept}}{{note.lost}}</p></div>
+<div class="through"><img src="{{asset:docs/images/icons/container-apps.svg}}" alt=""><b>New gateway</b></div>
+<div class="letter"><b>The note that arrived</b><em>{{note.kept_length}} characters</em><p class="mono">{{note.kept}}<s>{{note.lost}}</s></p></div>
+</div>
+<div class="checks"><p class="yes"><b>✓</b>Format check: passed</p><p class="nope"><b>✕</b>Content: {{note.lost_length}} characters are gone. The receiver cannot tell what the money is for</p></div>
+<figcaption>Figure 2. One of the test cases that were used, with synthetic data. If you check only the format, you miss this fault.</figcaption>
+</figure>
+
+<h3>2.3 The question to answer</h3>
+<p class="question">Can you find the organization that is not ready, and stop the switch, without seeing anyone's detailed data?</p>
+</section>
+
+<section>
+<h2 id="gap">3. Existing approaches and gap</h2>
+<h3>3.1 Existing guidance for each part</h3>
+<p>Good guidance already exists for each part. The table is the author's reading of what was checked in December 2026, not an exhaustive survey.</p>
+<div class="scroll" role="region" aria-label="Existing guidance and what is missing" tabindex="0"><table>
+<thead><tr><th>Existing guidance</th><th>What it covers</th><th>What is missing for this problem</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="https://learn.microsoft.com/azure/well-architected/operational-excellence/testing">Strategies for testing</a><small>Azure Well-Architected Framework</small></th><td>Types and priorities of tests, and validation of the tests themselves</td><td>How to compare organizations with different right answers without showing each other the details</td></tr>
+<tr><th scope="row"><a href="https://learn.microsoft.com/dotnet/core/testing/mutation-testing">Mutation testing</a><small>.NET</small></th><td>A way to plant small errors and see whether the tests miss them</td><td>Who receives a missed error that needs a decision about the rules, not another test</td></tr>
+<tr><th scope="row"><a href="https://learn.microsoft.com/azure/devops/pipelines/release/approvals/gates?view=azure-devops">Deployment gates</a><small>Azure Pipelines</small></th><td>A release does not proceed until every configured gate succeeds</td><td>How to notice what nobody configured a gate for</td></tr>
+<tr><th scope="row"><a href="https://learn.microsoft.com/azure/architecture/ai-ml/guide/ai-agent-design-patterns">AI agent design patterns</a><small>Azure Architecture Center</small></th><td>Coordination of agents, limits on iterations, and passing on errors instead of hiding them</td><td>How to carry the fact that an agent stopped at its limit to the business approval</td></tr>
+<tr><th scope="row"><a href="https://learn.microsoft.com/azure/cloud-adoption-framework/migration/preparation-compatibility">Migration preparation</a><small>Cloud Adoption Framework</small></th><td>Readiness criteria, and the evidence that each one requires</td><td>How to keep “no evidence” apart from “passed”, and share that between organizations</td></tr>
+</tbody></table></div>
+<p>These guides explain well how to use the parts and which principles to follow. Within what was checked, however, none of them showed as one pattern <strong>how several organizations can compare readiness without showing each other the details, and carry that evidence unbroken to the approval</strong>. This paper addresses that part.</p>
+<p>The three reasons why a pass count misleads, and how to tell them apart, are explained in a separate <a href="repo:accelerator/docs/white-paper.md">white paper on verigate</a>.</p>
+<h3>3.2 What research says about testing with AI</h3>
+<p>The comparison in this paper follows published work where it could. The table gives the findings that mattered. The <a href="repo:docs/research/Q09_testing_and_llm_evaluation.md">research note</a> lists what each source does not show. It is a targeted reading of {{ai.sources}} papers and reports, not a systematic review.</p>
+<div class="scroll" role="region" aria-label="Findings from research" tabindex="0"><table>
+<thead><tr><th>Question</th><th>Published finding</th><th>Consequence here</th></tr></thead>
+<tbody>
+<tr><th scope="row">What should a test method be compared with?</th><td>A refined method was only slightly better than random testing when the number of tests was small and fixed <a class="cite" href="#r12">[12]</a>. The leader can change as a run goes on <a class="cite" href="#r14">[14]</a></td><td>Random choice is the opponent, every method gets the same number of tests, and the whole course is shown</td></tr>
+<tr><th scope="row">Do language models write good tests?</th><td>Results differ. Models beat established tools on code coverage <a class="cite" href="#r15">[15]</a> and on artificial errors <a class="cite" href="#r17">[17]</a>. Another study found a model better on artificial errors but worse on coverage, and it reproduced none of 136 real bugs, while two older tools reproduced 5.9% and 7.4% <a class="cite" href="#r18">[18]</a></td><td>No general claim about AI. Every result names the model and the conditions</td></tr>
+<tr><th scope="row">May a model give the verdict?</th><td>Knowing the right answer is a problem of its own <a class="cite" href="#r9">[9]</a>. Models agree with people in over 80% of comparisons of chat answers, but they show biases <a class="cite" href="#r10">[10]</a>, and repeated answers can differ <a class="cite" href="#r11">[11]</a></td><td>Rules judge, because an auditor has to be able to repeat the verdict</td></tr>
+<tr><th scope="row">Can artificial defects replace real ones?</th><td>Partly. For 27% of 357 real faults they were no stand-in <a class="cite" href="#r19">[19]</a>, and the link to real faults is weak once the number of tests is held constant <a class="cite" href="#r20">[20]</a></td><td>Results on generated defects are not presented as results on real migrations</td></tr>
+<tr><th scope="row">How often should a run be repeated?</th><td>At least 10 times for each object under test, and more if possible <a class="cite" href="#r13">[13]</a></td><td><strong>Not met.</strong> Each of the 20 defects was tried three times</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2 id="pattern">4. Proposed pattern</h2>
+<h3>4.1 Four boundaries that protect the evidence</h3>
+<p>The proposal is to place four boundaries between the test and the approval, and to give each one a mechanism that holds even when someone tries to cross it. “Four boundaries” is only a name for use in this paper.</p>
+<div class="scroll" role="region" aria-label="The four boundaries" tabindex="0"><table class="wide-table">
+<thead><tr><th>Boundary</th><th>Principle</th><th>What enforces it</th><th>What happens if it breaks</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. Production</th><td>There is no route, credential or button that acts on production</td><td>Connect only to simulated systems and block traffic to the Internet. Limit failure drills to a permit issued by a person</td><td>The test that should prevent an incident causes one</td></tr>
+<tr><th scope="row">2. Verdict</th><td>Rules decide pass or fail, and AI never sees the expected answers</td><td>Run the judge from its own image with its own identity. Give AI only tools with typed inputs and a limit on use</td><td>Whoever creates the tests can also create a pass</td></tr>
+<tr><th scope="row">3. Sharing</th><td>Only the summary that the decision needs leaves the organization</td><td>Separate environments, data and keys. Check the fields before sending, and sign them</td><td>Details leak, or nobody can trust the sender or the content</td></tr>
+<tr><th scope="row">4. Approval</th><td>People approve a fixed version of the evidence</td><td>The server checks the role, the version, the expiry and the readiness. A change makes the approval invalid</td><td>An approval rests on old evidence or an unfinished test</td></tr>
+</tbody></table></div>
+<p>A summary like the one below crosses the third boundary. Payment data and the record of every test stay inside the bank.</p>
+<figure class="wide">
+<div class="share">
+<div class="inside"><b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg>What stays in the bank</b><ul><li>Payment data</li><li>The record of every test</li><li>Settings and material on the old system</li></ul></div>
+<div class="receipt"><b>Signed summary (Bank B)</b><dl><div><dt>Mandatory tests</dt><dd>{{kpi.bank_b_passed}} of {{kpi.mandatory}} passed</dd></div><div><dt>Status</dt><dd class="nope">Not ready</dd></div><div><dt>Reason</dt><dd>Mandatory tests failed</dd></div></dl></div>
+<div class="board"><b>Change board</b><span>The server accepts an approval only when every bank is ready</span></div>
+</div>
+<figcaption>Figure 3. What leaves the bank. During the switch, only permitted totals are sent as well, for monitoring.</figcaption>
+</figure>
+
+<h3>4.2 Divide the work between AI, rules and people</h3>
+<p>One question assigns the work: <strong>must the result be the same every time and stand up to an audit?</strong> If so, a rule or a person owns it. If not, AI may help.</p>
+<ul class="roles">
+<li class="ai"><b>AI explores</b><span>Describes the old system, chooses extra tests, drafts reports</span><em>Cannot decide a verdict or an approval</em></li>
+<li class="rule"><b>Rules judge</b><span>Check every output, work out readiness, raise alerts</span><em>Cannot approve the switch</em></li>
+<li class="man"><b>People decide</b><span>Confirm the description, accept the evidence, approve the switch</span><em>Cannot approve while a bank is not ready</em></li>
+</ul>
+
+<h3>4.3 Keep “unknown” apart from both pass and fail</h3>
+<p>Missing evidence is not a failure, and it is certainly not a pass. Readiness therefore has three values, applied in this order.</p>
+<figure class="wide">
+<ol class="flow three"><li class="nope"><b>Not ready</b>A mandatory test or drill failed, or the evidence was rejected</li><li class="unk"><b>Unknown</b>A test or a review is not finished, or the version, expiry or signature cannot be confirmed</li><li class="yes"><b>Ready</b>Neither applies. People approve, hold or reject</li></ol>
+<figcaption>Figure 4. How readiness is decided. Follow the arrows, and take the first that applies. “Not ready” and “Unknown” cannot be approved.</figcaption>
+</figure>
+
+<h3>4.4 Translate it to another migration</h3>
+<p>Payments are one example. A migration with the same structure can use the pattern once the terms are translated.</p>
+<div class="scroll" role="region" aria-label="Translation to other migrations" tabindex="0"><table>
+<thead><tr><th>In general</th><th>This example</th><th>Orders move to an API</th><th>A customer API gets a new version</th></tr></thead>
+<tbody>
+<tr><th scope="row">Participant</th><td>Bank</td><td>Supplier</td><td>Customer company</td></tr>
+<tr><th scope="row">Shared system that is replaced</th><td>Payment gateway</td><td>Order API</td><td>Customer API</td></tr>
+<tr><th scope="row">Settings of one participant</th><td>Settings of each bank</td><td>Currency decimals, maximum number of lines</td><td>Order of names, status table</td></tr>
+<tr><th scope="row">Valid format, wrong content</th><td>A note is cut short</td><td>A postal code loses its leading zero</td><td>A long name is cut</td></tr>
+<tr><th scope="row">Point of no return</th><td>Payments become final</td><td>Decide with the rule owner</td><td>Decide with the rule owner</td></tr>
+</tbody></table></div>
+<p>The engine that judges contains no knowledge of an industry. What the experts know goes into two kinds of files: a rule pack says what is correct in the domain, and a settings file says what is different for one participant. Three more things change with the industry: the adapter to the system under test, the instructions of the AI agents and the definition of the point of no return.</p>
+<p class="fine">For orders and the customer API, only the judging was tried, on a local machine. The whole platform has never run on anything but payments.</p>
+</section>
+
+<section>
+<h2 id="architecture">5. Architecture and implementation</h2>
+<h3>5.1 Overall architecture</h3>
+<p>Each bank gets an identical environment on Azure, and testing and judging happen inside it. Only the signed summary, and totals during the switch, reach the shared environment. The numbers in the figure show the order of one test run.</p>
+<figure class="wide">
+<div class="arch">
+<div class="row three">
+<div class="node man"><div class="name"><img src="{{asset:docs/images/icons/entra-id.svg}}" alt=""><b>People</b></div><span>sign in with their own role</span><small>Microsoft Entra ID</small></div>
+<div class="node gray"><div class="name"><img src="{{asset:docs/images/icons/github.svg}}" alt=""><b>Code and deployment</b></div><span>GitHub Actions checks each change</span><small>azd and Terraform, from a workstation</small></div>
+<div class="node no"><div class="name"><b>Production payments</b></div><span>no connection, no credentials</span><small>outside this platform</small></div>
+</div>
+<div class="azure"><p class="tag">Azure, Japan East</p>
+<div class="net"><p class="tag">Private network: data behind private endpoints, outbound Internet blocked</p>
+<div class="sides">
+<div class="banks">
+<div class="bank"><p class="tag">Bank A: its own environment</p>
+<div class="parts">
+<div class="node gray to-right"><i class="num">1</i><div class="name"><img src="{{asset:docs/images/icons/container-apps.svg}}" alt=""><b>Bank portal</b></div><span>start, review, send</span><small>Container app</small></div>
+<div class="node gray to-right"><div class="name"><img src="{{asset:docs/images/icons/storage-queue.svg}}" alt=""><b>Queue</b></div><span>holds run requests</span><small>Azure Storage</small></div>
+<div class="node ai to-down"><i class="num">2</i><div class="name"><img src="{{asset:docs/images/icons/container-apps.svg}}" alt=""><b>Test job</b></div><span>tests and AI agents</span><small>Container Apps job</small></div>
+<div class="node gray to-up"><i class="num">4</i><div class="name"><img src="{{asset:docs/images/icons/key-vault.svg}}" alt=""><b>Signing keys</b></div><span>sign evidence and summary</span><small>Azure Key Vault</small></div>
+<div class="node gray"><div class="name"><img src="{{asset:docs/images/icons/sql-database.svg}}" alt=""><b>Run data</b></div><span>status and evidence</span><small>Azure SQL, Blob Storage</small></div>
+<div class="node rule"><i class="num">3</i><div class="name"><img src="{{asset:docs/images/icons/container-apps.svg}}" alt=""><b>Judge</b></div><span>applies fixed rules</span><small>Container app, own identity</small></div>
+</div></div>
+<div class="bank small"><p class="tag">Bank B: the same design, with its own data, keys and identities</p></div>
+</div>
+<div class="export"><b>Only a signed<br>summary</b><small>and totals<br>during the switch</small></div>
+<div class="bank shared"><p class="tag">Alliance: shared</p>
+<div class="stackv">
+<div class="node man"><i class="num">5</i><div class="name"><img src="{{asset:docs/images/icons/container-apps.svg}}" alt=""><b>Readiness and decision</b></div><span>rules check, the board decides</span><small>Container app</small></div>
+<div class="node gray"><div class="name"><img src="{{asset:docs/images/icons/sql-database.svg}}" alt=""><b>Records</b></div><span>summaries, votes, alerts</span><small>Azure SQL</small></div>
+<div class="node rule"><i class="num">6</i><div class="name"><img src="{{asset:docs/images/icons/container-apps.svg}}" alt=""><b>Monitor</b></div><span>fixed rules on totals</span><small>Container app</small></div>
+</div></div>
+</div></div>
+<div class="row four">
+<div class="node ai"><div class="name"><img src="{{asset:docs/images/icons/azure-openai.svg}}" alt=""><b>AI models</b></div><span>used by the agents only</span><small>Microsoft Foundry, Japan East</small></div>
+<div class="node gray"><div class="name"><img src="{{asset:docs/images/icons/container-registry.svg}}" alt=""><b>Images</b></div><span>app and judge kept apart</span><small>Azure Container Registry</small></div>
+<div class="node gray"><div class="name"><img src="{{asset:docs/images/icons/monitor.svg}}" alt=""><b>Logs and alerts</b></div><span>health of the platform</span><small>Azure Monitor</small></div>
+<div class="node gray"><div class="name"><img src="{{asset:docs/images/icons/policy.svg}}" alt=""><b>Location rules</b></div><span>approved regions only</span><small>Azure Policy</small></div>
+</div></div>
+</div>
+<ul class="legend"><li class="ai">AI explores</li><li class="rule">Rules judge</li><li class="man">People decide</li><li class="gray">Supporting parts</li></ul>
+<figcaption>Figure 5. The whole platform as it ran on Azure in December 2026. The gateways under test are simulators. Jobs for evaluation are left out. Since 31 December, the default AI model is processed in the APAC data zone.</figcaption>
+</figure>
+<ol class="steps">
+<li><b>Start</b>An operator chooses the version of the new gateway to test.</li>
+<li><b>Test</b>AI describes how the old gateway behaves, and an expert confirms it. Then come {{kpi.mandatory}} mandatory tests, extra tests chosen by AI, and rehearsals of failures.</li>
+<li><b>Judge</b>A separate service compares every output with fixed rules. AI never sees the expected answers.</li>
+<li><b>Sign and send</b>The bank's auditor checks the evidence. The bank sends a summary with counts, status and reasons only.</li>
+<li><b>Decide</b>The change board approves, holds or rejects the switch.</li>
+<li><b>Watch</b>If something goes wrong during a simulated switch, it stops and shows what can still be done.</li>
+</ol>
+
+<h3>5.2 Inside one bank</h3>
+<p>Everything that a bank must keep sits in one set of resources, which Terraform creates once for each bank. Figure 6 is generated from the same source as the diagrams for operators, so it shows how the actual resources are named. Three details carry the boundaries.</p>
+<ul>
+<li><strong>The judge has its own image and its own identity.</strong> The expected answers exist only in that image. The job that runs the AI agents can ask for a verdict and cannot read the answers.</li>
+<li><strong>Keys do not leave the vault.</strong> The bank signs. The alliance can read only the public key, so it can check a summary but cannot create one.</li>
+<li><strong>No stored passwords between services.</strong> Apps and jobs use managed identities <a class="cite" href="#r24">[24]</a>, and shared keys are switched off for storage.</li>
+</ul>
+<figure class="wide"><div class="plate"><img class="diagram" src="{{asset:docs/images/02-bank-stamp.drawio.svg}}" width="1523" height="1239" loading="lazy" alt="Resources of one bank. The portal, the worker job and the oracle run in Container Apps, each with a managed identity. Azure SQL, storage, the queue and the key vault hold the data and are reached through private endpoints. Signed receipts go to the federation portal. Access to the other bank is denied."></div>
+<figcaption>Figure 6. The resources of one bank, with identities, data and connections. To read the small text, open the <a href="repo:docs/images/02-bank-stamp.drawio.svg">full-size diagram</a>.</figcaption></figure>
+
+<h3>5.3 Network and location</h3>
+<p>Data services have public access switched off and are reached through private endpoints. An endpoint alone would not close the public path <a class="cite" href="#r22">[22]</a>, so both settings are needed. Outbound traffic is limited to a list of Azure services, and everything else to the Internet is denied.</p>
+<figure class="wide"><div class="plate"><img class="diagram" src="{{asset:docs/images/04-network-security.drawio.svg}}" width="1563" height="1189" loading="lazy" alt="Network. A virtual network holds the Container Apps environment and the private endpoints. Outbound rules allow listed Azure services and deny the Internet. Databases, storage, key vaults and AI services have public access off. Azure Policy limits regions and denies global model deployments."></div>
+<figcaption>Figure 7. Network, outbound rules and policy. To read the small text, open the <a href="repo:docs/images/04-network-security.drawio.svg">full-size diagram</a>. There is also the <a href="repo:infra/README.md">complete set of 14</a>.</figcaption></figure>
+
+<p>The location of AI processing is a setting. The default model, gpt-6.3-astra, may be processed anywhere in the Asia Pacific data zone, which covers several countries <a class="cite" href="#r21">[21]</a>. The program accepts this only while the data is declared as synthetic. The setting for one country uses gpt-4.1-mini and denies the data zone by policy <a class="cite" href="#r25">[25]</a>.</p>
+
+<h3>5.4 One test run, step by step</h3>
+<p>A run can wait for people and can be interrupted, so each stage is saved before the next one starts. The last column shows what the board sees if a run ends there.</p>
+<div class="scroll" role="region" aria-label="Stages of one run" tabindex="0"><table class="wide-table">
+<thead><tr><th>Stage</th><th>Who acts</th><th>What is saved</th><th>If it stops here</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. Request</th><td>Operator, in the bank's portal</td><td>The request and the exact configuration of the AI agents, in the database. A message in the queue</td><td>Unknown. The job starts from the message and can try again <a class="cite" href="#r23">[23]</a></td></tr>
+<tr><th scope="row">2. Describe the old system</th><td>AI drafts, with a source for every statement</td><td>The draft and its fingerprint</td><td>Unknown</td></tr>
+<tr><th scope="row">3. Confirm the description</th><td>An expert. AI cannot do this</td><td>The review, tied to that draft</td><td>Unknown. No test starts before the review</td></tr>
+<tr><th scope="row">4. Mandatory tests</th><td>The job runs them, and the judge decides</td><td>Every input, output and verdict</td><td>Unknown</td></tr>
+<tr><th scope="row">5. Extra tests</th><td>AI chooses from a fixed list, within limits. The judge decides</td><td>Plans, verdicts and usage</td><td>Unknown if a limit stops the agent. A defect that is found is recorded, but does not change the verdict (section 6.4)</td></tr>
+<tr><th scope="row">6. Rehearse failures</th><td>The job, within a permit from a person</td><td>Results of each rehearsal</td><td>Unknown</td></tr>
+<tr><th scope="row">7. Seal the evidence</th><td>The job signs</td><td>A signed package with the fingerprint of every file</td><td>Unknown</td></tr>
+<tr><th scope="row">8. Accept and share</th><td>The bank's auditor</td><td>The acceptance and the signed summary</td><td>Unknown until the summary arrives</td></tr>
+<tr><th scope="row">9. Decide</th><td>The change board</td><td>Votes and reasons, for one fixed version</td><td>No approval, no switch</td></tr>
+</tbody></table></div>
+<p class="fine">The <a href="repo:docs/images/08-flow-verification-run.drawio.svg">full sequence diagram</a> shows all 31 messages.</p>
+
+<h3>5.5 How the boundaries map to Azure services</h3>
+<p>Each boundary has a price, which the last column gives.</p>
+<div class="scroll" role="region" aria-label="Boundaries and Azure services" tabindex="0"><table>
+<thead><tr><th>Boundary</th><th>Main Azure services</th><th>Role</th><th>What it costs</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. Production</th><td>Virtual networks, network security groups, private endpoints</td><td>Keep data in a private network and block outbound traffic. No connection to production is created</td><td>The results come from simulated systems, not from the real gateway</td></tr>
+<tr><th scope="row">2. Verdict</th><td>Container Apps, managed identities, Azure Container Registry, Microsoft Foundry</td><td>Separate the image and identity of the judge from those of the test job that uses AI. For real data, use only models that run in the country. This version uses gpt-6.3-astra in the APAC data zone, because all data is synthetic</td><td>One more service that is always running. Inside Japan, only older models were available</td></tr>
+<tr><th scope="row">3. Sharing</th><td>Azure SQL, Blob Storage, Key Vault</td><td>Each bank has its own. The summary is signed with the key of that bank</td><td>One full environment for each bank</td></tr>
+<tr><th scope="row">4. Approval</th><td>Microsoft Entra ID, Container Apps and Azure SQL in the shared environment</td><td>Check the role, and record the votes and reasons for a fixed version</td><td>If the evidence changes, people have to approve again</td></tr>
+<tr><th scope="row">Common</th><td>Storage queues, Azure Monitor, Azure Policy</td><td>Decouple long tests from the portal, watch the health of the platform and limit the regions</td><td>A run can stop, wait and continue, so there are more states to design and test</td></tr>
+</tbody></table></div>
+<p>The rules that are specific to banks are written in configuration files, not in the program. A rule can be changed without reading code, and other subjects can use the same way of judging.</p>
+
+<h3>5.6 Scalability: add a copy for each bank</h3>
+<p>To add a bank, Terraform creates one more copy of Figure 6. One bank's data and waiting work then do not get in the way of another's. Microsoft calls such a copy a stamp and says that adding stamps scales a system almost linearly <a class="cite" href="#r27">[27]</a>. That holds only for the parts that are copied, so the shared parts set the limit.</p>
+<div class="scroll" role="region" aria-label="How each part grows" tabindex="0"><table class="wide-table">
+<thead><tr><th>Part</th><th>One for each bank, or shared</th><th>How it grows</th><th>Limit</th></tr></thead>
+<tbody>
+<tr><th scope="row">Test job</th><td>Each bank</td><td>0 to 3 jobs, started from the queue. Without work, nothing runs</td><td>Three runs at once for each bank, by configuration</td></tr>
+<tr><th scope="row">Portal and judge</th><td>Each bank</td><td>The portal has 1 to 3 copies, added by the number of open requests <a class="cite" href="#r28">[28]</a>. The judge has 1 to 2</td><td>Section 6.7 has the measurement for reading</td></tr>
+<tr><th scope="row">AI model</th><td><strong>Shared</strong></td><td>By a quota of {{scale.quota}} tokens a minute</td><td>Probably the first one to be reached (section 6.7)</td></tr>
+<tr><th scope="row">Monitor</th><td><strong>Shared</strong></td><td>It does not. One copy runs on purpose, because two could disagree</td><td>It would have to be divided by bank</td></tr>
+<tr><th scope="row">Databases</th><td>Each bank, and one shared</td><td>By choosing a larger size. Nothing happens automatically</td><td>Small sizes were used</td></tr>
+</tbody></table></div>
+
+<h3>5.7 Observability: one system decides, another one tells people</h3>
+<p>Two systems watch, because they answer different questions. The platform's own monitor decides whether a switch may go on. It keeps its state in the database and reacts in seconds. Azure Monitor tells people. It reads logs, which need time to arrive <a class="cite" href="#r30">[30]</a>, so it must not take the decision.</p>
+<figure class="wide"><div class="plate"><img class="diagram" src="{{asset:docs/images/06-observability-ops.drawio.svg}}" width="1600" height="1050" loading="lazy" alt="Monitoring. Apps, jobs, databases and the AI service send logs to Azure Monitor. Six rules query the logs and send an email, and a workbook shows service levels, runs and usage. A budget alert uses the same address. On the right are the jobs for evaluation and operation."></div>
+<figcaption>Figure 8. What is collected, and which rules use it. To read the small text, open the <a href="repo:docs/images/06-observability-ops.drawio.svg">full-size diagram</a>.</figcaption></figure>
+<ul>
+<li><strong>Follow one run.</strong> Each run has an ID that connects its events <a class="cite" href="#r31">[31]</a>, and records its versions, steps, verdict and use of AI.</li>
+<li><strong>Silence is a signal.</strong> A bank that stops sending becomes “unknown” and the switch stops. If the monitor itself is silent for five minutes, a rule fires.</li>
+<li><strong>Logs contain no payments.</strong> Prompts, answers of AI and messages are never logged. A filter masks long numbers and message text that arrive by mistake.</li>
+<li><strong>Each alert has a procedure.</strong> The <a href="repo:docs/operations.md">operations guide</a> gives a first safe step for every rule. Nobody is on call yet.</li>
+</ul>
+
+<h3>5.8 A map of the code</h3>
+<p>The source code is on <a href="repo:">GitHub</a> (MIT licence). The numbers are those of Figure 5.</p>
+<ul class="modules">
+<li><i class="num">1</i><b>Bank portal</b><span>Starts tests, reviews, sends the summary</span><code><a href="repo:src/factory/web">src/factory/web/</a></code></li>
+<li><i class="num">2</i><b>Test job and AI</b><span>Runs the steps and calls the AI roles</span><code><a href="repo:src/factory/orchestrator.py">orchestrator.py</a> <a href="repo:src/factory/agents">agents/</a></code></li>
+<li><i class="num">3</i><b>Judge</b><span>Loads the rules and gives the verdict</span><code><a href="repo:src/factory/oracle">src/factory/oracle/</a></code></li>
+<li><i class="num">4</i><b>Evidence and signing</b><span>Packs the records and signs them</span><code><a href="repo:src/factory/evidence.py">evidence.py</a> <a href="repo:src/factory/signing.py">signing.py</a></code></li>
+<li><i class="num">5</i><b>Readiness and decision</b><span>Checks summaries and takes the decision</span><code><a href="repo:src/factory/federation">src/factory/federation/</a></code></li>
+<li><i class="num">6</i><b>Monitor</b><span>Watches totals during the switch</span><code><a href="repo:src/factory/monitor">src/factory/monitor/</a></code></li>
+<li><b>Judging library</b><span>The way of judging, free of payments (verigate)</span><code><a href="repo:accelerator">accelerator/</a></code></li>
+<li><b>Test material</b><span>Tests, expected answers, settings per bank</span><code><a href="repo:kit">kit/</a> <a href="repo:golden">golden/</a> <a href="repo:banks">banks/</a></code></li>
+<li><b>Azure setup</b><span>Terraform for the whole environment</span><code><a href="repo:infra">infra/</a></code></li>
+<li><b>Tests</b><span>Checks without AI on every change</span><code><a href="repo:tests">tests/</a></code></li>
+<li><b>Records of measurements</b><span>Where the numbers on this page come from</span><code><a href="repo:docs/evidence/README.md">docs/evidence/</a></code></li>
+<li><b>Requirements and reasons</b><span>What to build, and why it was built this way</span><code><a href="repo:docs/prd.md">PRD</a> <a href="repo:docs/adr/README.md">ADR</a></code></li>
+</ul>
+</section>
+
+<section>
+<h2 id="evidence">6. Evidence and results</h2>
+<h3 id="ran">6.1 What has run, and where</h3>
+<p>The design is not only a proposal. The table states for each part where it ran, what was observed and what that leaves open. “Azure” means a deployed environment in Japan East. The environments used until 27 December have been deleted, and their records remain.</p>
+<div class="scroll" role="region" aria-label="What has run, and where" tabindex="0"><table class="wide-table">
+<thead><tr><th>Part</th><th>Where it ran</th><th>Observed</th><th>What stays open</th></tr></thead>
+<tbody>
+<tr><th scope="row">The whole path, with gpt-4.1-mini</th><td class="yes">Azure, 12, 25 and 27 December</td><td>{{azure.rounds}} rounds with {{azure.runs}} bank runs. {{azure.runs_finished}} runs finished and {{azure.runs_stopped}} stopped early. <a href="repo:docs/evidence/azure/EV-CLOUD-E2E.20261225.json">{{azure.rounds_passed}} round passed</a>, on 25 December</td><td>The other rounds failed: one approved an unfinished run, and in two an agent used up its limit</td></tr>
+<tr><th scope="row">The whole path, with gpt-6.3-astra and without AI</th><td class="yes">Azure, 31 December</td><td>{{deployed.with_ai.rounds}} rounds with AI and {{deployed.without_ai.rounds}} without. <a href="repo:docs/evidence/local/EV-ANALYSIS-AZURE.json">All 30 bank runs</a> finished with the right verdict. {{deployed.with_ai.passed}} and {{deployed.without_ai.passed}} rounds passed</td><td>Three rounds failed for one reason: a wave that is approved again <a href="repo:docs/evidence/azure/EV-WAVE-REPEAT.20261231-azure.json">is suspended by a freshness alert</a>. Section 6.4 lists this as an open gap</td></tr>
+<tr><th scope="row">Refusing the approval</th><td class="yes">Azure</td><td>In all 14 rounds, a bank that was not ready was refused. An unfinished run was <a href="repo:docs/evidence/azure/EV-CLOUD-E2E-FIRST.20261212.json">accepted once</a>, and after the fix refused <a href="repo:docs/evidence/azure/EV-CLOUD-E2E.20261227.json">twice</a></td><td>One account held every role</td></tr>
+<tr><th scope="row">Signed evidence</th><td class="yes">Azure</td><td>All 42 signatures of the 14 rounds were confirmed by a separate check with the key from the vault</td><td>No outside auditor has examined it</td></tr>
+<tr><th scope="row">Restoring a database</th><td class="yes">Azure, 27 and 31 December</td><td><a href="repo:docs/evidence/azure/EV-RESTORE.20261231-azure.json">{{azure.restore_s}} seconds</a> on 31 December and 123 on 27 December, with no difference in the files that were checked. A restore creates a new database <a class="cite" href="#r26">[26]</a></td><td>One small database. The time varies about fourfold</td></tr>
+<tr><th scope="row">Load on the pages</th><td class="yes">Azure, 31 December</td><td><a href="repo:docs/evidence/azure/EV-LOAD.20261231-azure.json">{{azure.load_requests}} requests, {{azure.load_errors}} errors</a>. Up to {{azure.load_readers}} readers at once, 95% of answers came within {{azure.load_p95_ms}} ms</td><td>Above {{azure.load_readers}} readers, answers took longer than the target of one second</td></tr>
+<tr><th scope="row">Going back to an earlier release</th><td class="yes">Azure, 27 December</td><td><a href="repo:docs/evidence/azure/EV-RUN-RELEASE-2.20261227.json">212 seconds</a> for 12 apps and jobs, checks included</td><td>One rehearsal by one person</td></tr>
+<tr><th scope="row">The AI comparison</th><td class="yes">Workstation, then Azure, 31 December</td><td>Five models on new defects (section 6.5)</td><td>The model service refused requests during the run on Azure (<a href="repo:docs/evidence/azure/EV-THROTTLING.20261231-azure.json">record</a>)</td></tr>
+<tr><th scope="row">More than two banks</th><td class="unk">Workstation</td><td><a href="repo:docs/evidence/local/EV-ISOLATION.json">3, 5 and 8 banks</a>. When one stopped, the others became ready, and the approval was refused</td><td>Not on Azure</td></tr>
+<tr><th scope="row">Other subjects</th><td class="unk">Workstation</td><td>Only the judging, for orders and a customer API</td><td>The platform as a whole</td></tr>
+</tbody></table></div>
+<p>You can check part of this yourself. The first two rows need no cloud and no AI model.</p>
+<div class="scroll" role="region" aria-label="How to try it" tabindex="0"><table>
+<thead><tr><th>Try</th><th>Command</th><th>What you need</th></tr></thead>
+<tbody>
+<tr><th scope="row">The judging, on a customer API</th><td><code>uv run --frozen verigate demo --domain api</code></td><td>A copy of the repository and uv. In this example, wrong settings make a correct system fail 8 of 12 cases</td></tr>
+<tr><th scope="row">The portals of two banks and the alliance</th><td><code>uv run --frozen factory dev</code></td><td>The same. The <a href="repo:README.md">README</a> lists the preparation</td></tr>
+<tr><th scope="row">The environment on Azure</th><td><code>./scripts/azd/deploy.sh local</code></td><td>A subscription, rights to assign roles, and quota for the AI model. The <a href="repo:infra/DEPLOY.md">deployment guide</a> has the details. One day cost USD {{kpi.cost}} with gpt-4.1-mini</td></tr>
+</tbody></table></div>
+
+<h3>6.2 Results for each boundary</h3>
+<p>In tests with synthetic data, the four boundaries of the current version worked as designed. The first run on 12 December, however, exposed a gap in the fourth one (section 6.4), and every result comes with conditions.</p>
+<div class="scroll" role="region" aria-label="Results for each boundary" tabindex="0"><table class="wide-table">
+<thead><tr><th>Boundary</th><th>What was checked</th><th>Result</th><th>Conditions and limits</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. Production</th><td>Is traffic to the Internet blocked?</td><td><a href="repo:docs/evidence/azure/EV-EGRESS.20261231-azure.json">No connection in both rounds with the block</a>. It connected only while it was allowed temporarily</td><td>One host and one port only</td></tr>
+<tr><th scope="row">2. Verdict</th><td>Are defects found, and correct versions not rejected?</td><td><a href="repo:docs/evidence/azure/EV-ORACLE.20261231-azure.json">{{kpi.defects_found}} of {{kpi.defects}} detected</a>, {{kpi.false_rejects}} false rejections, and the same verdicts in three runs</td><td>One author wrote both the defects and the rules. It is no proof that unknown defects are found</td></tr>
+<tr><th scope="row">3. Sharing</th><td>Are forbidden requests to the other bank and the shared environment refused?</td><td><a href="repo:docs/evidence/azure/EV-ACCESS-CLOUD.20261231-azure.json">{{kpi.forbidden_refused}} of {{kpi.forbidden}} refused</a></td><td>Tried from Bank A only. Both banks are in one tenant. Whether totals could reveal a person or a payment has not been reviewed</td></tr>
+<tr><th scope="row">4. Approval</th><td>Are self-approval, approval by AI, approval of an old version and the like refused?</td><td><a href="repo:docs/evidence/azure/EV-APPROVAL.20261231-azure.json">{{kpi.approval_ok}} of {{kpi.approval}} cases as expected</a></td><td>Tested inside one process. On Azure, one account held every role</td></tr>
+<tr><th scope="row">Monitoring during the switch</th><td>How long until a problem is noticed?</td><td><a href="repo:docs/evidence/azure/EV-MONITOR-CLOUD.20261231-azure.json">All {{kpi.monitor_problems}} problems found</a>, with a 95th percentile of about {{kpi.monitor_p95_s}} seconds and no false alert</td><td>Measured at about a quarter of the target load</td></tr>
+</tbody></table></div>
+<p>In the run of 25 December, both banks became ready and <a href="repo:docs/evidence/azure/EV-CLOUD-E2E.20261225.json">the switch was approved</a>, with a demo setting in which one approval is enough. That round ran only the end-to-end check, so it is incomplete as a full validation. The <a href="repo:docs/evidence/azure/EV-RUN.20261227.json">full validations</a> of 12 and 27 December have the overall verdict fail. There are two reasons. One access check, the Internet connection, was inconclusive. And some test runs stopped halfway, while the validation script expected every run to finish. The <a href="repo:docs/evidence/azure/EV-RUN.20261231-azure.json">full validation</a> of 31 December fails only for the first reason. All its test runs finished. A <a href="repo:docs/evidence/azure/EV-EGRESS.20261231-azure.json">separate check</a> showed that the network rule does block that connection.</p>
+
+<h3>6.3 A bad switch was stopped without seeing the data</h3>
+<p>The gateway that cut the note failed {{kpi.bank_b_failed}} of {{kpi.mandatory}} mandatory tests at Bank B. The server refused the approval. The board sees only the status and the reasons, and not one payment.</p>
+<figure class="wide"><img class="shot" src="{{asset:docs/images/ui-wave-not-ready.png}}" width="1280" height="860" loading="lazy" alt="The page of the board. Bank A passed all 200 tests and is ready. Bank B passed 180, failed 20 and is not ready. The page says that the switch cannot be approved yet.">
+<figcaption>Figure 9. The page of the board, from a local run.</figcaption></figure>
+
+<h3>6.4 “Unknown” was lost between correct parts</h3>
+<p>The most important finding came from a failure. On 12 December 2026, Bank B's repaired version passed all {{kpi.mandatory}} mandatory tests, but the run had stopped halfway. The summary did not say so, and <a href="repo:docs/evidence/azure/EV-CLOUD-E2E-FIRST.20261212.json">the approval went through</a>. There was a rule that missing evidence means “unknown”, but nothing told the rule that evidence was missing. On the same day, the summary was changed to include whether the run had finished.</p>
+<figure class="wide">
+<div class="cases">
+<p class="when">Before the fix</p>
+<ol class="flow four"><li class="unk">Test unfinished</li><li class="nope">Summary leaves it out</li><li class="nope">Shown as “Ready”</li><li class="nope">Approval accepted</li></ol>
+<p class="when">After the fix</p>
+<ol class="flow four"><li class="unk">Test unfinished</li><li class="yes">Summary says so</li><li class="yes">Shown as “Unknown”</li><li class="yes">Approval refused</li></ol>
+</div>
+<figcaption>Figure 10. How an unfinished test reached the approval. The behaviour after the fix was seen on Azure on 12 and 27 December.</figcaption>
+</figure>
+
+<p>The runs of December exposed two more gaps in the design. The table gives the state of all three.</p>
+<div class="scroll" id="gaps" role="region" aria-label="Three gaps in the design" tabindex="0"><table>
+<thead><tr><th>Gap</th><th>State on 31 December</th></tr></thead>
+<tbody>
+<tr><td>A run that had stopped early was shown as “Ready”, and the approval went through</td><td><strong>Fixed.</strong> The summary now includes the outcome of the run. Later, banks with an unfinished run were “Unknown”, and the approval was refused</td></tr>
+<tr><td>After a second approval, the monitor <a href="repo:docs/evidence/azure/EV-WAVE-REPEAT.20261231-azure.json">counts the pause before it as missing data</a> and stops the switch</td><td><strong>Not fixed.</strong> The error is on the safe side</td></tr>
+<tr><td>When an extra test finds a defect, the verdict does not change. If the bank’s auditor overlooks it, <a href="repo:tests/test_platform.py">the bank becomes “Ready”</a></td><td><strong>Not decided.</strong> Someone has to say what such a finding must do</td></tr>
+</tbody></table></div>
+
+<h3>6.5 The effect of AI</h3>
+<p>Can an AI agent choose better extra tests than chance? The comparison had three steps.</p>
+<ol>
+<li><strong>Hide one defect.</strong> A program made defects that neither the mandatory tests nor a fixed set of 28 further tests find. In one of them, the payer’s name is cut after 101 characters if it contains a letter outside plain English.</li>
+<li><strong>Choose up to 60 extra tests in two ways.</strong> Only the way of choosing differs.</li>
+<li><strong>Check whether the defect was found.</strong> It counts as found if at least one chosen test fails.</li>
+</ol>
+<div class="scroll" role="region" aria-label="The two ways of choosing tests" tabindex="0"><table>
+<thead><tr><th></th><th>Choice by AI</th><th>Random choice</th></tr></thead>
+<tbody>
+<tr><th scope="row">What it works from</th><td>The bank’s data formats, the results so far and the risks of the old gateway</td><td>A list of {{deployed.second_defect.of}} tests, which combines fields, lengths, kinds of letter and similar values</td></tr>
+<tr><th scope="row">How it chooses</th><td>It guesses where something may be broken, and picks up to 12 tests at a time</td><td>A program picks tests with random numbers. Every test is equally likely, and none is picked twice</td></tr>
+<tr><th scope="row">Results along the way</th><td>It sees which tests passed, and can change what it picks next</td><td>Not used</td></tr>
+</tbody></table></div>
+<p>AI has an advantage only if it leads every other method by at least 10 points. This rule was fixed before the runs. The table shows its two applications to {{ai.unused.0.name}}, the default model.</p>
+<div class="scroll" id="ai-azure" role="region" aria-label="Results under the rule fixed in advance" tabindex="0"><table>
+<thead><tr><th>Where it ran</th><th>Defects</th><th>Found by AI</th><th>Found by random choice</th><th>Lead in points (95% interval)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Workstation</th><td>{{kpi.defects_new}}</td><td>{{ai.unused.0.ai}}%</td><td>{{ai.unused.0.random}}%</td><td>{{ai.unused.0.lead}} ({{ai.unused.0.low}} to {{ai.unused.0.high}})</td></tr>
+<tr><th scope="row">Azure</th><td>{{deployed.models.0.all.defects}}</td><td>{{deployed.models.0.all.ai}}%</td><td>{{deployed.models.0.all.random}}%</td><td>{{deployed.models.0.all.lead}} ({{deployed.models.0.all.low}} to {{deployed.models.0.all.high}})</td></tr>
+</tbody></table></div>
+<p><strong>No advantage over random choice is shown.</strong> On the workstation, the lead was too small. On Azure, the model service refused many requests, and {{deployed.models.0.refused}} of {{deployed.models.0.runs}} runs stopped early. Over all {{deployed.models.0.all.defects}} defects, four other models did not beat random choice either. Tests from the specification found {{ai.derived}}% on the workstation.</p>
+<p>To compare the models under the same conditions, the next figure and table use only the {{deployed.shared.defects}} defects for which no run of any model was refused. Each model ran five times on each of them.</p>
+<figure class="wide"><img class="chart" src="{{asset:site/images/detection-curve-models.svg}}" width="1060" height="462" loading="lazy" alt="Line chart with five AI models and random choice on the same {{deployed.shared.defects}} defects. Random choice rises early, to {{deployed.shared.random12}}% after 12 tests and {{deployed.shared.random60}}% after 60. {{deployed.shared.models.1.name}} rises steeply at about 20 tests and {{deployed.shared.models.0.name}} at about 30, and both catch up with random choice. {{deployed.shared.models.2.name}} ends at {{deployed.shared.models.2.ai}}%, {{deployed.shared.models.3.name}} at {{deployed.shared.models.3.ai}}% and {{deployed.shared.models.4.name}} at {{deployed.shared.models.4.ai}}%.">
+<figcaption>Figure 11. The share of defects found by the number of extra tests so far, on Azure (<a href="repo:docs/evidence/local/EV-ANALYSIS-AZURE.json">analysis</a>).</figcaption></figure>
+<div class="scroll" role="region" aria-label="Five models on the same defects" tabindex="0"><table>
+<thead><tr><th>Method</th><th>Extra tests per run</th><th>Defects found</th><th>Lead over random choice in points (95% interval)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Random choice</th><td>60</td><td>{{deployed.shared.random60}}%</td><td>–</td></tr>
+<tr><th scope="row">{{deployed.shared.models.0.name}}</th><td>{{deployed.shared.models.0.tests}}</td><td>{{deployed.shared.models.0.ai}}%</td><td>{{deployed.shared.models.0.lead}} ({{deployed.shared.models.0.low}} to {{deployed.shared.models.0.high}})</td></tr>
+<tr><th scope="row">{{deployed.shared.models.1.name}}</th><td>{{deployed.shared.models.1.tests}}</td><td>{{deployed.shared.models.1.ai}}%</td><td>{{deployed.shared.models.1.lead}} ({{deployed.shared.models.1.low}} to {{deployed.shared.models.1.high}})</td></tr>
+<tr><th scope="row">{{deployed.shared.models.2.name}}</th><td>{{deployed.shared.models.2.tests}}</td><td>{{deployed.shared.models.2.ai}}%</td><td>{{deployed.shared.models.2.lead}} ({{deployed.shared.models.2.low}} to {{deployed.shared.models.2.high}})</td></tr>
+<tr><th scope="row">{{deployed.shared.models.3.name}}</th><td>{{deployed.shared.models.3.tests}}</td><td>{{deployed.shared.models.3.ai}}%</td><td>{{deployed.shared.models.3.lead}} ({{deployed.shared.models.3.low}} to {{deployed.shared.models.3.high}})</td></tr>
+<tr><th scope="row">{{deployed.shared.models.4.name}}</th><td>{{deployed.shared.models.4.tests}}</td><td>{{deployed.shared.models.4.ai}}%</td><td>{{deployed.shared.models.4.lead}} ({{deployed.shared.models.4.low}} to {{deployed.shared.models.4.high}})</td></tr>
+</tbody></table></div>
+<p class="fine">These defects were chosen after the runs, so this view describes and does not decide. They are slightly easier than all {{deployed.models.0.all.defects}}, of which 60 random tests find {{deployed.shared.random60_all}}%. Random choice is calculated, and the intervals were computed after the runs. Everything was measured on 31 December, with three runs per defect on the workstation and five on Azure (<a href="repo:docs/evidence/azure/EV-HOLDOUT.20261231.json">workstation record</a>, <a href="repo:docs/evidence/local/EV-ANALYSIS.json">its analysis</a>, <a href="repo:docs/evidence/azure/EV-HOLDOUT.20261231-azure.json">Azure record</a>). The <a href="repo:docs/validation.md#one-result-for-ai-hides-large-differences-between-models">validation plan</a> lists the defects, the results of each model and the limits.</p>
+<ul>
+<li><strong>The best two models were level with random choice, and the other three were behind.</strong> The choice of model matters more than the use of AI as such.</li>
+<li><strong>With few tests, random choice was ahead of {{deployed.shared.models.0.name}}.</strong> After 24 tests, random choice had found {{deployed.shared.random24}}%, {{deployed.shared.models.1.name}} {{deployed.shared.models.1.at24}}% and {{deployed.shared.models.0.name}} {{deployed.shared.models.0.at24}}%. The likely reason is the order of the tests. Random choice finds the defects in the payment note and in the address about equally fast. {{deployed.shared.models.0.name}} found those in the note at test {{deployed.shared.models.0.note_median}} and those in the address at test {{deployed.shared.models.0.address_median}} (medians). It seems to start with the note, while random tests cover all fields from the start. The chosen tests were not saved, so this is an inference.</li>
+<li><strong>The order of the lines is not always the order of strength.</strong> Chance alone can explain the gap between the best two after 60 tests ({{deployed.shared.top_two.at60.lead}} points, {{deployed.shared.top_two.at60.low}} to {{deployed.shared.top_two.at60.high}}). It is a poor explanation for the lead of {{deployed.shared.models.1.name}} over {{deployed.shared.models.0.name}} after 24 tests, which appeared in all five repetitions.</li>
+<li><strong>Where AI led, the lead was worth about {{ai.saved}} tests.</strong> On the workstation, AI stayed ahead from test {{ai.ahead_from}} on, and random choice needs {{ai.random_needs}} tests to match its 60. Where a test takes milliseconds, as here, that is cheaper than USD {{ai.unused.0.cost}} for one run of the agent. Slow or costly tests may change this, which was not measured.</li>
+<li><strong>The registered result mixes ability with availability.</strong> For about 20 minutes, the model service refused about three quarters of the requests. {{deployed.models.0.refused}} of {{deployed.models.0.runs}} runs stopped, and random choice then got just as few tests. The service processed about 21,000 tokens a minute then, of a quota of 200,000, and the cause is not known (<a href="repo:docs/evidence/azure/EV-THROTTLING.20261231-azure.json">record</a>). Such runs end as “unfinished”, so they cannot make a bank ready.</li>
+</ul>
+<p>What does AI add to a whole run on the platform? Five rounds ran with {{deployed.models.0.name}} and five without AI. Each round has three runs: a good version, a faulty one and its correction.</p>
+<div class="scroll" role="region" aria-label="Whole runs with and without AI" tabindex="0"><table class="wide-table">
+<thead><tr><th>Mode</th><th>Runs with the right verdict</th><th>Rounds passed</th><th>Until the expert can review</th><th>From there to the verdict</th><th>Tokens per run</th><th>USD per run</th></tr></thead>
+<tbody>
+<tr><th scope="row">With AI</th><td>{{deployed.with_ai.right}}/{{deployed.with_ai.runs}}</td><td>{{deployed.with_ai.passed}}/{{deployed.with_ai.rounds}}</td><td>{{deployed.with_ai.review_s}} s</td><td>{{deployed.with_ai.verdict_s}} s</td><td>{{deployed.with_ai.tokens}}</td><td>{{deployed.with_ai.cost}}</td></tr>
+<tr><th scope="row">Without AI</th><td>{{deployed.without_ai.right}}/{{deployed.without_ai.runs}}</td><td>{{deployed.without_ai.passed}}/{{deployed.without_ai.rounds}}</td><td>{{deployed.without_ai.review_s}} s</td><td>{{deployed.without_ai.verdict_s}} s</td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+<p class="fine">Times are medians, and a script answered for the people at once. The three failed rounds have one cause, which has nothing to do with AI (section 6.1).</p>
+<p>Both modes reached the right verdict in every run, because fixed rules judge. AI added a description of the old system and extra tests, for about {{deployed.with_ai.cost}} dollars and two more minutes per run. No run stopped early. Section 9.3 discusses what these results may mean.</p>
+
+<h3>6.6 The cost</h3>
+<p class="big">USD <b>{{kpi.cost}}</b> per day</p>
+<p>This is the bill for 26 December, for an environment with two banks (<a href="repo:docs/evidence/azure/EV-COST.20261227.json">record</a>), about twice the estimate. The largest items were containers at USD {{kpi.cost_containers}} and logs at USD {{kpi.cost_logs}}. With gpt-4.1-mini, AI cost a few cents per run at list prices. A whole run with gpt-6.3-astra cost USD {{deployed.with_ai.cost}} on average on 31 December, at list prices and without the discount for repeated input. The bill for that day is not available yet. People's work, support and tax are not included.</p>
+
+<h3>6.7 Load, and the time until a problem is noticed</h3>
+<p><strong>Reading reaches a limit early.</strong> The status pages stayed within the target of one second for up to {{azure.load_readers}} readers at once. With 16 times as many readers, the number of answers per second grew only 1.1 times (<a href="repo:docs/evidence/azure/EV-LOAD.20261231-azure.json">record</a>).</p>
+<div class="scroll" role="region" aria-label="Readers at once and answer time" tabindex="0"><table class="slim">
+<thead><tr><th>Readers at once</th><th>Answers per second</th><th>95% within</th><th>Errors</th></tr></thead>
+<tbody>
+<tr><th scope="row">{{scale.readers.0.n}}</th><td>{{scale.readers.0.rate}}</td><td class="yes">{{scale.readers.0.p95}} s</td><td>{{scale.readers.0.errors}}</td></tr>
+<tr><th scope="row">{{scale.readers.1.n}}</th><td>{{scale.readers.1.rate}}</td><td class="yes">{{scale.readers.1.p95}} s</td><td>{{scale.readers.1.errors}}</td></tr>
+<tr><th scope="row">{{scale.readers.2.n}}</th><td>{{scale.readers.2.rate}}</td><td class="yes">{{scale.readers.2.p95}} s</td><td>{{scale.readers.2.errors}}</td></tr>
+<tr><th scope="row">{{scale.readers.3.n}}</th><td>{{scale.readers.3.rate}}</td><td class="unk">{{scale.readers.3.p95}} s</td><td>{{scale.readers.3.errors}}</td></tr>
+<tr><th scope="row">{{scale.readers.4.n}}</th><td>{{scale.readers.4.rate}}</td><td class="unk">{{scale.readers.4.p95}} s</td><td>{{scale.readers.4.errors}}</td></tr>
+</tbody></table></div>
+<p class="fine">Azure, 31 December, 30 seconds for each row. On 27 December, 80 readers got 190 answers a second and waited 1.42 s, so the limit varies between environments. One job sent all requests, so the limit may be that of the sender. Writing and test runs were not loaded.</p>
+<p><strong>The AI quota is probably the first limit for more banks.</strong> While it chooses tests, one agent used about {{scale.tokens_per_minute}} tokens a minute. The shared quota is {{scale.quota}}, enough for about {{scale.agents_at_once}} agents at once, but two banks may start up to six runs. This is a calculation from the comparison in section 6.5. On Azure, two agents at once with gpt-6.3-astra ran for 40 minutes without a refusal, and then the service refused about three quarters of the requests for about 20 minutes. Two agents with each of three faster models reached the same quota and had requests refused from the start. More than two agents at once were not tried. Azure counts an estimate for each request, not the tokens used <a class="cite" href="#r29">[29]</a>, so the real limit can be lower. At the limit, a run ends unfinished and the bank is “unknown”, never “ready”. Runs without AI are not affected.</p>
+<p><strong>The monitor met its target, but not at full load.</strong> On Azure SQL it handled {{scale.monitor_rate}} reports a second, a quarter of the planned {{scale.monitor_target}}, and found all {{kpi.monitor_problems}} injected problems without a false alarm (<a href="repo:docs/evidence/azure/EV-MONITOR-CLOUD.20261231-azure.json">record</a>).</p>
+<div class="scroll" role="region" aria-label="Time until a problem is noticed" tabindex="0"><table>
+<thead><tr><th>From → to</th><th>Time</th><th>Basis</th></tr></thead>
+<tbody>
+<tr><th scope="row">A rule is met → the alert is recorded</th><td class="yes">{{kpi.monitor_p95_s}} s</td><td>95% of {{kpi.monitor_problems}} injected problems, 31 December</td></tr>
+<tr><th scope="row">The alert is recorded → Azure Monitor fires</th><td>{{scale.notify_unknown_s}} s</td><td>One case, 25 December</td></tr>
+<tr><th scope="row">An agent stops → Azure Monitor fires</th><td>{{scale.notify_stopped_s}} s</td><td>One case, 27 December</td></tr>
+<tr><th scope="row">The alert fires → a person responds</th><td class="unk">Never</td><td>{{scale.rules_fired}} of 6 rules fired (<a href="repo:docs/evidence/azure/EV-ALERTS.20261227.json">record</a>). Nobody was on call</td></tr>
+</tbody></table></div>
+<p class="fine">The monitor stops the switch in the same cycle in which it records the alert.</p>
+<p><strong>The platform's own logs missed one failure.</strong> On 25 December, the sign-in component in front of a portal lost a request and answered with HTTP 500. The application never saw it, so its logs showed no error. The missing data stopped the switch, as designed, but the cause was found only two days later, under load. The rule now also reads the log of that component. This is why a system also needs to be watched from outside <a class="cite" href="#r32">[32]</a>.</p>
+
+<h3>6.8 What has not been shown</h3>
+<ul>
+<li>Why the model service refused requests, and how the comparison ends without refusals on all 40 defects</li>
+<li>The result with other prompts, other kinds of defect, or the 10 repetitions that guidelines ask for (five on Azure)</li>
+<li>Use by a real bank, or by anyone but the author</li>
+<li>Approval by different people on Azure</li>
+<li>More than two banks on Azure, or several runs with AI at the same time</li>
+<li>The planned load on the monitor, and a person who answers an alert</li>
+<li>The whole platform outside payments</li>
+<li>A strict meaning of “finished” (a run can still count as finished when AI ends without its last report)</li>
+<li>Any saving of effort</li>
+</ul>
+</section>
+
+<section>
+<h2 id="tradeoffs">7. Trade-offs and alternatives</h2>
+<h3>7.1 Compare the overall approaches</h3>
+<div class="scroll" role="region" aria-label="Comparison of approaches" tabindex="0"><table class="matrix">
+<thead><tr><th>Approach</th><th>Compare organizations</th><th>Keep data inside</th><th>Repeat the result</th></tr></thead>
+<tbody>
+<tr><th scope="row">More manual testing</th><td class="nope">✕ No</td><td class="yes">✓ Yes</td><td class="nope">✕ No</td></tr>
+<tr><th scope="row">Collect all test data</th><td class="yes">✓ Yes</td><td class="nope">✕ No</td><td class="yes">✓ Yes</td></tr>
+<tr><th scope="row">Let AI judge</th><td class="nope">✕ No</td><td class="yes">✓ Yes</td><td class="nope">✕ No</td></tr>
+<tr class="chosen"><th scope="row">Same tests in every organization (chosen)</th><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td></tr>
+</tbody></table></div>
+<p class="fine">This is a design judgement, not a measurement.</p>
+
+<h3>7.2 Main decisions, and what was rejected</h3>
+<div class="scroll" role="region" aria-label="Main decisions and rejected alternatives" tabindex="0"><table class="wide-table">
+<thead><tr><th>Decision</th><th>What it gives</th><th>What it costs</th><th>What was rejected, and why</th></tr></thead>
+<tbody>
+<tr><th scope="row">Manage tests, rules and evaluations as code</th><td>You can show later which version gave which result</td><td>Approval, state and monitoring have to be built and maintained</td><td>A central agent platform: the details of all banks would be in one place. Low-code products: where they process data and what they cost in total were not fully confirmed</td></tr>
+<tr><th scope="row">Give each bank its own environment and judge</th><td>Banks are isolated from each other, and AI cannot see the expected answers</td><td>Every bank adds a full environment and more operations</td><td>One shared judge: cheaper and simpler, but the banks have to be isolated from each other</td></tr>
+<tr><th scope="row">Rules judge, and AI only chooses inputs</th><td>The same input gets the same verdict</td><td>People have to write and maintain the rules</td><td>AI as the judge: its answer can vary. A second model as the scorer may share the same bias</td></tr>
+<tr><th scope="row">Share only a signed summary</th><td>The board does not need to see payment data</td><td>A fact that is left out of the summary is lost (section 6.4)</td><td>A shared database of all details: the data may not leave the bank</td></tr>
+<tr><th scope="row">Hold when evidence is missing</th><td>Missing evidence never turns into an approval</td><td>A safe migration may have to wait, and someone must resolve the hold</td><td>Reading a gap as zero or as normal: it hides the problem</td></tr>
+</tbody></table></div>
+<p>The last cost became real. On the night of 25 December (UTC), one report from the monitor was lost, and the simulated switch stopped. That is how it was designed, but <a href="repo:docs/operations.md#81-one-lost-request-stopped-a-wave">nobody responded to the alert for two days</a>.</p>
+
+<h3>7.3 Strengths and weaknesses</h3>
+<div class="pair">
+<div><h4>Strengths</h4>
+<ul>
+<li>The basis for verdicts and approvals stays the same if the AI model is replaced or switched off</li>
+<li>Organizations can be compared on the same criteria without collecting their details</li>
+<li>The approved version, the reason and the approver can be traced later</li>
+</ul></div>
+<div><h4>Weaknesses</h4>
+<ul>
+<li>It takes effort to name rule owners and to write and maintain the rules</li>
+<li>Cost and operations grow with the number of participants</li>
+<li>It cannot notice a problem that no rule describes</li>
+<li>A defect that only an extra test finds does not stop the bank automatically (section 6.4)</li>
+</ul></div>
+</div>
+</section>
+
+<section>
+<h2 id="fit">8. When to use it, and when not</h2>
+<div class="pair">
+<div class="choice good"><h3>When to use it</h3>
+<ul>
+<li>Several companies, sites or tenants move to the same system</li>
+<li>A participant that is not ready can harm the others</li>
+<li>Participants have different settings, so the right output differs</li>
+<li>Content can be lost or changed while the format stays valid</li>
+<li>Detailed data cannot be collected in one place</li>
+<li>The people who approve have to explain the decision later</li>
+</ul></div>
+<div class="choice bad"><h3>When not to use it</h3>
+<ul>
+<li>A format check and a few contract tests already find what can go wrong</li>
+<li>Nobody owns the decision about what correct output is</li>
+<li>One team is responsible for every change</li>
+<li>You want to judge free text or the quality of AI output</li>
+<li>You want to reconcile the counts or totals of whole tables</li>
+</ul></div>
+</div>
+<h3>What you need before you start</h3>
+<ul>
+<li>An owner for each rule, and a way to approve changes to it</li>
+<li>Recorded output of a version that you trust, and at least two participants with different settings</li>
+<li>Pass lines agreed in advance, and the point of no return</li>
+<li>People who approve, and people who resolve a hold</li>
+</ul>
+<h3>Take only the part that you need</h3>
+<p>The three layers can be used separately. Start with the smallest one that answers your question.</p>
+<div class="scroll" role="region" aria-label="Three layers that you can adopt" tabindex="0"><table>
+<thead><tr><th>Layer</th><th>Take it when</th><th>What you need</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="repo:docs/reuse.md">Method</a></th><td>You want better decisions with the tools that you have</td><td>Agreement on the four boundaries, and rule owners</td></tr>
+<tr><th scope="row"><a href="repo:accelerator/README.md">verigate</a></th><td>You need a judge based on rules, and boundary tests</td><td>Python 3.13. No cloud and no AI</td></tr>
+<tr><th scope="row"><a href="repo:infra/DEPLOY.md">Azure reference implementation</a></th><td>Participants must stay isolated and still be compared</td><td>An Azure subscription, permissions to deploy, and an account for each role. Use outside payments needs changes</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2 id="lessons">9. Lessons learned</h2>
+<h3>9.1 Design and development</h3>
+<p>These lessons come from one person and one project. Working hours were not recorded, so this is no proof that AI made development faster.</p>
+<div class="lessons">
+<article class="lesson">
+<h4><span>1</span>Write the pass line before the code</h4>
+<div class="mini"><p class="cap">Time until an alert</p><div class="race"><span>First</span><div><i class="nope" style="width:100%"></i><b>26.7 s</b></div><span>Target</span><div><i style="width:19%"></i><b>5 s</b></div><span>Now</span><div><i class="yes" style="width:4%"></i><b>{{kpi.monitor_p95_s}} s</b></div></div></div>
+<p>With the problem and the criteria in writing, AI was useful from an early stage. The first monitor missed its target. The target stayed, and the design changed. The current value was measured at a quarter of the target load.</p>
+<p class="next"><b>Next time</b>Agree on the problem and the pass lines first, on one page.</p>
+</article>
+<article class="lesson">
+<h4><span>2</span>Decide what AI may not decide</h4>
+<div class="mini"><div class="say"><p class="ai"><b>AI report</b>“Meets the criteria”</p><p class="rule"><b>Verdict of the rules</b>Still failed</p></div></div>
+<p>Once, AI reported that a test with 20 failures met the pass criteria, and the report was accepted. The verdict did not change, because work that needs the same answer every time belongs to the rules.</p>
+<p class="next"><b>Next time</b>List the decisions that AI may not make, and enforce them in code, not in a prompt.</p>
+</article>
+<article class="lesson">
+<h4><span>3</span>Build one concrete case, generalise later</h4>
+<div class="mini"><ol class="flow three"><li class="gray">Code for payments only</li><li class="gray">Rules move to configuration</li><li class="gray">Try other subjects</li></ol></div>
+<p>It began as {{kpi.judge_lines}} lines of code that judged only payments. The rules moved into configuration once it was clear that every new bank would need new code. The safety net was that all {{kpi.parity}} earlier verdicts had to stay the same.</p>
+<p class="next"><b>Next time</b>Save the results of the working version before you ask AI to generalise it.</p>
+</article>
+<article class="lesson">
+<h4><span>4</span>Protect your own understanding</h4>
+<div class="mini"><div class="say"><p class="gray"><b>Work you can redo</b>Understanding may follow</p><p class="man"><b>A decision you cannot undo</b>Understand first</p></div></div>
+<p>Without knowledge of payments, it was sometimes impossible to tell whether an explanation from AI was right. The limit was the speed of understanding, not of building. Asking first “What does this solve?” and “How is it structured?” helped.</p>
+<p class="next"><b>Next time</b>Write down what you do not know, and who can answer it.</p>
+</article>
+</div>
+<p>GitHub Copilot drafted much of the code, tests, Terraform and text. Development divided the work between AI, automated checks and people in the same way as the proposed pattern.</p>
+<figure class="wide">
+<ol class="flow five"><li class="man"><b>Set</b>problem, pass lines, what AI may not decide</li><li class="ai"><b>Build</b>code, tests, Terraform</li><li class="rule"><b>Check</b>tests, types, security</li><li class="gray"><b>Run on Azure</b>keep the failures on record</li><li class="man"><b>Learn</b>change the design, not the pass line</li></ol>
+<figcaption>Figure 12. How it was developed. A failed check goes back to “Build”, and what was learned feeds the next “Set”. The colours are those of Figure 5.</figcaption>
+</figure>
+
+<h3>9.2 Testing and operations</h3>
+<div class="scroll" role="region" aria-label="Lessons on testing and operations" tabindex="0"><table class="wide-table">
+<thead><tr><th>Lesson</th><th>What happened</th><th>Next time</th></tr></thead>
+<tbody>
+<tr><th scope="row">A status is lost where parts hand over</th><td>Each rule had passed its own test, but an unfinished run was approved</td><td>Stop one run on purpose, and test in one piece that the approval is refused</td></tr>
+<tr><th scope="row">Code that counts successes needs tests too</th><td>HTTP 500 was counted as “refused”, and some checks always returned a pass</td><td>Give each check an error, a timeout and an empty input, and watch it fail first</td></tr>
+<tr><th scope="row">Local tests do not find platform problems</th><td>Problems with private connections, sign-in consent and the SQL dialect appeared only in the cloud</td><td>Run the whole path on the real platform early, with a small scope</td></tr>
+<tr><th scope="row">Logs cost money</th><td>Nobody estimated the volume of logs, and the bill was about twice the estimate</td><td>Estimate the volume, and compare the first full day with the bill</td></tr>
+<tr><th scope="row">An alert without an owner is only a record</th><td>Alerts fired, and nobody responded</td><td>Watch the signal nearest to the user, and name who responds</td></tr>
+</tbody></table></div>
+
+<h3 id="discussion">9.3 What the results of 31 December suggest</h3>
+<p>The verdicts of section 6 do not change. The breakdowns below were chosen after the runs and cover few defects, so they are explanations to test, not findings. The <a href="repo:docs/validation.md#what-round-4-teaches-and-what-it-does-not">validation plan</a> has the full discussion.</p>
+<h4>AI and fixed tests miss different defects</h4>
+<p>The table divides the {{deployed.suite_first.defects}} defects on Azure without a refused request by how many of the {{deployed.second_defect.of}} possible tests detect them.</p>
+<div class="scroll" role="region" aria-label="Detection by how rare the defect is" tabindex="0"><table class="slim">
+<thead><tr><th>Tests that detect the defect</th><th>Defects</th><th>Found by AI</th><th>Found by random choice</th></tr></thead>
+<tbody>
+<tr><th scope="row">16 or more</th><td>{{deployed.rarity.easy.defects}}</td><td>{{deployed.rarity.easy.ai}}%</td><td>{{deployed.rarity.easy.random}}%</td></tr>
+<tr><th scope="row">6 to 15</th><td>{{deployed.rarity.middle.defects}}</td><td>{{deployed.rarity.middle.ai}}%</td><td>{{deployed.rarity.middle.random}}%</td></tr>
+<tr><th scope="row">5 or fewer</th><td>{{deployed.rarity.rare.defects}}</td><td>{{deployed.rarity.rare.ai}}% ({{deployed.rarity.rare.found}} of {{deployed.rarity.rare.runs}} runs)</td><td>{{deployed.rarity.rare.random}}%</td></tr>
+</tbody></table></div>
+<p>{{deployed.models.0.name}} led in the middle group. It missed defects that need two conditions at once: an accented letter, in a name longer than 100 characters. It found {{deployed.suite_first.always}} defects in all five runs and those three almost never, so more runs of the same agent might help little.</p>
+<p>The whole suite derived from the specification covers these three, but alone it finds only {{deployed.suite_first.suite}} of the {{deployed.suite_first.defects}} defects. By calculation, the suite and then AI would find {{deployed.suite_first.ai}}%, and the suite and then random choice {{deployed.suite_first.random}}%. Together they look stronger than either one, and AI adds less than it seems to when tested alone. The combination has not been run.</p>
+<h4>Models differ in how they choose, not only in how much they test</h4>
+<p>Three models stopped earlier than the best two: they ran {{deployed.shared.models.2.tests}}, {{deployed.shared.models.3.tests}} and {{deployed.shared.models.4.tests}} extra tests on average. That is not the only reason why they fell behind. With equally few tests, random choice finds {{deployed.shared.models.2.random}}%, {{deployed.shared.models.3.random}}% and {{deployed.shared.models.4.random}}% of the same defects, and the models found {{deployed.shared.models.2.ai}}%, {{deployed.shared.models.3.ai}}% and {{deployed.shared.models.4.ai}}% (section 6.5). Their choices were weaker too. The best two are not separated by these data, and {{deployed.shared.models.1.name}} costs about a quarter as much, which is a reason to compare them again. The reused scenarios hide this: both found 20 of 20 hidden defects there. A test that is solved can only show that a model got worse.</p>
+<h4>“No advantage shown” is not “equal”</h4>
+<p>On the workstation, random choice left only {{ai.ceiling}} points to gain, and the rule asked for ten. A difference may exist that these defects are too easy to show. The next comparison needs rarer defects, and its room for a lead should be calculated before it starts.</p>
+<h4>Finding a defect is not the same as stopping it</h4>
+<p>In whole runs, AI improved the diagnosis and not the verdict. The faulty version of Bank-B has two defects. The five runs without AI named one, and the five with AI named both. The verdict was “failed” either way. If only the first had been repaired, the next run without AI would have passed, because neither the {{kpi.mandatory}} mandatory tests nor the 28 fixed ones notice the second. AI is not the only way to find it: {{deployed.second_defect.grid}} of the {{deployed.second_defect.of}} possible tests do.</p>
+<p>A failed extra test is recorded and shown to the bank’s auditor, but only the mandatory tests and the drills decide the verdict. This is the third gap in section 6.4. Better exploration does not make an approval safer until someone decides what such a finding must do. That decision is open, and the software was not changed.</p>
+<h4>Repeating a test shows something that one pass cannot</h4>
+<p>The first round passed. Only a second approval in the same environment showed the wrong suspension (section 6.4). Across the rounds of December, the fixed rules gave the same results each time, but restoring data took 123 seconds once and 515 seconds the next time. One measurement of speed describes one day. All {{deployed.with_ai.runs}} + {{deployed.without_ai.runs}} runs reached the right verdict, but with only three versions of the gateway, that says nothing about other defects.</p>
+</section>
+
+<section>
+<h2 id="conclusion">10. Conclusion</h2>
+<p>In a shared migration, the evidence of readiness has to be designed as well. This paper proposed four boundaries: stay off production, keep verdicts away from AI, keep details inside, and have people approve a fixed version.</p>
+<p>Within synthetic data, and after the fix, the boundaries refused, detected and held as they should. The services are standard Azure services, and no part of it is new. What was designed is where the boundaries run, and how the evidence reaches the approval.</p>
+<h3>What would change these claims</h3>
+<p>The claims will be revised if the following is observed.</p>
+<div class="scroll" role="region" aria-label="What would change these claims" tabindex="0"><table>
+<thead><tr><th>Claim</th><th>Observation that would refute it</th><th>Response</th></tr></thead>
+<tbody>
+<tr><th scope="row">A joint decision works without shared details</th><td>The evidence in the summary is not enough for the responsibility that the board carries</td><td>Revisit who is responsible for what, and the conditions for accepting evidence</td></tr>
+<tr><th scope="row">Holding is safe when evidence is missing</th><td>Missing data or absent staff stall migrations that are needed</td><td>Improve collection, contacts and deadlines. Do not relax the rule</td></tr>
+<tr><th scope="row">This configuration can be kept in operation</th><td>State, approvals and monitoring become too complex for the operators</td><td>Compare specialised products, and add only what is needed</td></tr>
+</tbody></table></div>
+<h3>A first step</h3>
+<p>You do not need this platform to start. Pick one API or message type, and two participants with different settings.</p>
+<ol>
+<li>Write each rule as one sentence, and name who may change it</li>
+<li>Judge each participant with its own settings, and share only counts, status and reasons</li>
+<li>Stop one test halfway, and check that the approval is refused</li>
+</ol>
+<p class="question">If the test behind your most recent approval had stopped halfway, would you have known?</p>
+</section>
+
+<section>
+<h2 id="references">References</h2>
+<h3>Research, public cases and official guidance</h3>
+<ol class="refs">
+<li id="r1">Zengin-Net and NTT DATA, <a href="https://www.zengin-net.jp/announcement/pdf/announcement_20231201.pdf">report on the Zengin System incident</a> (in Japanese, 1 December 2023)</li>
+<li id="r2">European Central Bank, <a href="https://www.ecb.europa.eu/press/pr/date/2022/html/ecb.pr221020~432ea01228.en.html">Eurosystem reschedules start of renewed wholesale payment system</a> (20 October 2022)</li>
+<li id="r3">Financial Conduct Authority, <a href="https://www.fca.org.uk/publication/final-notices/tsb-bank-plc-2022.pdf">Final Notice: TSB Bank plc</a>, paragraphs 4.200 to 4.205 (20 December 2022)</li>
+<li id="r4">Azure Well-Architected Framework, <a href="https://learn.microsoft.com/azure/well-architected/operational-excellence/testing">Architecture strategies for testing</a></li>
+<li id="r5">.NET, <a href="https://learn.microsoft.com/dotnet/core/testing/mutation-testing">Mutation testing</a></li>
+<li id="r6">Azure Pipelines, <a href="https://learn.microsoft.com/azure/devops/pipelines/release/approvals/gates?view=azure-devops">Deployment gates concepts</a></li>
+<li id="r7">Azure Architecture Center, <a href="https://learn.microsoft.com/azure/architecture/ai-ml/guide/ai-agent-design-patterns">AI agent orchestration patterns</a></li>
+<li id="r8">Cloud Adoption Framework, <a href="https://learn.microsoft.com/azure/cloud-adoption-framework/migration/preparation-compatibility">Migration preparation</a></li>
+<li id="r9">E. T. Barr et al., <a href="https://doi.org/10.1109/TSE.2014.2372785">The Oracle Problem in Software Testing: A Survey</a>, IEEE Transactions on Software Engineering 41(5), 2015</li>
+<li id="r10">L. Zheng et al., <a href="https://arxiv.org/abs/2306.05685">Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</a>, NeurIPS 2023</li>
+<li id="r11">S. Ouyang et al., <a href="https://arxiv.org/abs/2308.02828">An Empirical Study of the Non-determinism of ChatGPT in Code Generation</a>, ACM TOSEM, 2025</li>
+<li id="r12">A. Arcuri and L. Briand, <a href="https://doi.org/10.1145/2001420.2001452">Adaptive Random Testing: An Illusion of Effectiveness</a>, ISSTA 2011</li>
+<li id="r13">A. Arcuri and L. Briand, <a href="https://cms.simula.no/sites/default/files/publications/Simula.simula.670.pdf">A Hitchhiker's Guide to Statistical Tests for Assessing Randomized Algorithms in Software Engineering</a>, Simula report 2011-13</li>
+<li id="r14">G. Klees et al., <a href="https://arxiv.org/abs/1808.09700">Evaluating Fuzz Testing</a>, ACM CCS 2018</li>
+<li id="r15">M. Schäfer et al., <a href="https://arxiv.org/abs/2302.06527">An Empirical Evaluation of Using Large Language Models for Automated Unit Test Generation</a>, IEEE Transactions on Software Engineering, 2024</li>
+<li id="r16">C. Foster et al., <a href="https://arxiv.org/abs/2501.12862">Mutation-Guided LLM-based Test Generation at Meta</a>, FSE 2025. Engineers accepted 73% of the generated tests that they reviewed</li>
+<li id="r17">G. Wang et al., <a href="https://arxiv.org/abs/2506.02954">Mutation-Guided Unit Test Generation with a Large Language Model</a>, preprint, 2025</li>
+<li id="r18">A. Abdullin et al., <a href="https://arxiv.org/abs/2501.10200">Test Wars: A Comparative Study of SBST, Symbolic Execution, and LLM-Based Approaches to Unit Test Generation</a>, preprint, 2025</li>
+<li id="r19">R. Just et al., <a href="https://doi.org/10.1145/2635868.2635929">Are Mutants a Valid Substitute for Real Faults in Software Testing?</a>, FSE 2014</li>
+<li id="r20">M. Papadakis et al., <a href="https://doi.org/10.1145/3180155.3180183">Are Mutation Scores Correlated with Real Fault Detection?</a>, ICSE 2018</li>
+<li id="r21">Microsoft Foundry, <a href="https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types">Deployment types for Foundry Models</a></li>
+<li id="r22">Azure Private Link, <a href="https://learn.microsoft.com/azure/private-link/private-endpoint-overview">What is a private endpoint?</a></li>
+<li id="r23">Azure Container Apps, <a href="https://learn.microsoft.com/azure/container-apps/jobs">Jobs</a></li>
+<li id="r24">Azure Container Apps, <a href="https://learn.microsoft.com/azure/container-apps/managed-identity">Managed identities</a></li>
+<li id="r25">Azure Policy, <a href="https://learn.microsoft.com/azure/governance/policy/concepts/effect-deny">Deny effect</a></li>
+<li id="r26">Azure SQL Database, <a href="https://learn.microsoft.com/azure/azure-sql/database/recovery-using-backups">Restore a database from a backup</a></li>
+<li id="r27">Azure Architecture Center, <a href="https://learn.microsoft.com/azure/architecture/patterns/deployment-stamp">Deployment Stamps pattern</a></li>
+<li id="r28">Azure Container Apps, <a href="https://learn.microsoft.com/azure/container-apps/scale-app">Set scaling rules</a></li>
+<li id="r29">Microsoft Foundry, <a href="https://learn.microsoft.com/azure/foundry/openai/how-to/quota">Manage Azure OpenAI quota</a></li>
+<li id="r30">Azure Monitor, <a href="https://learn.microsoft.com/azure/azure-monitor/logs/data-ingestion-time">Log data ingestion time</a></li>
+<li id="r31">Azure Well-Architected Framework, <a href="https://learn.microsoft.com/azure/well-architected/operational-excellence/observability">Architecture strategies for designing a monitoring system</a></li>
+<li id="r32">R. Ewaschuk, <a href="https://sre.google/sre-book/monitoring-distributed-systems/">Monitoring Distributed Systems</a>, Site Reliability Engineering, chapter 6, Google</li>
+</ol>
+<p class="fine">Opened and checked on 31 December 2026, for the passages used here. Numbers 4 to 8 were checked on 28 December. The product pages describe the products, not this deployment.</p>
+<h3>Documents in this repository</h3>
+<ul class="refs">
+<li><a href="repo:docs/design.md">Design guide</a>: decisions, costs and rejected alternatives</li>
+<li><a href="repo:docs/reuse.md">Reuse guide</a>: how to apply it to your own migration</li>
+<li><a href="repo:accelerator/docs/white-paper.md">White paper on verigate</a>: why a pass count misleads</li>
+<li><a href="repo:docs/research/implementation-approach-comparison.md">Comparison of implementation approaches</a> and <a href="repo:docs/research/payment-rail-cases.md">past payment-system migrations</a></li>
+<li><a href="repo:docs/evidence/README.md">Evidence index</a>: conditions, results and original records</li>
+<li><a href="repo:infra/README.md">Azure diagrams</a> and the <a href="repo:docs/threat-model.md">threat model</a></li>
+</ul>
+<p class="fine">This page explains the documents. Where they differ, the documents and the evidence records in the repository take precedence.</p>
+</section>
+</main>
+</div>
+<footer>
+<p>All data is synthetic. The author made the code and this page with the help of AI. No independent expert has reviewed them. <a href="repo:LICENSE">MIT licence</a> · Built from revision {{revision}}</p>
+</footer>
+</body>
+</html>

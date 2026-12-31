@@ -1,0 +1,143 @@
+{
+ "evidence_id": "EV-WAVE-REPEAT",
+ "requirements": [
+  "US-15",
+  "US-16"
+ ],
+ "purpose": "State of the wave when the end-to-end script is repeated on the same wave",
+ "captured_at": "2026-12-31T08:20:30+00:00",
+ "environment": "azure",
+ "source": "end-to-end records of the day, and GET /api/control/waves and /api/alerts of the federation portal after rounds that had passed",
+ "rounds": [
+  {
+   "captured_at": "2026-12-31T04:38:38Z",
+   "record": "EV-CLOUD-E2E.20261231-azure",
+   "ai_mode": "hybrid",
+   "verdict": "pass",
+   "wave_status_read_by_the_script": "Approved"
+  },
+  {
+   "captured_at": "2026-12-31T05:12:49Z",
+   "record": "EV-CLOUD-E2E-NO-AI-1.20261231-azure",
+   "ai_mode": "baseline",
+   "verdict": "pass",
+   "wave_status_read_by_the_script": "Approved"
+  },
+  {
+   "captured_at": "2026-12-31T05:16:13Z",
+   "record": "EV-CLOUD-E2E-NO-AI-2.20261231-azure",
+   "ai_mode": "baseline",
+   "verdict": "fail",
+   "wave_status_read_by_the_script": "Suspended"
+  },
+  {
+   "captured_at": "2026-12-31T05:19:53Z",
+   "record": "EV-CLOUD-E2E-NO-AI-3.20261231-azure",
+   "ai_mode": "baseline",
+   "verdict": "pass",
+   "wave_status_read_by_the_script": "Approved"
+  },
+  {
+   "captured_at": "2026-12-31T05:23:55Z",
+   "record": "EV-CLOUD-E2E-NO-AI-4.20261231-azure",
+   "ai_mode": "baseline",
+   "verdict": "fail",
+   "wave_status_read_by_the_script": "Suspended"
+  },
+  {
+   "captured_at": "2026-12-31T05:27:14Z",
+   "record": "EV-CLOUD-E2E-NO-AI-5.20261231-azure",
+   "ai_mode": "baseline",
+   "verdict": "pass",
+   "wave_status_read_by_the_script": "Approved"
+  },
+  {
+   "captured_at": "2026-12-31T06:04:38Z",
+   "record": "EV-CLOUD-E2E-AI-2.20261231-azure",
+   "ai_mode": "hybrid",
+   "verdict": "pass",
+   "wave_status_read_by_the_script": "Approved"
+  },
+  {
+   "captured_at": "2026-12-31T06:11:31Z",
+   "record": "EV-CLOUD-E2E-AI-3.20261231-azure",
+   "ai_mode": "hybrid",
+   "verdict": "fail",
+   "wave_status_read_by_the_script": "Suspended"
+  },
+  {
+   "captured_at": "2026-12-31T06:17:38Z",
+   "record": "EV-CLOUD-E2E-AI-4.20261231-azure",
+   "ai_mode": "hybrid",
+   "verdict": "pass",
+   "wave_status_read_by_the_script": "Approved"
+  },
+  {
+   "captured_at": "2026-12-31T06:25:29Z",
+   "record": "EV-CLOUD-E2E-AI-5.20261231-azure",
+   "ai_mode": "hybrid",
+   "verdict": "pass",
+   "wave_status_read_by_the_script": "Approved"
+  }
+ ],
+ "observations_after_a_round": [
+  {
+   "observed_at": "2026-12-31T05:31:04+00:00",
+   "wave": {
+    "wave_id": "W-DEMO-01",
+    "status": "Suspended",
+    "snapshot_id": "snap-710b0c502f46",
+    "state_version": 53
+   },
+   "alerts": [
+    {
+     "alert_id": "alrt-76a9849de511",
+     "rule_id": "MON-FRESH-01",
+     "target": "P-2C91",
+     "status": "Open",
+     "recorded_at": "2026-12-31T05:16:12.467000Z",
+     "detection_latency_ms": 69267.0
+    },
+    {
+     "alert_id": "alrt-e003aeabe6f6",
+     "rule_id": "MON-FRESH-01",
+     "target": "P-7F3A",
+     "status": "Open",
+     "recorded_at": "2026-12-31T05:16:12.177000Z",
+     "detection_latency_ms": 68044.0
+    }
+   ]
+  },
+  {
+   "observed_at": "2026-12-31T07:21:16+00:00",
+   "wave": {
+    "wave_id": "W-DEMO-01",
+    "status": "Suspended",
+    "snapshot_id": "snap-f7a8feb31298",
+    "state_version": 90
+   },
+   "alerts": [
+    {
+     "alert_id": "alrt-76a9849de511",
+     "rule_id": "MON-FRESH-01",
+     "target": "P-2C91",
+     "status": "Open",
+     "recorded_at": "2026-12-31T05:16:12.467000Z",
+     "detection_latency_ms": 69267.0
+    },
+    {
+     "alert_id": "alrt-e003aeabe6f6",
+     "rule_id": "MON-FRESH-01",
+     "target": "P-7F3A",
+     "status": "Open",
+     "recorded_at": "2026-12-31T05:16:12.177000Z",
+     "detection_latency_ms": 68044.0
+    }
+   ]
+  }
+ ],
+ "cause": "While a wave is not approved, the banks send no metrics. After the next approval the freshness rule compares the clock with the last report of the previous approval (monitor/engine.py, _evaluate_freshness), raises MON-FRESH-01 and suspends the wave. The alert stays open until the board decides on it, so every later approval is suspended at the next cycle of the monitor.",
+ "effect": "On a wave that was active before, the last check of the script passes or fails by timing. The first round started on a new wave and is not affected. The failure is on the safe side: the wave stops, it does not continue.",
+ "status": "open: the rule was not changed during the measurements",
+ "verdict": "measured"
+}

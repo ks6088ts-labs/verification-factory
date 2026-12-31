@@ -1,0 +1,177 @@
+{
+ "evidence_id": "EV-ORACLE",
+ "requirements": [
+  "US-06",
+  "NFR-02",
+  "NFR-03"
+ ],
+ "purpose": "Independent oracle detects all critical mutants, no false rejects, reproducible verdicts",
+ "eval_version": "2026.12.31-2",
+ "captured_at": "2026-12-31T04:47:13.434319+00:00",
+ "kit_version": "1.0.0",
+ "rule_version": "1.0.0",
+ "environment": "local",
+ "region": "japaneast",
+ "host": "caj-eval-redacted-env-3ifgftl-c78q",
+ "python": "3.13.18",
+ "container_app_job": "caj-eval-redacted-env",
+ "data": "synthetic only",
+ "expected": "24/24 critical mutants killed; 0 false rejects; 100% determined; identical verdicts across 3 runs",
+ "actual": {
+  "bank-a": {
+   "correct_build": "gw-a-2.1",
+   "mandatory_cases": 200,
+   "executed_and_determined": 200,
+   "false_rejects_on_correct_build": 0,
+   "reproducible_3_runs": true,
+   "seconds_per_suite": 0.27,
+   "cases_per_second": 727.8,
+   "mutants_killed": 12,
+   "mutants_total": 12,
+   "mutants": {
+    "M01": {
+     "killed": true,
+     "killing_cases": 155,
+     "description": "amount multiplied by 100 (minor/major unit confusion)"
+    },
+    "M02": {
+     "killed": true,
+     "killing_cases": 155,
+     "description": "currency hard-coded to USD"
+    },
+    "M03": {
+     "killed": true,
+     "killing_cases": 155,
+     "description": "amount rendered with 2 decimals regardless of currency"
+    },
+    "M04": {
+     "killed": true,
+     "killing_cases": 155,
+     "description": "UETR dropped from PmtId"
+    },
+    "M05": {
+     "killed": true,
+     "killing_cases": 155,
+     "description": "EndToEndId populated from TxId"
+    },
+    "M06": {
+     "killed": true,
+     "killing_cases": 155,
+     "description": "debtor and creditor agents swapped"
+    },
+    "M07": {
+     "killed": true,
+     "killing_cases": 25,
+     "description": "party names silently truncated to 35 characters"
+    },
+    "M08": {
+     "killed": true,
+     "killing_cases": 35,
+     "description": "remittance lines concatenated without separator"
+    },
+    "M09": {
+     "killed": true,
+     "killing_cases": 153,
+     "description": "charge bearer always DEBT"
+    },
+    "M10": {
+     "killed": true,
+     "killing_cases": 9,
+     "description": "identical resend treated as a new payment"
+    },
+    "M11": {
+     "killed": true,
+     "killing_cases": 4,
+     "description": "final status overwritten by later intermediate status"
+    },
+    "M12": {
+     "killed": true,
+     "killing_cases": 5,
+     "description": "currency validation skipped"
+    }
+   },
+   "seeded_defect_build": null
+  },
+  "bank-b": {
+   "correct_build": "gw-b-1.4",
+   "mandatory_cases": 200,
+   "executed_and_determined": 200,
+   "false_rejects_on_correct_build": 0,
+   "reproducible_3_runs": true,
+   "seconds_per_suite": 0.27,
+   "cases_per_second": 747.2,
+   "mutants_killed": 12,
+   "mutants_total": 12,
+   "mutants": {
+    "M01": {
+     "killed": true,
+     "killing_cases": 155,
+     "description": "amount multiplied by 100 (minor/major unit confusion)"
+    },
+    "M02": {
+     "killed": true,
+     "killing_cases": 155,
+     "description": "currency hard-coded to USD"
+    },
+    "M03": {
+     "killed": true,
+     "killing_cases": 155,
+     "description": "amount rendered with 2 decimals regardless of currency"
+    },
+    "M04": {
+     "killed": true,
+     "killing_cases": 155,
+     "description": "UETR dropped from PmtId"
+    },
+    "M05": {
+     "killed": true,
+     "killing_cases": 155,
+     "description": "EndToEndId populated from TxId"
+    },
+    "M06": {
+     "killed": true,
+     "killing_cases": 155,
+     "description": "debtor and creditor agents swapped"
+    },
+    "M07": {
+     "killed": true,
+     "killing_cases": 15,
+     "description": "party names silently truncated to 35 characters"
+    },
+    "M08": {
+     "killed": true,
+     "killing_cases": 45,
+     "description": "remittance lines concatenated without separator"
+    },
+    "M09": {
+     "killed": true,
+     "killing_cases": 153,
+     "description": "charge bearer always DEBT"
+    },
+    "M10": {
+     "killed": true,
+     "killing_cases": 9,
+     "description": "identical resend treated as a new payment"
+    },
+    "M11": {
+     "killed": true,
+     "killing_cases": 4,
+     "description": "final status overwritten by later intermediate status"
+    },
+    "M12": {
+     "killed": true,
+     "killing_cases": 5,
+     "description": "currency validation skipped"
+    }
+   },
+   "seeded_defect_build": {
+    "build": "gw-b-1.3",
+    "failed": 20,
+    "rules": [
+     "MAP-RMT-01"
+    ]
+   }
+  }
+ },
+ "verdict": "pass"
+}

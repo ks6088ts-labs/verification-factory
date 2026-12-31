@@ -1,0 +1,5 @@
+# Dockerfile lint policy (make docker-lint). Debian package versions are not pinned: the base image is updated by
+# Dependabot and security patches arrive through `apt-get` at build time; the image is scanned by Trivy in CI.
+failure-threshold: warning
+ignored:
+  - DL3008

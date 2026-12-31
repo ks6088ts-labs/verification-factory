@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="372" viewBox="0 0 1100 372" role="img" aria-label="要約が、実行が終わっていないことを伝えなかったので、銀行はReadyと表示され、承認が通った。修正後は要約がそれを伝え、銀行はUnknownと表示され、承認は拒否された">
+<title>要約が、実行が終わっていないことを伝えなかったので、銀行はReadyと表示され、承認が通った。修正後は要約がそれを伝え、銀行はUnknownと表示され、承認は拒否された</title>
+<defs><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1e7b34"/></marker></defs>
+<style>
+text { font-family: 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', 'Helvetica Neue', Arial, sans-serif; }
+.h { font-size: 20px; font-weight: 600; } .t { font-size: 17px; fill: #4b5563; } .s { font-size: 21px; font-weight: 600; }
+</style>
+<rect width="1100" height="372" fill="#ffffff"/>
+<text x="20" y="36" class="h" fill="#b42318">12月12日の1回目：要約が状態を落とした</text>
+<rect x="20" y="54" width="232" height="100" rx="10" fill="#f3f4f6" stroke="#4b5563" stroke-width="2"/><text x="136" y="92" text-anchor="middle" class="t">実行</text><text x="136" y="126" text-anchor="middle" class="s" fill="#4b5563">終わっていない</text>
+<line x1="252" y1="104" x2="294" y2="104" stroke="#b42318" stroke-width="3" marker-end="url(#r)"/>
+<rect x="296" y="54" width="232" height="100" rx="10" fill="#fdecec" stroke="#b42318" stroke-width="2"/><text x="412" y="92" text-anchor="middle" class="t">署名付きの要約</text><text x="412" y="126" text-anchor="middle" class="s" fill="#b42318">書かれていない</text>
+<line x1="528" y1="104" x2="570" y2="104" stroke="#b42318" stroke-width="3" marker-end="url(#r)"/>
+<rect x="572" y="54" width="232" height="100" rx="10" fill="#fdecec" stroke="#b42318" stroke-width="2"/><text x="688" y="92" text-anchor="middle" class="t">銀行の状態</text><text x="688" y="126" text-anchor="middle" class="s" fill="#b42318">Readyと表示</text>
+<line x1="804" y1="104" x2="846" y2="104" stroke="#b42318" stroke-width="3" marker-end="url(#r)"/>
+<rect x="848" y="54" width="232" height="100" rx="10" fill="#fdecec" stroke="#b42318" stroke-width="2"/><text x="964" y="92" text-anchor="middle" class="t">承認</text><text x="964" y="126" text-anchor="middle" class="s" fill="#b42318">通った</text>
+<text x="20" y="216" class="h" fill="#1e7b34">12月12日の修正後：要約に状態が残った</text>
+<rect x="20" y="234" width="232" height="100" rx="10" fill="#f3f4f6" stroke="#4b5563" stroke-width="2"/><text x="136" y="272" text-anchor="middle" class="t">実行</text><text x="136" y="306" text-anchor="middle" class="s" fill="#4b5563">終わっていない</text>
+<line x1="252" y1="284" x2="294" y2="284" stroke="#1e7b34" stroke-width="3" marker-end="url(#g)"/>
+<rect x="296" y="234" width="232" height="100" rx="10" fill="#e9f6ec" stroke="#1e7b34" stroke-width="2"/><text x="412" y="272" text-anchor="middle" class="t">署名付きの要約</text><text x="412" y="306" text-anchor="middle" class="s" fill="#1e7b34">書かれている</text>
+<line x1="528" y1="284" x2="570" y2="284" stroke="#1e7b34" stroke-width="3" marker-end="url(#g)"/>
+<rect x="572" y="234" width="232" height="100" rx="10" fill="#e9f6ec" stroke="#1e7b34" stroke-width="2"/><text x="688" y="272" text-anchor="middle" class="t">銀行の状態</text><text x="688" y="306" text-anchor="middle" class="s" fill="#1e7b34">Unknownと表示</text>
+<line x1="804" y1="284" x2="846" y2="284" stroke="#1e7b34" stroke-width="3" marker-end="url(#g)"/>
+<rect x="848" y="234" width="232" height="100" rx="10" fill="#e9f6ec" stroke="#1e7b34" stroke-width="2"/><text x="964" y="272" text-anchor="middle" class="t">承認</text><text x="964" y="306" text-anchor="middle" class="s" fill="#1e7b34">拒否された</text>
+</svg>

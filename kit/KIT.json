@@ -1,0 +1,6 @@
+{
+  "name": "consortium-migration-kit",
+  "version": "1.0.0",
+  "description": "Shared migration verification kit: case templates, DemoProfile v1 rules, probe catalogue, monitoring/export/readiness policies and the pinned ISO 20022 SchemaSet. Synthetic data only.",
+  "rule_version": "1.0.0"
+}

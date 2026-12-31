@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-label="Migration readiness on Azure. Five banks send a signed summary to a shared gate. Four are ready and one is not, so the gate holds the switch to the new platform.">
+<title>Migration readiness on Azure: AI explores, rules judge, people decide</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#04142d"/><stop offset=".55" stop-color="#082449"/><stop offset="1" stop-color="#0c3a70"/></linearGradient>
+<radialGradient id="glow" cx="915" cy="250" r="330" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2f7fd6" stop-opacity=".42"/><stop offset="1" stop-color="#2f7fd6" stop-opacity="0"/></radialGradient>
+<linearGradient id="ok" x1="655" x2="915" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5fd3c0" stop-opacity=".35"/><stop offset="1" stop-color="#5fd3c0"/></linearGradient>
+<linearGradient id="ng" x1="655" x2="915" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb84d" stop-opacity=".45"/><stop offset="1" stop-color="#ffb84d"/></linearGradient>
+<linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#174a86"/><stop offset="1" stop-color="#0d2f5c"/></linearGradient>
+</defs>
+<style>text{font-family:'Segoe UI','Noto Sans',Arial,sans-serif;fill:#fff}</style>
+<rect width="1200" height="500" fill="url(#bg)"/><rect width="1200" height="500" fill="url(#glow)"/>
+<circle cx="915" cy="250" r="128" fill="none" stroke="#8fbdf5" stroke-opacity="0.130"/>
+<circle cx="915" cy="250" r="196" fill="none" stroke="#8fbdf5" stroke-opacity="0.109"/>
+<circle cx="915" cy="250" r="272" fill="none" stroke="#8fbdf5" stroke-opacity="0.085"/>
+<circle cx="915" cy="250" r="356" fill="none" stroke="#8fbdf5" stroke-opacity="0.059"/>
+<path d="M685,74 C780,74 782.8,192.0 862.8,192.0" fill="none" stroke="url(#ok)" stroke-width="2.6"/>
+<g><rect x="764.4" y="113.7" width="22" height="28" rx="3.5" fill="#f4f8ff"/><path d="M769.4,121.7h12M769.4,126.7h12" stroke="#6b86a8" stroke-width="1.8" stroke-linecap="round"/><circle cx="779.9" cy="134.7" r="3.2" fill="#1d9c88"/></g>
+<path d="M685,162 C780,162 763.7,218.3 843.7,218.3" fill="none" stroke="url(#ok)" stroke-width="2.6"/>
+<g><rect x="755.8" y="173.6" width="22" height="28" rx="3.5" fill="#f4f8ff"/><path d="M760.8,181.6h12M760.8,186.6h12" stroke="#6b86a8" stroke-width="1.8" stroke-linecap="round"/><circle cx="771.3" cy="194.6" r="3.2" fill="#1d9c88"/></g>
+<path d="M685,250 C780,250 757.0,250.0 837.0,250.0" fill="none" stroke="url(#ok)" stroke-width="2.6"/>
+<g><rect x="752.7" y="236.0" width="22" height="28" rx="3.5" fill="#f4f8ff"/><path d="M757.7,244.0h12M757.7,249.0h12" stroke="#6b86a8" stroke-width="1.8" stroke-linecap="round"/><circle cx="768.2" cy="257.0" r="3.2" fill="#1d9c88"/></g>
+<path d="M685,338 C780,338 763.7,281.7 843.7,281.7" fill="none" stroke="url(#ng)" stroke-width="2.6"/>
+<g><rect x="755.8" y="298.4" width="22" height="28" rx="3.5" fill="#f4f8ff"/><path d="M760.8,306.4h12M760.8,311.4h12" stroke="#6b86a8" stroke-width="1.8" stroke-linecap="round"/><circle cx="771.3" cy="319.4" r="3.2" fill="#ffb84d"/></g>
+<path d="M685,426 C780,426 782.8,308.0 862.8,308.0" fill="none" stroke="url(#ok)" stroke-width="2.6"/>
+<g><rect x="764.4" y="358.3" width="22" height="28" rx="3.5" fill="#f4f8ff"/><path d="M769.4,366.3h12M769.4,371.3h12" stroke="#6b86a8" stroke-width="1.8" stroke-linecap="round"/><circle cx="779.9" cy="379.3" r="3.2" fill="#1d9c88"/></g>
+<rect x="625" y="44" width="60" height="60" rx="14" fill="url(#tile)" stroke="#5fd3c0" stroke-opacity=".85" stroke-width="1.8"/>
+<g transform="translate(655,74)" fill="none" stroke="#eaf2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M-15,-6 L0,-15 L15,-6 Z"/><path d="M-10,-1v10M-3.4,-1v10M3.4,-1v10M10,-1v10M-15,14h30"/></g>
+<circle cx="683" cy="47" r="10.5" fill="#5fd3c0" stroke="#082449" stroke-width="3"/>
+<path transform="translate(683,47)" d="M-4.4,.3L-1.4,3.3L4.4,-3.2" fill="none" stroke="#06203f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="625" y="132" width="60" height="60" rx="14" fill="url(#tile)" stroke="#5fd3c0" stroke-opacity=".85" stroke-width="1.8"/>
+<g transform="translate(655,162)" fill="none" stroke="#eaf2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M-15,-6 L0,-15 L15,-6 Z"/><path d="M-10,-1v10M-3.4,-1v10M3.4,-1v10M10,-1v10M-15,14h30"/></g>
+<circle cx="683" cy="135" r="10.5" fill="#5fd3c0" stroke="#082449" stroke-width="3"/>
+<path transform="translate(683,135)" d="M-4.4,.3L-1.4,3.3L4.4,-3.2" fill="none" stroke="#06203f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="625" y="220" width="60" height="60" rx="14" fill="url(#tile)" stroke="#5fd3c0" stroke-opacity=".85" stroke-width="1.8"/>
+<g transform="translate(655,250)" fill="none" stroke="#eaf2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M-15,-6 L0,-15 L15,-6 Z"/><path d="M-10,-1v10M-3.4,-1v10M3.4,-1v10M10,-1v10M-15,14h30"/></g>
+<circle cx="683" cy="223" r="10.5" fill="#5fd3c0" stroke="#082449" stroke-width="3"/>
+<path transform="translate(683,223)" d="M-4.4,.3L-1.4,3.3L4.4,-3.2" fill="none" stroke="#06203f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="625" y="308" width="60" height="60" rx="14" fill="url(#tile)" stroke="#ffb84d" stroke-opacity=".85" stroke-width="1.8"/>
+<g transform="translate(655,338)" fill="none" stroke="#eaf2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M-15,-6 L0,-15 L15,-6 Z"/><path d="M-10,-1v10M-3.4,-1v10M3.4,-1v10M10,-1v10M-15,14h30"/></g>
+<circle cx="683" cy="311" r="10.5" fill="#ffb84d" stroke="#082449" stroke-width="3"/>
+<path transform="translate(683,311)" d="M-3.6,-3.6L3.6,3.6M3.6,-3.6L-3.6,3.6" fill="none" stroke="#06203f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="625" y="396" width="60" height="60" rx="14" fill="url(#tile)" stroke="#5fd3c0" stroke-opacity=".85" stroke-width="1.8"/>
+<g transform="translate(655,426)" fill="none" stroke="#eaf2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M-15,-6 L0,-15 L15,-6 Z"/><path d="M-10,-1v10M-3.4,-1v10M3.4,-1v10M10,-1v10M-15,14h30"/></g>
+<circle cx="683" cy="399" r="10.5" fill="#5fd3c0" stroke="#082449" stroke-width="3"/>
+<path transform="translate(683,399)" d="M-4.4,.3L-1.4,3.3L4.4,-3.2" fill="none" stroke="#06203f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M997,250H1066" stroke="#9fc3f0" stroke-opacity=".75" stroke-width="2.6" stroke-dasharray="3 9" stroke-linecap="round"/>
+<g transform="translate(1108,250)" fill="none" stroke="#b9d5f8" stroke-opacity=".9" stroke-width="2.2" stroke-linejoin="round"><path d="M0,-36 L34,-18 L0,0 L-34,-18 Z" fill="#174a86"/><path d="M-34,0 L0,18 L34,0"/><path d="M-34,18 L0,36 L34,18"/></g>
+<circle cx="915" cy="250" r="58" fill="#0a2c58" stroke="#8fbdf5" stroke-opacity=".35"/>
+<path d="M888.03,183.24 A72,72 0 1 1 888.03,316.76" fill="none" stroke="#8fbdf5" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round"/>
+<path d="M860.25,203.24 A72,72 0 0 1 874.22,190.66" fill="none" stroke="#5fd3c0" stroke-opacity="1" stroke-width="8" stroke-linecap="round"/>
+<path d="M845.96,229.55 A72,72 0 0 1 853.61,212.38" fill="none" stroke="#5fd3c0" stroke-opacity="1" stroke-width="8" stroke-linecap="round"/>
+<path d="M843.62,259.40 A72,72 0 0 1 843.62,240.60" fill="none" stroke="#5fd3c0" stroke-opacity="1" stroke-width="8" stroke-linecap="round"/>
+<path d="M853.61,287.62 A72,72 0 0 1 845.96,270.45" fill="none" stroke="#ffb84d" stroke-opacity="1" stroke-width="8" stroke-linecap="round"/>
+<path d="M874.22,309.34 A72,72 0 0 1 860.25,296.76" fill="none" stroke="#5fd3c0" stroke-opacity="1" stroke-width="8" stroke-linecap="round"/>
+<g fill="#fff"><rect x="898" y="228" width="11" height="44" rx="3.5"/><rect x="921" y="228" width="11" height="44" rx="3.5"/></g>
+<text x="70" y="216" font-size="54" font-weight="600" letter-spacing="-.6">Migration readiness</text><text x="70" y="280" font-size="54" font-weight="600" letter-spacing="-.6">on Azure</text>
+<text x="71" y="336" font-size="23" style="fill:#c6dbf7">AI explores, rules judge, people decide</text></svg>

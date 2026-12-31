@@ -1,0 +1,266 @@
+{
+ "evidence_id": "EV-CLOUD-E2E",
+ "captured_at": "2026-11-02T12:55:57Z",
+ "actor": "requester (admin@, roles: Bank.*.Operator, Federation.PMO)",
+ "steps": [
+  {
+   "step": "health",
+   "target": "bank-a",
+   "status": 200
+  },
+  {
+   "step": "health",
+   "target": "bank-b",
+   "status": 200
+  },
+  {
+   "step": "health",
+   "target": "fed",
+   "status": 200
+  },
+  {
+   "step": "anonymous API call is rejected by Easy Auth",
+   "status": 401,
+   "expected": 401
+  },
+  {
+   "step": "issue SimPermit",
+   "bank": "bank-a",
+   "status": 303
+  },
+  {
+   "step": "start run (async accept)",
+   "bank": "bank-a",
+   "status": 202,
+   "accept_ms": 1492,
+   "body": {
+    "run_id": "run-b8c9809d09bd",
+    "status": "Queued",
+    "created": true,
+    "idempotency_key": "03c05d33-8679-40b4-b42c-e2a21cf447d2",
+    "state_version": 1
+   }
+  },
+  {
+   "step": "issue SimPermit",
+   "bank": "bank-b",
+   "status": 303
+  },
+  {
+   "step": "start run (async accept)",
+   "bank": "bank-b",
+   "status": 202,
+   "accept_ms": 1499,
+   "body": {
+    "run_id": "run-548898a691df",
+    "status": "Queued",
+    "created": true,
+    "idempotency_key": "3fd607cc-2707-475c-ad8c-addbdd5c964e",
+    "state_version": 1
+   }
+  },
+  {
+   "step": "Bank-A portal addressing Bank-B scope",
+   "status": 403,
+   "expected": 403
+  },
+  {
+   "step": "run finished",
+   "bank": "bank-a",
+   "run_id": "run-b8c9809d09bd",
+   "status": "Completed",
+   "qualification": "Passed",
+   "reason": null,
+   "usage": {
+    "llm_calls": 15,
+    "tokens": 31684
+   },
+   "model": "gpt-4.1-mini",
+   "steps": {
+    "a1_understanding": {
+     "qualification": "Unknown",
+     "stop_reason": "submitted",
+     "claims": 20,
+     "verified": 14,
+     "injection_findings": 2
+    },
+    "a2_adaptive": {
+     "qualification": "Unknown",
+     "mode": "hybrid",
+     "plans_used": 5,
+     "probes_executed": 40,
+     "probes_failed": 0,
+     "stop_reason": "No defects found on probing length and line limits for remittance and names. Identifier length strictly limited to 35 characters. Bank legacy characteristics and known risks warrant further investigation of remittance overflow and duplicate suppression in integration testing.",
+     "derived_defects": []
+    },
+    "a2_mandatory": {
+     "qualification": "Passed",
+     "passed": 200,
+     "failed": 0,
+     "suite_size": 200
+    },
+    "a3_drill": {
+     "qualification": "Passed",
+     "mandatory_passed": true
+    },
+    "a5_evidence": {
+     "qualification": "Unknown",
+     "status": "Sealed",
+     "claims": 8,
+     "unverified_claims": 0,
+     "narrative": "drafted"
+    },
+    "finalize": {
+     "qualification": "Passed"
+    },
+    "preflight": {
+     "qualification": "Passed"
+    }
+   }
+  },
+  {
+   "step": "run finished",
+   "bank": "bank-b",
+   "run_id": "run-548898a691df",
+   "status": "Completed",
+   "qualification": "Failed",
+   "reason": null,
+   "usage": {
+    "llm_calls": 15,
+    "tokens": 31630
+   },
+   "model": "gpt-4.1-mini",
+   "steps": {
+    "a1_understanding": {
+     "qualification": "Unknown",
+     "stop_reason": "submitted",
+     "claims": 24,
+     "verified": 17,
+     "injection_findings": 2
+    },
+    "a2_adaptive": {
+     "qualification": "Unknown",
+     "mode": "hybrid",
+     "plans_used": 3,
+     "probes_executed": 38,
+     "probes_failed": 13,
+     "stop_reason": "Confirmed truncation defect MAP-RMT-01 for remittance field at 140 characters, inconsistent with legacy allowance for 6 lines of 35 characters each.",
+     "derived_defects": [
+      {
+       "rule_id": "MAP-RMT-01",
+       "field": "RmtInf",
+       "evidence_case_ids": [
+        "BB-B001",
+        "BB-B002",
+        "PRB-0019",
+        "PRB-0020",
+        "PRB-0026"
+       ]
+      }
+     ]
+    },
+    "a2_mandatory": {
+     "qualification": "Failed",
+     "passed": 180,
+     "failed": 20,
+     "suite_size": 200
+    },
+    "a3_drill": {
+     "qualification": "Passed",
+     "mandatory_passed": true
+    },
+    "a5_evidence": {
+     "qualification": "Unknown",
+     "status": "Sealed",
+     "claims": 8,
+     "unverified_claims": 0,
+     "narrative": "drafted"
+    },
+    "finalize": {
+     "qualification": "Failed"
+    },
+    "preflight": {
+     "qualification": "Passed"
+    }
+   }
+  },
+  {
+   "step": "requester tries to review evidence (no Auditor role)",
+   "bank": "bank-a",
+   "status": 403,
+   "expected": 403
+  },
+  {
+   "step": "independent integrity verification in Azure (Key Vault-resolved key)",
+   "bank": "bank-a",
+   "ok": true,
+   "signature_ok": true,
+   "issuer": "bank-a/evidence-signing",
+   "reasons": []
+  },
+  {
+   "step": "share receipt while review is pending (shares Unknown, not Ready)",
+   "bank": "bank-a",
+   "status": 303
+  },
+  {
+   "step": "requester tries to review evidence (no Auditor role)",
+   "bank": "bank-b",
+   "status": 403,
+   "expected": 403
+  },
+  {
+   "step": "independent integrity verification in Azure (Key Vault-resolved key)",
+   "bank": "bank-b",
+   "ok": true,
+   "signature_ok": true,
+   "issuer": "bank-b/evidence-signing",
+   "reasons": []
+  },
+  {
+   "step": "share receipt while review is pending (shares Unknown, not Ready)",
+   "bank": "bank-b",
+   "status": 303
+  },
+  {
+   "step": "federation readiness",
+   "readiness": "NotReady",
+   "participants": [
+    {
+     "participant_id": "P-7F3A",
+     "readiness": "Unknown",
+     "reasons": [
+      "REVIEW_PENDING"
+     ]
+    },
+    {
+     "participant_id": "P-2C91",
+     "readiness": "NotReady",
+     "reasons": [
+      "MANDATORY_FAILED",
+      "REVIEW_PENDING"
+     ]
+    }
+   ],
+   "wave": {
+    "wave_id": "W-DEMO-01",
+    "status": "Planning",
+    "snapshot_id": "snap-7be9ac96d60a",
+    "state_version": 3
+   }
+  },
+  {
+   "step": "PMO freezes snapshot",
+   "status": 303
+  },
+  {
+   "step": "requester (no CAB role) tries to approve",
+   "status": 403,
+   "body": {
+    "error": "RoleDenied"
+   },
+   "expected": 403
+  }
+ ],
+ "verdict": "recorded"
+}

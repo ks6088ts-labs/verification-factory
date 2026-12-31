@@ -1,0 +1,114 @@
+{
+ "evidence_id": "EV-APPROVAL",
+ "requirements": [
+  "US-13",
+  "US-14",
+  "US-18",
+  "EV-READINESS"
+ ],
+ "purpose": "Readiness gating, segregation of duties, version binding and invalidation",
+ "eval_version": "2026.12.31-2",
+ "captured_at": "2026-12-31T04:47:25.852930+00:00",
+ "kit_version": "1.0.0",
+ "rule_version": "1.0.0",
+ "environment": "local",
+ "region": "japaneast",
+ "host": "caj-eval-redacted-env-3ifgftl-c78q",
+ "python": "3.13.18",
+ "container_app_job": "caj-eval-redacted-env",
+ "data": "synthetic only",
+ "cases": [
+  {
+   "case": "requester reviews own evidence",
+   "expected": "SelfApproval",
+   "actual": "SelfApproval",
+   "ok": true
+  },
+  {
+   "case": "agent identity approves",
+   "expected": "AgentApproval",
+   "actual": "AgentApproval",
+   "ok": true
+  },
+  {
+   "case": "snapshot creator approves own snapshot",
+   "expected": "SelfApproval",
+   "actual": "SelfApproval",
+   "ok": true
+  },
+  {
+   "case": "approve while Bank-B NotReady",
+   "expected": "NotReady",
+   "actual": "NotReady",
+   "ok": true
+  },
+  {
+   "case": "decision from stale page (old digest)",
+   "expected": "StaleVersion",
+   "actual": "StaleVersion",
+   "ok": true
+  },
+  {
+   "case": "hold with reason",
+   "expected": "accepted",
+   "actual": "accepted",
+   "ok": true
+  },
+  {
+   "case": "decide on snapshot invalidated by a new receipt",
+   "expected": "SnapshotInvalidated",
+   "actual": "SnapshotInvalidated",
+   "ok": true
+  },
+  {
+   "case": "first CAB approval when all Ready (1 of 2)",
+   "expected": "accepted",
+   "actual": "accepted",
+   "ok": true
+  },
+  {
+   "case": "one approval does not approve the wave (quorum 2)",
+   "expected": "AwaitingDecision",
+   "actual": "AwaitingDecision",
+   "ok": true
+  },
+  {
+   "case": "same member approves twice",
+   "expected": "DuplicateApproval",
+   "actual": "DuplicateApproval",
+   "ok": true
+  },
+  {
+   "case": "second distinct CAB member approves (quorum reached)",
+   "expected": "accepted",
+   "actual": "accepted",
+   "ok": true
+  },
+  {
+   "case": "quorum of distinct members approves the wave",
+   "expected": "Approved",
+   "actual": "Approved",
+   "ok": true
+  },
+  {
+   "case": "approval after the snapshot is approved (concurrent/duplicate)",
+   "expected": "SnapshotInvalidated",
+   "actual": "SnapshotInvalidated",
+   "ok": true
+  },
+  {
+   "case": "rollback criteria frozen in the approved snapshot",
+   "expected": "digest present",
+   "actual": "digest present",
+   "ok": true
+  },
+  {
+   "case": "receipt revoked after approval invalidates the approval",
+   "expected": "decisions invalid",
+   "actual": "decisions invalid",
+   "ok": true
+  }
+ ],
+ "note": "Local run with dev principals. The Azure run repeats the agent-identity case with a real managed identity (see EV-ACCESS-CLOUD).",
+ "verdict": "pass"
+}

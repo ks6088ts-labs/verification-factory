@@ -1,0 +1,198 @@
+{
+ "schema": "evidence-run/1",
+ "run_id": "20261227T094758Z-redacted-env",
+ "azd_env": "redacted-env",
+ "created_at": "2026-12-27T09:47:58Z",
+ "completed_at": "2026-12-27T10:43:09Z",
+ "git": {
+  "commit": "8009724c86267f1db4fc9540bab88fb526f3d653",
+  "dirty": false
+ },
+ "deployment": {
+  "resource_group": "rg-redacted-env",
+  "location": "japaneast",
+  "app_image": "redacted-registry.azurecr.io/migration-resilience-factory/app-redacted-env:azd-deploy-1798364460",
+  "oracle_image": "redacted-registry.azurecr.io/migration-resilience-factory/oracle-redacted-env:azd-deploy-1798364460"
+ },
+ "expected_steps": [
+  "e2e",
+  "probe",
+  "eval",
+  "restore"
+ ],
+ "steps": [
+  {
+   "step": "e2e",
+   "recorded_at": "2026-12-27T09:50:39Z",
+   "execution": null,
+   "files": {
+    "EV-CLOUD-E2E.json": {
+     "verdict": "fail",
+     "sha256": "7b2705d3246377b3d2e6d1663f023b049647c0258f87b59f12cb609f68adf6da"
+    }
+   },
+   "verdict": "fail",
+   "data": {}
+  },
+  {
+   "step": "probe",
+   "recorded_at": "2026-12-27T09:54:20Z",
+   "execution": "caj-probe-a-redacted-env-7eumyyt-bkdxq",
+   "files": {
+    "EV-ACCESS-CLOUD.json": {
+     "verdict": "fail",
+     "sha256": "55641dc86ed6a989851f313d13d604c2b34e78f15a80f3dda3cfda2e703cbda0"
+    }
+   },
+   "verdict": "fail",
+   "data": {}
+  },
+  {
+   "step": "monitor-cloud",
+   "recorded_at": "2026-12-27T09:54:21Z",
+   "execution": "caj-monbench-redacted-env-ddfw2jl-fksv7",
+   "files": {
+    "EV-MONITOR-CLOUD.json": {
+     "verdict": "pass",
+     "sha256": "13a7b98b1a94fdcc62592b7b137ac82ab1a6cc7be430cfb7cb467d174d8cea68"
+    }
+   },
+   "verdict": "pass",
+   "data": {}
+  },
+  {
+   "step": "egress",
+   "recorded_at": "2026-12-27T10:00:18Z",
+   "execution": null,
+   "files": {
+    "EV-EGRESS.json": {
+     "verdict": "pass",
+     "sha256": "ff0daf5a1b2965a27c6fe239157c0784a999a14da75dcfc7d1a18a0aba3e0cdc"
+    }
+   },
+   "verdict": "pass",
+   "data": {}
+  },
+  {
+   "step": "pitr",
+   "recorded_at": "2026-12-27T10:02:47Z",
+   "execution": null,
+   "files": {},
+   "verdict": "measured",
+   "data": {
+    "restore_point": "2026-12-27T09:55:00Z",
+    "restore_wall_clock_seconds": 123
+   }
+  },
+  {
+   "step": "restore",
+   "recorded_at": "2026-12-27T10:07:40Z",
+   "execution": "caj-restore-a-redacted-env-tcyl7d9-72b25",
+   "files": {
+    "EV-RESTORE.json": {
+     "verdict": "pass",
+     "sha256": "58155a91d11938f29dd2ed1ca20207d241ce839e3ec7bf7a0e8d165f6eec7a0f"
+    }
+   },
+   "verdict": "pass",
+   "data": {}
+  },
+  {
+   "step": "cost",
+   "recorded_at": "2026-12-27T10:08:31Z",
+   "execution": null,
+   "files": {
+    "EV-COST.json": {
+     "verdict": "measured",
+     "sha256": "8d7d62f8cc567db98bed10eb0ea1958ccf2c7fff529226a47237ac6e4a821f4b"
+    }
+   },
+   "verdict": "measured",
+   "data": {}
+  },
+  {
+   "step": "eval",
+   "recorded_at": "2026-12-27T10:25:41Z",
+   "execution": "caj-eval-redacted-env-q27g7nc-j656k",
+   "files": {
+    "EV-CATALOG.json": {
+     "verdict": "pass",
+     "sha256": "3f6ab9945dbe1d8c559fe21db7b028374733971df58bf48b0fd79277333d4825"
+    },
+    "EV-ACCESS.json": {
+     "verdict": "pass",
+     "sha256": "16af6b1e18ee936a719312211e7ebc7cd0499f299754df3fcb9c0851b6ca6524"
+    },
+    "EV-APPROVAL.json": {
+     "verdict": "pass",
+     "sha256": "588690c1ab81759079cde16ebd5c45b9ae235b981e3f235f272ff681b964a4a3"
+    },
+    "EV-API.json": {
+     "verdict": "pass",
+     "sha256": "ed0c38a8338e972baef88da34a3b453b748f52385c40ba80a641d598ea2f8b7c"
+    },
+    "EV-DRILL.json": {
+     "verdict": "pass",
+     "sha256": "3392ad3a8cb4f806a2e1cc270630a314d39b790e9253b6c3a42941a9d7a66256"
+    },
+    "EV-MODEL.json": {
+     "verdict": "measured",
+     "sha256": "f7771449ece406e4d1a92e0df52aed37ae75de379a559d767bd120ae6dee04c0"
+    },
+    "EV-ORACLE.json": {
+     "verdict": "pass",
+     "sha256": "4d17d38bfe92814834e96480469832519ab5914cde9fff9434c2627f2b09dfe3"
+    },
+    "EV-MONITOR.json": {
+     "verdict": "pass",
+     "sha256": "19ddffb43645732f13e7a10525e60324d0efe690aa648838808ae6ff5650080e"
+    },
+    "EV-KIT.json": {
+     "verdict": "pass",
+     "sha256": "4d56c37a2dae2d4e29ed3f9a1215a63dac154970aaf44cf5628b8ae6d8d9220b"
+    },
+    "EV-RECOVERY.json": {
+     "verdict": "pass",
+     "sha256": "07e188cd8f635367b6e1611872ae4d5eefb77066705310bc2d3dc3fc3dae4303"
+    },
+    "EV-EXPORT.json": {
+     "verdict": "pass",
+     "sha256": "e8590ddf95a6aeb9c8e5d44c5d8961aa9f5889825b232882115e3b80e0221435"
+    },
+    "EV-EVIDENCE.json": {
+     "verdict": "pass",
+     "sha256": "9c7a15172f4ca9486a5011a6d989e45cada7b3d3741c1baa7d8f1f434cad4205"
+    }
+   },
+   "verdict": "pass",
+   "data": {}
+  },
+  {
+   "step": "load",
+   "recorded_at": "2026-12-27T10:31:30Z",
+   "execution": "caj-eval-redacted-env-e8w8fp8-xz42l",
+   "files": {
+    "EV-LOAD.json": {
+     "verdict": "measured",
+     "sha256": "8903fef5e5de5bd8a98aeb99d076d239b8d57417ff7dccdba33e984b88ba4bb2"
+    }
+   },
+   "verdict": "measured",
+   "data": {}
+  },
+  {
+   "step": "holdout",
+   "recorded_at": "2026-12-27T10:42:48Z",
+   "execution": "caj-eval-redacted-env-sc7ajei-lf5ft",
+   "files": {
+    "EV-HOLDOUT.json": {
+     "verdict": "measured",
+     "sha256": "3adca9a56aaab62e70d456f84dd4845042a25ecfb9046bf38292b5c3642537a2"
+    }
+   },
+   "verdict": "measured",
+   "data": {}
+  }
+ ],
+ "verdict": "fail"
+}

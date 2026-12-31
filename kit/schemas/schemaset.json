@@ -1,0 +1,23 @@
+{
+  "schema_set_id": "iso20022-pacs-2019-demo-profile-v1",
+  "status": "official-xsd-pinned-not-redistributed",
+  "source": "https://www.iso20022.org/catalogue-messages",
+  "retrieved_at": "2026-11-02",
+  "license_note": "Official ISO 20022 XSDs downloaded from iso20022.org at build time and verified by SHA-256. Not committed because the redistribution terms page (https://www.iso20022.org/terms-use) could not be retrieved (HTTP 403) on 2026-11-02 (PRD F-01 residual). DemoProfile v1 usage rules are this project's own and are NOT CBPR+ or any domestic rail usage guideline.",
+  "messages": [
+    {
+      "message": "pacs.008.001.08",
+      "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08",
+      "url": "https://www.iso20022.org/sites/default/files/documents/messages/pacs/schemas/pacs.008.001.08.xsd",
+      "sha256": "cf048155f70cacd03f1f1dfadf66cba8752be93c249c267351782fd6adb023f7",
+      "path": "iso20022/pacs.008.001.08.xsd"
+    },
+    {
+      "message": "pacs.002.001.10",
+      "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10",
+      "url": "https://www.iso20022.org/sites/default/files/documents/messages/pacs/schemas/pacs.002.001.10.xsd",
+      "sha256": "d14da6304db5178b1afc7d8ed6cc6073e6e1a143fc79d9ba66d3246d4a654e90",
+      "path": "iso20022/pacs.002.001.10.xsd"
+    }
+  ]
+}

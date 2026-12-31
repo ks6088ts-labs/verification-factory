@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ {400: "The request was refused", 401: "Please sign in", 403: "You cannot do this", 404: "Not found", 409: "This is not possible right now"}.get(status, "Something went wrong") }}</h1>
+{% set codes = explained_codes(detail) %}
+<div class="callout bad" role="alert">{% if codes %}<ul class="reasons">{% for code, text in codes %}<li>{{ text }} <code>{{ code }}</code></li>{% endfor %}</ul>{% elif required_role(detail) %}<p>This action needs the role: <b>{{ required_role(detail) }}</b>.</p>{% elif status == 403 %}<p>Your role does not allow this.</p>{% endif %}<div class="muted">{{ detail }}</div></div>
+{% if status == 403 and not roles_here and principal.roles and dev_users %}<p><b>{{ principal.name.split(" (")[0] }}</b> has no role in this portal. Switch person in the menu at the top, or open another portal.</p>{% endif %}
+<div class="actions">{% if status == 401 and dev_users %}<a class="btn" href="{{ login_path }}">Choose a person</a>{% elif nav %}<a class="btn secondary" href="{{ prefix }}/">Back to {{ nav[0][1] }}</a>{% endif %}</div>
+<p class="muted" style="margin-top:20px">Error {{ status }}. Refused actions are recorded in the audit log with a reason code.</p>
+{% endblock %}

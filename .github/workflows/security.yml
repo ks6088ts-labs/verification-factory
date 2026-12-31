@@ -1,0 +1,36 @@
+name: security
+# Dependency audit (pip-audit), secrets in the full Git history (gitleaks) and a file system scan (Trivy).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly, so newly disclosed vulnerabilities are found without code changes.
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Superseded pull request runs are cancelled; every main commit keeps a complete result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # scan the full Git history for secrets
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: make install-deps-dev
+      - name: Locked dependencies, all groups and extras (pip-audit)
+        run: make audit
+      - name: Secrets in the full Git history (gitleaks)
+        run: make secret-scan
+      - name: Vulnerabilities, misconfigurations and secrets in files (Trivy)
+        run: make security-scan

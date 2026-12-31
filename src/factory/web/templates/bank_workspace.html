@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% import "_ui.html" as ui with context %}{% block content %}
+<div class="head"><h1>{{ bank.display_name }} workspace</h1></div>
+<p class="lead">Test the new payment gateway, review the evidence, and share the result with the federation.</p>
+{% if problems %}<div class="callout bad" role="alert"><h3>Runs are blocked by the configuration</h3><ul class="reasons">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}
+
+{% set mine = [] %}{% for r in runs if next_steps[r.run_id].can_act %}{% set _ = mine.append(r) %}{% endfor %}
+{% if mine %}<h2>Waiting for you</h2>
+{% for r in mine %}{% set n = next_steps[r.run_id] %}<div class="card"><div class="actions"><div style="flex:1 1 300px"><h3>{{ n.title }}</h3><div class="muted">{{ r.gateway_build }} · {{ r.run_id }} · started by {{ (r.requested_by_name or r.requested_by).split(" (")[0] }}</div></div><a class="btn" href="{{ prefix }}/runs/{{ r.run_id }}">Open run<span class="skip"> {{ r.run_id }}</span></a></div></div>{% endfor %}{% endif %}
+
+{% if can_operate %}<h2>Start a verification run</h2>
+<form class="card" method="post" action="{{ prefix }}/runs">
+  <input type="hidden" name="idempotency_key" value="{{ idem }}">
+  <div class="grid">
+    <div><label for="gb">Gateway build under test</label><select id="gb" name="gateway_build">{% for b in bank.available_gateway_builds %}<option value="{{ b }}" {% if b == bank.gateway_build %}selected{% endif %}>{{ b }}{% if b == bank.gateway_build %} (current){% endif %}</option>{% endfor %}</select></div>
+    <div><label for="permit">SimPermit for drills</label><select id="permit" name="permit_id">{{ ui.permit_options(permits, permits[0].permit_id if permits else none) }}<option value="">None: pause before the drills</option></select>
+    {% if not permits %}<span class="hint">No valid permit. The resilience lead can issue one under <a href="{{ prefix }}/drills">Drills</a>. Without it, the run pauses before the drills.</span>{% endif %}</div>
+    <div><label for="mode">Adaptive testing mode</label><select id="mode" name="ai_mode"><option value="hybrid" {% if not ai_available %}disabled{% endif %}>Hybrid: fixed probes, then AI agent</option><option value="agent" {% if not ai_available %}disabled{% endif %}>Agent only: AI agent with a budget</option><option value="baseline" {% if not ai_available %}selected{% endif %}>Baseline: fixed probes, no AI</option></select>
+    {% if not ai_available %}<span class="hint">AI modes need a model endpoint. None is configured here.</span>{% endif %}</div>
+  </div>
+  <details style="margin-bottom:16px"><summary>More options</summary><div class="grid" style="margin-top:12px">
+    <div><label for="scope">Run scope</label><select id="scope" name="run_type"><option value="bank-regression" selected>Full regression: counts as readiness evidence</option><option value="understanding-only">Understanding only: describes the old gateway</option><option value="drill-only">Drill only: needs a SimPermit</option></select></div>
+    <div><label for="model">Model</label><select id="model" name="model"><option value="">Use company profile</option>{% for m in models %}<option>{{ m }}</option>{% endfor %}</select></div>
+  </div></details>
+  <div class="actions"><button type="submit">Start run</button><span class="muted">The run works in the background. It pauses when a person must decide.</span></div>
+</form>{% endif %}
+
+<h2>Runs</h2>
+{% if runs %}<div class="scroll"><table><thead><tr><th>Run</th><th>Build</th><th>Progress</th><th>Result</th><th>Next step</th><th>Started (UTC)</th></tr></thead><tbody>
+{% for r in runs %}{% set n = next_steps[r.run_id] %}<tr><td class="nowrap"><a href="{{ prefix }}/runs/{{ r.run_id }}">{{ r.run_id }}</a><div class="muted">{{ run_type_labels.get(r.run_type, r.run_type) }} · {{ r.ai_mode }}{% if r.model %} · {{ r.model }}{% endif %}</div></td><td class="nowrap">{{ r.gateway_build }}</td><td>{{ badge(r.status)|safe }}</td><td>{{ badge(r.qualification)|safe }}</td><td>{{ n.title }}{% if n.role %}<div class="muted">{{ "You" if n.can_act else n.actor }}</div>{% endif %}</td><td class="nowrap">{{ r.created_at.strftime("%m-%d %H:%M") }}<div class="muted">{{ (r.requested_by_name or r.requested_by).split(" (")[0] }}</div></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">No runs yet. {% if can_operate %}Start the first one above.{% else %}The bank operator starts a run.{% endif %}</div>{% endif %}
+
+<details class="fold" data-key="config"><summary>Bank configuration</summary><dl class="facts">
+  <dt>Configuration check</dt><dd>{{ badge("Failed" if problems else "Passed")|safe }}</dd>
+  <dt>Participant ID</dt><dd>{{ bank.participant_id }} <span class="muted">(the only name the federation receives)</span></dd>
+  <dt>Gateway builds</dt><dd>{{ bank.available_gateway_builds|join(", ") }}</dd>
+  <dt>Deployment profile</dt><dd>{% if dp %}{{ dp.profile_id }} · {{ dp.country }} · data stored in {{ dp.storage_location }} · model processing: {{ "inside the APAC data zone, not only in " ~ dp.country if dp.model_processing_scope == "apac-datazone" else "in " ~ dp.country }} ({{ dp.data_classification }} data) · model types: {{ dp.model_deployment_types|join(", ") }} · valid until {{ dp.valid_until.date() }}{% else %}{{ badge("Unavailable")|safe }}{% endif %}</dd>
+</dl></details>
+{% endblock %}

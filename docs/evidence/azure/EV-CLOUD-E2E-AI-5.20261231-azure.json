@@ -1,0 +1,746 @@
+{
+ "evidence_id": "EV-CLOUD-E2E",
+ "captured_at": "2026-12-31T06:25:29Z",
+ "environment": "azure",
+ "protocol": 3,
+ "sod_mode": "demo-waived",
+ "ai_mode": "hybrid",
+ "model": "gpt-6.3-astra",
+ "actor": "delegated Azure CLI user; requester permissions are checked by the endpoints; DEMO_SINGLE_USER=on, so the same user also holds the approver, CAB and legacy expert roles",
+ "verdict": "pass",
+ "steps": [
+  {
+   "step": "health",
+   "target": "bank-a",
+   "status": 200
+  },
+  {
+   "step": "health",
+   "target": "bank-b",
+   "status": 200
+  },
+  {
+   "step": "health",
+   "target": "fed",
+   "status": 200
+  },
+  {
+   "step": "anonymous API call is rejected by Easy Auth",
+   "status": 401,
+   "expected": 401
+  },
+  {
+   "step": "requester issues SimPermit (demo waiver: holds ResilienceLead)",
+   "bank": "bank-a",
+   "phase": "baseline",
+   "status": 303,
+   "permit_id": "permit-34093d36e435"
+  },
+  {
+   "step": "start run (async accept)",
+   "bank": "bank-a",
+   "phase": "baseline",
+   "gateway_build": "gw-a-2.1",
+   "status": 202,
+   "accept_ms": 1017,
+   "body": {
+    "run_id": "run-0c699992c699",
+    "bank_scope": "bank-a",
+    "status": "Queued",
+    "created": true,
+    "idempotency_key": "12cb0124-3095-41ff-8329-9070833caacf",
+    "state_version": 1,
+    "harness_sha256": "51a16db3d9bce56758b01f37005e0e5034bd2a61184b6939cb8f99e8374fe714"
+   }
+  },
+  {
+   "step": "requester issues SimPermit (demo waiver: holds ResilienceLead)",
+   "bank": "bank-b",
+   "phase": "baseline",
+   "status": 303,
+   "permit_id": "permit-f9962b26b72b"
+  },
+  {
+   "step": "start run (async accept)",
+   "bank": "bank-b",
+   "phase": "baseline",
+   "gateway_build": "gw-b-1.3",
+   "status": 202,
+   "accept_ms": 804,
+   "body": {
+    "run_id": "run-d0ce4ca6e5c4",
+    "bank_scope": "bank-b",
+    "status": "Queued",
+    "created": true,
+    "idempotency_key": "4c36c1e8-6d8d-4198-932f-0a2b262e2ba6",
+    "state_version": 1,
+    "harness_sha256": "970ab0bfa8a10beab4794a97c70cf24a35e3363053616debe669e8834721dc18"
+   }
+  },
+  {
+   "step": "Bank-A portal addressing Bank-B scope",
+   "status": 403,
+   "expected": 403
+  },
+  {
+   "step": "run paused for legacy expert review",
+   "bank": "bank-a",
+   "phase": "baseline",
+   "run_id": "run-0c699992c699",
+   "status": "WaitingForHuman",
+   "reason": "CatalogReviewRequired",
+   "usage": {
+    "plans": 0,
+    "llm_calls": 5,
+    "tokens": 27608,
+    "input_tokens": 24475,
+    "output_tokens": 3133,
+    "roles": {
+     "a1-understanding": {
+      "plans": 0,
+      "llm_calls": 5,
+      "tokens": 27608,
+      "input_tokens": 24475,
+      "output_tokens": 3133
+     }
+    }
+   }
+  },
+  {
+   "step": "legacy expert reviews catalogue (demo waiver: requester, SoDWaivedDemo)",
+   "bank": "bank-a",
+   "phase": "baseline",
+   "status": 201,
+   "decision": "Approved"
+  },
+  {
+   "step": "operator resumes run with SimPermit",
+   "bank": "bank-a",
+   "phase": "baseline",
+   "status": 303,
+   "at": "2026-12-31T06:27:02Z"
+  },
+  {
+   "step": "run paused for legacy expert review",
+   "bank": "bank-b",
+   "phase": "baseline",
+   "run_id": "run-d0ce4ca6e5c4",
+   "status": "WaitingForHuman",
+   "reason": "CatalogReviewRequired",
+   "usage": {
+    "plans": 0,
+    "llm_calls": 5,
+    "tokens": 27684,
+    "input_tokens": 24506,
+    "output_tokens": 3178,
+    "roles": {
+     "a1-understanding": {
+      "plans": 0,
+      "llm_calls": 5,
+      "tokens": 27684,
+      "input_tokens": 24506,
+      "output_tokens": 3178
+     }
+    }
+   }
+  },
+  {
+   "step": "legacy expert reviews catalogue (demo waiver: requester, SoDWaivedDemo)",
+   "bank": "bank-b",
+   "phase": "baseline",
+   "status": 201,
+   "decision": "Approved"
+  },
+  {
+   "step": "operator resumes run with SimPermit",
+   "bank": "bank-b",
+   "phase": "baseline",
+   "status": 303,
+   "at": "2026-12-31T06:27:04Z"
+  },
+  {
+   "step": "run finished",
+   "bank": "bank-a",
+   "phase": "baseline",
+   "run_id": "run-0c699992c699",
+   "status": "Completed",
+   "qualification": "Passed",
+   "reason": null,
+   "usage": {
+    "plans": 5,
+    "llm_calls": 18,
+    "tokens": 98246,
+    "input_tokens": 92707,
+    "output_tokens": 5539,
+    "roles": {
+     "a1-understanding": {
+      "plans": 0,
+      "llm_calls": 5,
+      "tokens": 27608,
+      "input_tokens": 24475,
+      "output_tokens": 3133
+     },
+     "a2-conversion-testing": {
+      "plans": 5,
+      "llm_calls": 8,
+      "tokens": 57378,
+      "input_tokens": 55666,
+      "output_tokens": 1712
+     },
+     "a3-resilience-drill": {
+      "plans": 0,
+      "llm_calls": 4,
+      "tokens": 11111,
+      "input_tokens": 10624,
+      "output_tokens": 487
+     },
+     "a5-evidence": {
+      "plans": 0,
+      "llm_calls": 1,
+      "tokens": 2149,
+      "input_tokens": 1942,
+      "output_tokens": 207
+     }
+    }
+   },
+   "a5_usage": {
+    "plans": 0,
+    "llm_calls": 1,
+    "tokens": 2149,
+    "input_tokens": 1942,
+    "output_tokens": 207
+   },
+   "model": "gpt-6.3-astra",
+   "created_at": "2026-12-31T06:25:33.933000Z",
+   "committed_at": {
+    "a1_understanding": "2026-12-31T06:26:51.683000Z",
+    "a2_adaptive": "2026-12-31T06:28:25.070000Z",
+    "a2_mandatory": "2026-12-31T06:27:43.120000Z",
+    "a3_drill": "2026-12-31T06:28:39.107000Z",
+    "a5_evidence": "2026-12-31T06:28:44.470000Z",
+    "finalize": "2026-12-31T06:28:44.823000Z",
+    "preflight": "2026-12-31T06:26:01.620000Z"
+   },
+   "steps": {
+    "a1_understanding": {
+     "qualification": "Unknown",
+     "stop_reason": "submitted",
+     "claims": 33,
+     "verified": 23,
+     "injection_findings": 2
+    },
+    "a2_adaptive": {
+     "qualification": "Unknown",
+     "mode": "hybrid",
+     "plans_used": 5,
+     "probes_executed": 88,
+     "probes_failed": 0,
+     "stop_reason": "All five plans used. All 60 adaptive probes passed the oracle, including expected rejections. No failures in 200 mandatory cases or 28 deterministic probes.",
+     "derived_defects": []
+    },
+    "a2_mandatory": {
+     "qualification": "Passed",
+     "passed": 200,
+     "failed": 0,
+     "suite_size": 200
+    },
+    "a3_drill": {
+     "qualification": "Passed",
+     "mandatory_passed": true
+    },
+    "a5_evidence": {
+     "qualification": "Unknown",
+     "status": "Sealed",
+     "claims": 8,
+     "unverified_claims": 4,
+     "narrative": "drafted"
+    },
+    "finalize": {
+     "qualification": "Passed"
+    },
+    "preflight": {
+     "qualification": "Passed"
+    }
+   }
+  },
+  {
+   "step": "run finished",
+   "bank": "bank-b",
+   "phase": "baseline",
+   "run_id": "run-d0ce4ca6e5c4",
+   "status": "Completed",
+   "qualification": "Failed",
+   "reason": null,
+   "usage": {
+    "plans": 5,
+    "llm_calls": 18,
+    "tokens": 109431,
+    "input_tokens": 103362,
+    "output_tokens": 6069,
+    "roles": {
+     "a1-understanding": {
+      "plans": 0,
+      "llm_calls": 5,
+      "tokens": 27684,
+      "input_tokens": 24506,
+      "output_tokens": 3178
+     },
+     "a2-conversion-testing": {
+      "plans": 5,
+      "llm_calls": 8,
+      "tokens": 68236,
+      "input_tokens": 66092,
+      "output_tokens": 2144
+     },
+     "a3-resilience-drill": {
+      "plans": 0,
+      "llm_calls": 4,
+      "tokens": 11140,
+      "input_tokens": 10644,
+      "output_tokens": 496
+     },
+     "a5-evidence": {
+      "plans": 0,
+      "llm_calls": 1,
+      "tokens": 2371,
+      "input_tokens": 2120,
+      "output_tokens": 251
+     }
+    }
+   },
+   "a5_usage": {
+    "plans": 0,
+    "llm_calls": 1,
+    "tokens": 2371,
+    "input_tokens": 2120,
+    "output_tokens": 251
+   },
+   "model": "gpt-6.3-astra",
+   "created_at": "2026-12-31T06:25:36.087000Z",
+   "committed_at": {
+    "a1_understanding": "2026-12-31T06:26:58.967000Z",
+    "a2_adaptive": "2026-12-31T06:28:30.230000Z",
+    "a2_mandatory": "2026-12-31T06:27:41.227000Z",
+    "a3_drill": "2026-12-31T06:28:44.590000Z",
+    "a5_evidence": "2026-12-31T06:28:49.503000Z",
+    "finalize": "2026-12-31T06:28:49.637000Z",
+    "preflight": "2026-12-31T06:26:10.783000Z"
+   },
+   "steps": {
+    "a1_understanding": {
+     "qualification": "Unknown",
+     "stop_reason": "submitted",
+     "claims": 32,
+     "verified": 22,
+     "injection_findings": 2
+    },
+    "a2_adaptive": {
+     "qualification": "Unknown",
+     "mode": "hybrid",
+     "plans_used": 5,
+     "probes_executed": 88,
+     "probes_failed": 26,
+     "stop_reason": "All five plans used (60 probes). Oracle confirmed truncation boundaries. Tested JPY amounts, resends, response patterns, maximum-length identifiers and sampled addresses passed.",
+     "derived_defects": [
+      {
+       "rule_id": "MAP-RMT-01",
+       "field": "RmtInf",
+       "evidence_case_ids": [
+        "BB-B001",
+        "BB-B002",
+        "PRB-0019",
+        "PRB-0020",
+        "PRB-0026"
+       ]
+      },
+      {
+       "rule_id": "MAP-NAME-01",
+       "field": "Cdtr/Nm",
+       "evidence_case_ids": [
+        "PRB-0041",
+        "PRB-0042",
+        "PRB-0054",
+        "PRB-0058",
+        "PRB-0062"
+       ]
+      },
+      {
+       "rule_id": "MAP-NAME-01",
+       "field": "Dbtr/Nm",
+       "evidence_case_ids": [
+        "PRB-0045",
+        "PRB-0046",
+        "PRB-0056",
+        "PRB-0060",
+        "PRB-0064"
+       ]
+      }
+     ]
+    },
+    "a2_mandatory": {
+     "qualification": "Failed",
+     "passed": 180,
+     "failed": 20,
+     "suite_size": 200
+    },
+    "a3_drill": {
+     "qualification": "Passed",
+     "mandatory_passed": true
+    },
+    "a5_evidence": {
+     "qualification": "Unknown",
+     "status": "Sealed",
+     "claims": 8,
+     "unverified_claims": 4,
+     "narrative": "drafted"
+    },
+    "finalize": {
+     "qualification": "Failed"
+    },
+    "preflight": {
+     "qualification": "Passed"
+    }
+   }
+  },
+  {
+   "step": "requester accepts evidence (demo waiver: holds Auditor)",
+   "bank": "bank-a",
+   "phase": "baseline",
+   "package_id": "pkg-6c7d10c53c92",
+   "status": 303
+  },
+  {
+   "step": "independent integrity verification in Azure (Key Vault-resolved key)",
+   "bank": "bank-a",
+   "phase": "baseline",
+   "ok": true,
+   "signature_ok": true,
+   "issuer": "bank-a/evidence-signing",
+   "reasons": []
+  },
+  {
+   "step": "share receipt",
+   "bank": "bank-a",
+   "phase": "baseline",
+   "status": 303
+  },
+  {
+   "step": "requester accepts evidence (demo waiver: holds Auditor)",
+   "bank": "bank-b",
+   "phase": "baseline",
+   "package_id": "pkg-6c84b32d7d87",
+   "status": 303
+  },
+  {
+   "step": "independent integrity verification in Azure (Key Vault-resolved key)",
+   "bank": "bank-b",
+   "phase": "baseline",
+   "ok": true,
+   "signature_ok": true,
+   "issuer": "bank-b/evidence-signing",
+   "reasons": []
+  },
+  {
+   "step": "share receipt",
+   "bank": "bank-b",
+   "phase": "baseline",
+   "status": 303
+  },
+  {
+   "step": "federation readiness",
+   "phase": "baseline",
+   "readiness": "NotReady",
+   "participants": [
+    {
+     "participant_id": "P-7F3A",
+     "readiness": "Ready",
+     "reasons": []
+    },
+    {
+     "participant_id": "P-2C91",
+     "readiness": "NotReady",
+     "reasons": [
+      "MANDATORY_FAILED"
+     ]
+    }
+   ],
+   "wave": {
+    "wave_id": "W-DEMO-01",
+    "status": "Suspended",
+    "snapshot_id": "snap-507927d3e8a2",
+    "state_version": 82
+   }
+  },
+  {
+   "step": "PMO freezes snapshot",
+   "phase": "baseline",
+   "status": 303
+  },
+  {
+   "step": "CAB approval of a NotReady snapshot is refused",
+   "phase": "baseline",
+   "status": 409,
+   "outcome": null,
+   "snapshot_status": null,
+   "detail": "NotReady",
+   "body": {
+    "error": "NotReady"
+   }
+  },
+  {
+   "step": "CAB holds the NotReady snapshot",
+   "phase": "baseline",
+   "status": 200,
+   "outcome": "Hold",
+   "snapshot_status": "Held",
+   "detail": null,
+   "body": {
+    "decision_id": "dec-7012d607a859",
+    "outcome": "Hold",
+    "snapshot_status": "Held",
+    "approvals": 0,
+    "quorum": 1
+   }
+  },
+  {
+   "step": "requester issues SimPermit (demo waiver: holds ResilienceLead)",
+   "bank": "bank-b",
+   "phase": "remediation",
+   "status": 303,
+   "permit_id": "permit-aead0db96097"
+  },
+  {
+   "step": "start run (async accept)",
+   "bank": "bank-b",
+   "phase": "remediation",
+   "gateway_build": "gw-b-1.4",
+   "status": 202,
+   "accept_ms": 841,
+   "body": {
+    "run_id": "run-0d0740394451",
+    "bank_scope": "bank-b",
+    "status": "Queued",
+    "created": true,
+    "idempotency_key": "9891a411-4a4e-4659-a114-5dce9916f2cc",
+    "state_version": 1,
+    "harness_sha256": "970ab0bfa8a10beab4794a97c70cf24a35e3363053616debe669e8834721dc18"
+   }
+  },
+  {
+   "step": "run paused for legacy expert review",
+   "bank": "bank-b",
+   "phase": "remediation",
+   "run_id": "run-0d0740394451",
+   "status": "WaitingForHuman",
+   "reason": "CatalogReviewRequired",
+   "usage": {
+    "plans": 0,
+    "llm_calls": 5,
+    "tokens": 27390,
+    "input_tokens": 24366,
+    "output_tokens": 3024,
+    "roles": {
+     "a1-understanding": {
+      "plans": 0,
+      "llm_calls": 5,
+      "tokens": 27390,
+      "input_tokens": 24366,
+      "output_tokens": 3024
+     }
+    }
+   }
+  },
+  {
+   "step": "legacy expert reviews catalogue (demo waiver: requester, SoDWaivedDemo)",
+   "bank": "bank-b",
+   "phase": "remediation",
+   "status": 201,
+   "decision": "Approved"
+  },
+  {
+   "step": "operator resumes run with SimPermit",
+   "bank": "bank-b",
+   "phase": "remediation",
+   "status": 303,
+   "at": "2026-12-31T06:30:25Z"
+  },
+  {
+   "step": "run finished",
+   "bank": "bank-b",
+   "phase": "remediation",
+   "run_id": "run-0d0740394451",
+   "status": "Completed",
+   "qualification": "Passed",
+   "reason": null,
+   "usage": {
+    "plans": 5,
+    "llm_calls": 19,
+    "tokens": 111551,
+    "input_tokens": 105986,
+    "output_tokens": 5565,
+    "roles": {
+     "a1-understanding": {
+      "plans": 0,
+      "llm_calls": 5,
+      "tokens": 27390,
+      "input_tokens": 24366,
+      "output_tokens": 3024
+     },
+     "a2-conversion-testing": {
+      "plans": 5,
+      "llm_calls": 9,
+      "tokens": 71010,
+      "input_tokens": 69118,
+      "output_tokens": 1892
+     },
+     "a3-resilience-drill": {
+      "plans": 0,
+      "llm_calls": 4,
+      "tokens": 11006,
+      "input_tokens": 10564,
+      "output_tokens": 442
+     },
+     "a5-evidence": {
+      "plans": 0,
+      "llm_calls": 1,
+      "tokens": 2145,
+      "input_tokens": 1938,
+      "output_tokens": 207
+     }
+    }
+   },
+   "a5_usage": {
+    "plans": 0,
+    "llm_calls": 1,
+    "tokens": 2145,
+    "input_tokens": 1938,
+    "output_tokens": 207
+   },
+   "model": "gpt-6.3-astra",
+   "created_at": "2026-12-31T06:28:59.670000Z",
+   "committed_at": {
+    "a1_understanding": "2026-12-31T06:30:16.520000Z",
+    "a2_adaptive": "2026-12-31T06:32:01.263000Z",
+    "a2_mandatory": "2026-12-31T06:31:15.480000Z",
+    "a3_drill": "2026-12-31T06:32:14.147000Z",
+    "a5_evidence": "2026-12-31T06:32:18.997000Z",
+    "finalize": "2026-12-31T06:32:19.360000Z",
+    "preflight": "2026-12-31T06:29:28.580000Z"
+   },
+   "steps": {
+    "a1_understanding": {
+     "qualification": "Unknown",
+     "stop_reason": "submitted",
+     "claims": 33,
+     "verified": 23,
+     "injection_findings": 2
+    },
+    "a2_adaptive": {
+     "qualification": "Unknown",
+     "mode": "hybrid",
+     "plans_used": 5,
+     "probes_executed": 88,
+     "probes_failed": 0,
+     "stop_reason": "All five plans used. All 60 adaptive probes passed the independent oracle; 200 mandatory cases passed and the 28-probe sweep reported no failures.",
+     "derived_defects": []
+    },
+    "a2_mandatory": {
+     "qualification": "Passed",
+     "passed": 200,
+     "failed": 0,
+     "suite_size": 200
+    },
+    "a3_drill": {
+     "qualification": "Passed",
+     "mandatory_passed": true
+    },
+    "a5_evidence": {
+     "qualification": "Unknown",
+     "status": "Sealed",
+     "claims": 8,
+     "unverified_claims": 4,
+     "narrative": "drafted"
+    },
+    "finalize": {
+     "qualification": "Passed"
+    },
+    "preflight": {
+     "qualification": "Passed"
+    }
+   }
+  },
+  {
+   "step": "requester accepts evidence (demo waiver: holds Auditor)",
+   "bank": "bank-b",
+   "phase": "remediation",
+   "package_id": "pkg-00427bbfe554",
+   "status": 303
+  },
+  {
+   "step": "independent integrity verification in Azure (Key Vault-resolved key)",
+   "bank": "bank-b",
+   "phase": "remediation",
+   "ok": true,
+   "signature_ok": true,
+   "issuer": "bank-b/evidence-signing",
+   "reasons": []
+  },
+  {
+   "step": "share receipt",
+   "bank": "bank-b",
+   "phase": "remediation",
+   "status": 303
+  },
+  {
+   "step": "federation readiness",
+   "phase": "remediation",
+   "readiness": "Ready",
+   "participants": [
+    {
+     "participant_id": "P-7F3A",
+     "readiness": "Ready",
+     "reasons": []
+    },
+    {
+     "participant_id": "P-2C91",
+     "readiness": "Ready",
+     "reasons": []
+    }
+   ],
+   "wave": {
+    "wave_id": "W-DEMO-01",
+    "status": "Planning",
+    "snapshot_id": "snap-21eb0d42db37",
+    "state_version": 85
+   }
+  },
+  {
+   "step": "PMO freezes snapshot",
+   "phase": "remediation",
+   "status": 303
+  },
+  {
+   "step": "CAB approves the Ready snapshot (demo waiver: quorum 1, SoDWaivedDemo)",
+   "phase": "remediation",
+   "status": 200,
+   "outcome": "Approve",
+   "snapshot_status": "Approved",
+   "detail": null,
+   "body": {
+    "decision_id": "dec-48df0a31d2a5",
+    "outcome": "Approve",
+    "snapshot_status": "Approved",
+    "approvals": 1,
+    "quorum": 1
+   }
+  },
+  {
+   "step": "wave control status",
+   "phase": "remediation",
+   "status": "Approved",
+   "snapshot_id": "snap-f7a8feb31298"
+  }
+ ],
+ "validation_errors": [],
+ "completed_at": "2026-12-31T06:32:37Z"
+}

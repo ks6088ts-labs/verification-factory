@@ -1,0 +1,11 @@
+{
+ "evidence_id": "EV-RESTORE",
+ "scope": "bank",
+ "database": "bank-a-restored",
+ "captured_at": "2026-12-12T06:46:23.090799+00:00",
+ "artifacts_checked": 10,
+ "digest_mismatches": 0,
+ "missing": 0,
+ "receipts_revoked_pending_reissue": 1,
+ "verdict": "pass"
+}

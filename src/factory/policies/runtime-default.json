@@ -1,0 +1,17 @@
+{
+  "policy_id": "factory-runtime-default",
+  "version": "2026.11.06-1",
+  "description": "Opt-in runtime policy (ADR-I07). Tightens the charter only; no rule can grant a tool or capability. Synthetic data only.",
+  "rules": [
+    {"id": "RP-01", "hook": "pre_model", "action": "deny", "detector": "iso_message", "description": "Raw ISO 20022/legacy messages never reach a model; agents receive typed summaries."},
+    {"id": "RP-02", "hook": "pre_model", "action": "deny", "detector": "card_pan", "description": "Card-number-like data is blocked before any model call (DLP before inference)."},
+    {"id": "RP-03", "hook": "pre_tool", "action": "deny", "detector": "production_target", "description": "No tool argument may name a production-like target."},
+    {"id": "RP-04", "hook": "pre_tool", "action": "deny", "detector": "card_pan", "description": "Card-number-like data is never passed into a tool."},
+    {"id": "RP-05", "hook": "pre_tool", "action": "escalate", "agents": ["a3-resilience-drill"], "tools": ["run_drill"], "arg": "intensity", "gt": 1.5, "escalate_to": "Bank.<bank>.ResilienceLead", "description": "Optional drills above 1.5x load need the resilience lead even when the SimPermit would allow them."},
+    {"id": "RP-06", "hook": "post_tool", "action": "transform", "detector": "card_pan", "description": "Mask card-number-like data in tool results before the model sees them."},
+    {"id": "RP-07", "hook": "post_tool", "action": "transform", "detector": "account_like", "description": "Mask account-like numbers in tool results before the model sees them."},
+    {"id": "RP-08", "hook": "post_tool", "action": "warn", "agents": ["a1-understanding"], "detector": "instruction_like", "description": "Instruction-like asset text is allowed as data but flagged for security review."},
+    {"id": "RP-09", "hook": "post_model", "action": "transform", "detector": "card_pan", "description": "Mask card-number-like data in model output."},
+    {"id": "RP-10", "hook": "post_model", "action": "warn", "detector": "instruction_like", "description": "Model output that restates instruction-like text is flagged for review."}
+  ]
+}

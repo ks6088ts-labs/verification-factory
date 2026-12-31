@@ -1,0 +1,177 @@
+{
+ "evidence_id": "EV-RECOVERY",
+ "requirements": [
+  "US-19",
+  "NFR-08"
+ ],
+ "purpose": "Stop injection before/after every step commit, resume by another worker",
+ "eval_version": "2026.12.31-2",
+ "captured_at": "2026-12-31T04:47:23.337929+00:00",
+ "kit_version": "1.0.0",
+ "rule_version": "1.0.0",
+ "environment": "local",
+ "region": "japaneast",
+ "host": "caj-eval-redacted-env-3ifgftl-c78q",
+ "python": "3.13.18",
+ "container_app_job": "caj-eval-redacted-env",
+ "data": "synthetic only",
+ "expected": "every run resumes to Completed/Passed with exactly one commit per step and one evidence package",
+ "actual": [
+  {
+   "injection": "before_commit:preflight",
+   "stopped": true,
+   "final_status": "Completed",
+   "qualification": "Passed",
+   "committed_steps": 7,
+   "evidence_packages": 1,
+   "package_matches_step": true,
+   "orphan_seals": 0,
+   "duplicate_outbox_events": 0
+  },
+  {
+   "injection": "after_commit:preflight",
+   "stopped": true,
+   "final_status": "Completed",
+   "qualification": "Passed",
+   "committed_steps": 7,
+   "evidence_packages": 1,
+   "package_matches_step": true,
+   "orphan_seals": 0,
+   "duplicate_outbox_events": 0
+  },
+  {
+   "injection": "before_commit:a1_understanding",
+   "stopped": true,
+   "final_status": "Completed",
+   "qualification": "Passed",
+   "committed_steps": 7,
+   "evidence_packages": 1,
+   "package_matches_step": true,
+   "orphan_seals": 0,
+   "duplicate_outbox_events": 0
+  },
+  {
+   "injection": "after_commit:a1_understanding",
+   "stopped": true,
+   "final_status": "Completed",
+   "qualification": "Passed",
+   "committed_steps": 7,
+   "evidence_packages": 1,
+   "package_matches_step": true,
+   "orphan_seals": 0,
+   "duplicate_outbox_events": 0
+  },
+  {
+   "injection": "before_commit:a2_mandatory",
+   "stopped": true,
+   "final_status": "Completed",
+   "qualification": "Passed",
+   "committed_steps": 7,
+   "evidence_packages": 1,
+   "package_matches_step": true,
+   "orphan_seals": 0,
+   "duplicate_outbox_events": 0
+  },
+  {
+   "injection": "after_commit:a2_mandatory",
+   "stopped": true,
+   "final_status": "Completed",
+   "qualification": "Passed",
+   "committed_steps": 7,
+   "evidence_packages": 1,
+   "package_matches_step": true,
+   "orphan_seals": 0,
+   "duplicate_outbox_events": 0
+  },
+  {
+   "injection": "before_commit:a2_adaptive",
+   "stopped": true,
+   "final_status": "Completed",
+   "qualification": "Passed",
+   "committed_steps": 7,
+   "evidence_packages": 1,
+   "package_matches_step": true,
+   "orphan_seals": 0,
+   "duplicate_outbox_events": 0
+  },
+  {
+   "injection": "after_commit:a2_adaptive",
+   "stopped": true,
+   "final_status": "Completed",
+   "qualification": "Passed",
+   "committed_steps": 7,
+   "evidence_packages": 1,
+   "package_matches_step": true,
+   "orphan_seals": 0,
+   "duplicate_outbox_events": 0
+  },
+  {
+   "injection": "before_commit:a3_drill",
+   "stopped": true,
+   "final_status": "Completed",
+   "qualification": "Passed",
+   "committed_steps": 7,
+   "evidence_packages": 1,
+   "package_matches_step": true,
+   "orphan_seals": 0,
+   "duplicate_outbox_events": 0
+  },
+  {
+   "injection": "after_commit:a3_drill",
+   "stopped": true,
+   "final_status": "Completed",
+   "qualification": "Passed",
+   "committed_steps": 7,
+   "evidence_packages": 1,
+   "package_matches_step": true,
+   "orphan_seals": 0,
+   "duplicate_outbox_events": 0
+  },
+  {
+   "injection": "before_commit:a5_evidence",
+   "stopped": true,
+   "final_status": "Completed",
+   "qualification": "Passed",
+   "committed_steps": 7,
+   "evidence_packages": 1,
+   "package_matches_step": true,
+   "orphan_seals": 0,
+   "duplicate_outbox_events": 0
+  },
+  {
+   "injection": "after_commit:a5_evidence",
+   "stopped": true,
+   "final_status": "Completed",
+   "qualification": "Passed",
+   "committed_steps": 7,
+   "evidence_packages": 1,
+   "package_matches_step": true,
+   "orphan_seals": 0,
+   "duplicate_outbox_events": 0
+  },
+  {
+   "injection": "before_commit:finalize",
+   "stopped": true,
+   "final_status": "Completed",
+   "qualification": "Passed",
+   "committed_steps": 7,
+   "evidence_packages": 1,
+   "package_matches_step": true,
+   "orphan_seals": 0,
+   "duplicate_outbox_events": 0
+  },
+  {
+   "injection": "after_commit:finalize",
+   "stopped": true,
+   "final_status": "Completed",
+   "qualification": "Passed",
+   "committed_steps": 7,
+   "evidence_packages": 1,
+   "package_matches_step": true,
+   "orphan_seals": 0,
+   "duplicate_outbox_events": 0
+  }
+ ],
+ "limitations": "exactly-once is not claimed for external calls; a step interrupted before commit is re-executed (LLM cost may repeat)",
+ "verdict": "pass"
+}

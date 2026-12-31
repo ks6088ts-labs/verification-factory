@@ -1,0 +1,146 @@
+{
+ "schema": "evidence-run/1",
+ "run_id": "20261231T043836Z-redacted-env",
+ "azd_env": "redacted-env",
+ "created_at": "2026-12-31T04:38:36Z",
+ "completed_at": "2026-12-31T05:59:38Z",
+ "git": {
+  "commit": "3ed4f405cb90263ea92f0f88d7d3e1a38f92d301",
+  "dirty": true
+ },
+ "deployment": {
+  "resource_group": "rg-redacted-env",
+  "location": "japaneast",
+  "app_image": "redacted-registry.azurecr.io/migration-resilience-factory/app-redacted-env:azd-deploy-1798691473",
+  "oracle_image": "redacted-registry.azurecr.io/migration-resilience-factory/oracle-redacted-env:azd-deploy-1798691474"
+ },
+ "expected_steps": [
+  "e2e",
+  "probe",
+  "eval",
+  "restore"
+ ],
+ "steps": [
+  {
+   "step": "release",
+   "recorded_at": "2026-12-31T04:38:37Z",
+   "execution": null,
+   "files": {},
+   "verdict": "measured",
+   "data": {
+    "commit": "3ed4f405cb90263ea92f0f88d7d3e1a38f92d301",
+    "app_digest": "sha256:498dca2c7d3ecb3b71d1b096d30699e3a30757d1376e1f2e1ed87c727983a5e9",
+    "oracle_digest": "sha256:3d617ab4053845b9bff65235b777525442d7c752067d883fb1532c2afae1ffaa",
+    "image_inputs_clean": true
+   }
+  },
+  {
+   "step": "e2e",
+   "recorded_at": "2026-12-31T04:45:56Z",
+   "execution": null,
+   "files": {
+    "EV-CLOUD-E2E.json": {
+     "verdict": "pass",
+     "sha256": "fdf7e3f7c4db0bc59fcced59a4f74ebc29069ea8ecf3b3adfe4ac20eae3f4e86"
+    }
+   },
+   "verdict": "pass",
+   "data": {}
+  },
+  {
+   "step": "probe",
+   "recorded_at": "2026-12-31T04:49:13Z",
+   "execution": "caj-probe-a-redacted-env-pj5ory2-q4bq4",
+   "files": {
+    "EV-ACCESS-CLOUD.json": {
+     "verdict": "fail",
+     "sha256": "6db33735ad922ab1a91d61ac40d3479e65eb9c50413ecb2e71be0e9198c1d283"
+    }
+   },
+   "verdict": "fail",
+   "data": {}
+  },
+  {
+   "step": "pitr",
+   "recorded_at": "2026-12-31T04:57:48Z",
+   "execution": null,
+   "files": {},
+   "verdict": "measured",
+   "data": {
+    "restore_point": "2026-12-31T04:47:00Z",
+    "restore_wall_clock_seconds": 515
+   }
+  },
+  {
+   "step": "restore",
+   "recorded_at": "2026-12-31T05:00:47Z",
+   "execution": "caj-restore-a-redacted-env-s51r27v-srgb6",
+   "files": {
+    "EV-RESTORE.json": {
+     "verdict": "pass",
+     "sha256": "aa0d9b8b0ddb160da81c8f43cfc9a241ed8f224d13f0ef93ec0dd667972aac06"
+    }
+   },
+   "verdict": "pass",
+   "data": {}
+  },
+  {
+   "step": "eval",
+   "recorded_at": "2026-12-31T05:59:38Z",
+   "execution": "caj-eval-redacted-env-3ifgftl-c78qz",
+   "files": {
+    "EV-ACCESS.json": {
+     "verdict": "pass",
+     "sha256": "2b7d80c6e1c2053f1825d6651c37cb8be84117358632fb8496916524d2567b5c"
+    },
+    "EV-API.json": {
+     "verdict": "pass",
+     "sha256": "217d7996ee8119170b8ffdbf9d77af622b881eaf40ce81dc2fc3ea5583983a7b"
+    },
+    "EV-APPROVAL.json": {
+     "verdict": "pass",
+     "sha256": "4970c1ca487e7b2fbf3af52562bfbe148f5e8dd8c44968e8504c1d18aebc61d7"
+    },
+    "EV-CATALOG.json": {
+     "verdict": "pass",
+     "sha256": "a55c3d708833b923cbd4e753757feb9adaceb39473d229314dc4cb046f4c8af1"
+    },
+    "EV-DRILL.json": {
+     "verdict": "pass",
+     "sha256": "609e833936fceda04f52849ac15f31611f744c093a00010acc3c440f4afe88a7"
+    },
+    "EV-EVIDENCE.json": {
+     "verdict": "pass",
+     "sha256": "829a388e7445d14e6f6f52328fb95a023c6d958db48069bcca6ccda3e1cf0dc8"
+    },
+    "EV-EXPORT.json": {
+     "verdict": "pass",
+     "sha256": "381a6e53d304bba8a3bdccf2c2781bd1495e671acda7e9cc7d550b53b80a9606"
+    },
+    "EV-KIT.json": {
+     "verdict": "pass",
+     "sha256": "0c49d252f0e6c27761a157e660982bbfacd8f36520ce5e6d7ef2b7b2b14e1805"
+    },
+    "EV-MODEL.json": {
+     "verdict": "measured",
+     "sha256": "9e569659b75a66384bee467d7f5e1a5d1a611eefb5cd38cc69754b234453ed6f"
+    },
+    "EV-MONITOR.json": {
+     "verdict": "pass",
+     "sha256": "3a05d3c23a4d827f698e62adf4e72c7dd9460b6202440e199875e824d4ceb3e7"
+    },
+    "EV-ORACLE.json": {
+     "verdict": "pass",
+     "sha256": "46a60e7710f63a2c2604162a6649c5936ebfff9e325378ca521b93b4327a2895"
+    },
+    "EV-RECOVERY.json": {
+     "verdict": "pass",
+     "sha256": "7413b694122dbe3b475c086e86190016df988eb938d7b0a106ef018ca221322a"
+    }
+   },
+   "verdict": "pass",
+   "data": {}
+  }
+ ],
+ "verdict": "fail"
+}

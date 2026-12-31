@@ -1,0 +1,52 @@
+{
+ "schema": "evidence-run/1",
+ "run_id": "20261212T061540Z-redacted-env",
+ "azd_env": "redacted-env",
+ "created_at": "2026-12-12T06:15:40Z",
+ "completed_at": "2026-12-12T06:23:51Z",
+ "git": {
+  "commit": "fe63622d32c9d977984b0a386bc5989501df1466",
+  "dirty": false
+ },
+ "deployment": {
+  "resource_group": "rg-redacted-env",
+  "location": "japaneast",
+  "app_image": "redacted-registry.azurecr.io/migration-resilience-factory/app-redacted-env:azd-deploy-1797055753",
+  "oracle_image": "redacted-registry.azurecr.io/migration-resilience-factory/oracle-redacted-env:azd-deploy-1797055753"
+ },
+ "expected_steps": [
+  "e2e",
+  "probe",
+  "eval",
+  "restore"
+ ],
+ "steps": [
+  {
+   "step": "e2e",
+   "recorded_at": "2026-12-12T06:19:36Z",
+   "execution": null,
+   "files": {
+    "EV-CLOUD-E2E.json": {
+     "verdict": "fail",
+     "sha256": "a8c3489335a43c45e1ef3ad2413b3edee31b7066febdf5e7a10a73672d763ffa"
+    }
+   },
+   "verdict": "fail",
+   "data": {}
+  },
+  {
+   "step": "probe",
+   "recorded_at": "2026-12-12T06:23:51Z",
+   "execution": "caj-probe-a-redacted-env-21xyt0q-kqb8g",
+   "files": {
+    "EV-ACCESS-CLOUD.json": {
+     "verdict": "fail",
+     "sha256": "ce99b48c844ffc0bd8e2d96cdbe2a4de9ff37ffd9da69e13ed7bcd272f4d50e9"
+    }
+   },
+   "verdict": "fail",
+   "data": {}
+  }
+ ],
+ "verdict": "fail"
+}

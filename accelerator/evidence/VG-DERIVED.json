@@ -1,0 +1,300 @@
+{
+ "evidence_id": "VG-DERIVED",
+ "purpose": "Suites derived from each pack's input model, with no hand-written expectations, versus hand-authored suites",
+ "generator": "verigate evaluate",
+ "verigate_version": "0.2.0",
+ "python": "3.13",
+ "environment": "local; no network, cloud or model calls",
+ "data": "synthetic only",
+ "expected": "derived suites detect seeded defects that hand-authored suites miss; derived cases that do not pass on a reference build are reported as specification questions",
+ "actual": {
+  "domains": {
+   "orders": {
+    "pack_id": "orders-edi-demo",
+    "hand_cases": 12,
+    "derived_cases": 75,
+    "builds": {
+     "ord-1.0": {
+      "role": "reference (correct)",
+      "hand": {
+       "cases": 12,
+       "counts": {
+        "Passed": 12
+       },
+       "detected": false,
+       "non_passing": []
+      },
+      "derived": {
+       "cases": 75,
+       "counts": {
+        "Passed": 75
+       },
+       "detected": false,
+       "non_passing": []
+      }
+     },
+     "ord-0.9": {
+      "role": "seeded-defect build",
+      "hand": {
+       "cases": 12,
+       "counts": {
+        "Passed": 12
+       },
+       "detected": false,
+       "non_passing": []
+      },
+      "derived": {
+       "cases": 75,
+       "counts": {
+        "Failed": 3,
+        "Passed": 72
+       },
+       "detected": true,
+       "non_passing": [
+        {
+         "case": "boundary ship_to.postcode: all zeros",
+         "result": "Failed",
+         "findings": [
+          "O-MAP-POST-01:shipTo.postalCode:mismatch"
+         ]
+        },
+        {
+         "case": "boundary ship_to.postcode: leading zero",
+         "result": "Failed",
+         "findings": [
+          "O-MAP-POST-01:shipTo.postalCode:mismatch"
+         ]
+        },
+        {
+         "case": "boundary lines: items=50",
+         "result": "Failed",
+         "findings": [
+          "O-INV-01:totalAmount:mismatch",
+          "O-MAP-TOT-01:totalAmount:mismatch"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   },
+   "customer_api": {
+    "pack_id": "customer-api-v2-demo",
+    "hand_cases": 12,
+    "derived_cases": 52,
+    "builds": {
+     "v2-1.0": {
+      "role": "reference (correct)",
+      "hand": {
+       "cases": 12,
+       "counts": {
+        "Passed": 12
+       },
+       "detected": false,
+       "non_passing": []
+      },
+      "derived": {
+       "cases": 52,
+       "counts": {
+        "Passed": 52
+       },
+       "detected": false,
+       "non_passing": []
+      }
+     },
+     "v2-0.9": {
+      "role": "seeded-defect build",
+      "hand": {
+       "cases": 12,
+       "counts": {
+        "Passed": 12
+       },
+       "detected": false,
+       "non_passing": []
+      },
+      "derived": {
+       "cases": 52,
+       "counts": {
+        "Failed": 7,
+        "Passed": 45
+       },
+       "detected": true,
+       "non_passing": [
+        {
+         "case": "boundary given_name: ascii len=50",
+         "result": "Failed",
+         "findings": [
+          "API-LOSS-01:displayName:truncated"
+         ]
+        },
+        {
+         "case": "boundary given_name: fullwidth-kana len=50",
+         "result": "Failed",
+         "findings": [
+          "API-LOSS-01:displayName:truncated"
+         ]
+        },
+        {
+         "case": "boundary given_name: latin-accented len=50",
+         "result": "Failed",
+         "findings": [
+          "API-LOSS-01:displayName:truncated"
+         ]
+        },
+        {
+         "case": "boundary family_name: ascii len=50",
+         "result": "Failed",
+         "findings": [
+          "API-LOSS-01:displayName:truncated"
+         ]
+        },
+        {
+         "case": "boundary family_name: fullwidth-kana len=50",
+         "result": "Failed",
+         "findings": [
+          "API-LOSS-01:displayName:truncated"
+         ]
+        },
+        {
+         "case": "boundary balance_minor: min",
+         "result": "Failed",
+         "findings": [
+          "API-MAP-BAL-01:balance:mismatch"
+         ]
+        },
+        {
+         "case": "boundary tags: items=10",
+         "result": "Failed",
+         "findings": [
+          "API-LOSS-02:tags:altered"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   },
+   "customer_api_family_given": {
+    "pack_id": "customer-api-v2-demo",
+    "hand_cases": 12,
+    "derived_cases": 52,
+    "builds": {
+     "v2-1.0": {
+      "role": "reference (correct)",
+      "hand": {
+       "cases": 12,
+       "counts": {
+        "Passed": 12
+       },
+       "detected": false,
+       "non_passing": []
+      },
+      "derived": {
+       "cases": 52,
+       "counts": {
+        "Passed": 52
+       },
+       "detected": false,
+       "non_passing": []
+      }
+     },
+     "v2-0.9": {
+      "role": "seeded-defect build",
+      "hand": {
+       "cases": 12,
+       "counts": {
+        "Passed": 12
+       },
+       "detected": false,
+       "non_passing": []
+      },
+      "derived": {
+       "cases": 52,
+       "counts": {
+        "Failed": 7,
+        "Passed": 45
+       },
+       "detected": true,
+       "non_passing": [
+        {
+         "case": "boundary given_name: ascii len=50",
+         "result": "Failed",
+         "findings": [
+          "API-LOSS-01:displayName:truncated"
+         ]
+        },
+        {
+         "case": "boundary given_name: fullwidth-kana len=50",
+         "result": "Failed",
+         "findings": [
+          "API-LOSS-01:displayName:truncated"
+         ]
+        },
+        {
+         "case": "boundary given_name: latin-accented len=50",
+         "result": "Failed",
+         "findings": [
+          "API-LOSS-01:displayName:truncated"
+         ]
+        },
+        {
+         "case": "boundary family_name: ascii len=50",
+         "result": "Failed",
+         "findings": [
+          "API-LOSS-01:displayName:truncated"
+         ]
+        },
+        {
+         "case": "boundary family_name: fullwidth-kana len=50",
+         "result": "Failed",
+         "findings": [
+          "API-LOSS-01:displayName:truncated"
+         ]
+        },
+        {
+         "case": "boundary balance_minor: min",
+         "result": "Failed",
+         "findings": [
+          "API-MAP-BAL-01:balance:mismatch"
+         ]
+        },
+        {
+         "case": "boundary tags: items=10",
+         "result": "Failed",
+         "findings": [
+          "API-LOSS-02:tags:altered"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "settings": {
+     "name_order": "family_given"
+    }
+   }
+  },
+  "summary": {
+   "orders": {
+    "seeded_build_detected_by_hand": false,
+    "seeded_build_detected_by_derived": true,
+    "derived_cases_failing_on_seeded_build": 3,
+    "derived_cases_not_passing_on_reference_build": 0
+   },
+   "customer_api": {
+    "seeded_build_detected_by_hand": false,
+    "seeded_build_detected_by_derived": true,
+    "derived_cases_failing_on_seeded_build": 7,
+    "derived_cases_not_passing_on_reference_build": 0
+   },
+   "customer_api_family_given": {
+    "seeded_build_detected_by_hand": false,
+    "seeded_build_detected_by_derived": true,
+    "derived_cases_failing_on_seeded_build": 7,
+    "derived_cases_not_passing_on_reference_build": 0
+   }
+  }
+ },
+ "limitations": "Synthetic and not blind: the packs, input models, example systems and their seeded defects were all written by the toolkit's author, who knew the defects. Derived expectations come from the pack's reference model, so a specification error shared by the reference model and the system under test is not detected.",
+ "verdict": "measured"
+}

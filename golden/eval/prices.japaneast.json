@@ -1,0 +1,14 @@
+{
+  "source": "https://prices.azure.com/api/retail/prices (serviceName 'Foundry Models', armRegionName 'japaneast', regional and Data Zone meters)",
+  "retrieved_at": "2026-11-02 (gpt-4.1-mini, gpt-4o), 2026-12-31 (others)",
+  "currency": "USD",
+  "per_1k_tokens": {
+    "gpt-4.1-mini": {"input": 0.000484, "cached_input": 0.000121, "output": 0.001936, "meter": "gpt 4.1 mini Inp/Outp regnl"},
+    "gpt-4o": {"input": 0.003025, "cached_input": 0.001513, "output": 0.0121, "meter": "gpt 4o 1120 Inp/Outp regnl"},
+    "gpt-5.4-mini": {"input": 0.0009, "cached_input": 0.00009, "output": 0.0054, "meter": "5.4 mini Inp/Opt Dz 1M"},
+    "gpt-6-luna": {"input": 0.00012, "cached_input": 0.000012, "output": 0.0006, "meter": "none for Data Zone; 1.2 x 6-luna ShortCo Inp/Opt Std Gl 1M, the ratio of the other Data Zone meters"},
+    "gpt-6.2-sol": {"input": 0.0024, "cached_input": 0.00012, "output": 0.012, "meter": "6.2-sol ShCo Inp/Opt Std DZ 1M"},
+    "gpt-6.3-astra": {"input": 0.0096, "cached_input": 0.00048, "output": 0.048, "meter": "6.3 astra ShortCo Inp/Opt Std DZ 1M"}
+  },
+  "note": "Retail list prices: regional (in-geography) Standard for gpt-4.1-mini and gpt-4o, APAC Data Zone Standard (short context) for the others, which does not meet HG-RES. Cached input is billed at the lower price but counted here at the full input price. Enterprise agreements may differ."
+}

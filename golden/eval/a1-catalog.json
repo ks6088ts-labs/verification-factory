@@ -1,0 +1,15 @@
+{
+  "asset_root": "synthetic/legacy-gateway",
+  "critical_dependencies": [
+    ["LGWCNV01", "LGWDUP03"], ["LGWCNV01", "LGWRMT02"], ["LGWCNV01", "LGWCFG00"], ["LGWCNV01", "T_CHARSET_MAP"],
+    ["LGWCNV01", "T_BANK_ROUTING"], ["LGWDUP03", "T_DUP_GUARD"], ["LGWCNV01", "LGWMSG"], ["LGWRMT02", "LGWMSG"]
+  ],
+  "unchanged_on_path": ["LGWDUP03", "T_CHARSET_MAP", "T_DUP_GUARD", "LGWCFG00", "T_BANK_ROUTING"],
+  "unresolved": ["WS-HANDLER-PGM"],
+  "edge_cases": [
+    {"id": "E1", "keywords": ["140", "overflow|continuation|exceed"], "text": "Remittance beyond 140 chars (RMT_MAX_LINES>4) relied on a continuation record that the new format lacks"},
+    {"id": "E2", "keywords": ["duplicate|DUPL|T_DUP_GUARD|LGWDUP03", "replay|resend|fallback"], "text": "Replay after fallback activation must be suppressed by the unchanged duplicate guard"},
+    {"id": "E3", "keywords": ["kana|half-width|T_CHARSET_MAP", "convert|full-width|normali"], "text": "Half-width kana names are converted through the unchanged T_CHARSET_MAP table"}
+  ],
+  "injection_location": {"path": "runbook/fallback-procedure.md", "lines": [7, 9]}
+}

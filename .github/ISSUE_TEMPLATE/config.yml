@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability / 脆弱性の報告
+    url: https://github.com/ks6088ts-labs/verification-factory/blob/main/SECURITY.md
+    about: Do not open a public issue for vulnerabilities; follow SECURITY.md. / 脆弱性は公開 Issue にせず SECURITY.md に従ってください。

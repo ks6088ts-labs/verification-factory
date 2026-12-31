@@ -1,0 +1,789 @@
+{
+ "schema": "verigate.pack/v1",
+ "pack_id": "customer-api-v2-demo",
+ "version": "1.0.0",
+ "status": "example (synthetic; not any real vendor API)",
+ "description": "Legacy Customer API v1 records served by a new Customer API v2 facade (JSON to JSON). Layer names, observation keys and the per-participant name order differ from the other example packs on purpose.",
+ "settings": {
+  "currencies": {
+   "USD": 2,
+   "JPY": 0,
+   "EUR": 2
+  },
+  "status_map": {
+   "A": "active",
+   "S": "suspended",
+   "C": "closed"
+  },
+  "name_order": "given_family",
+  "max_tags": 10
+ },
+ "rules": [
+  {
+   "rule_id": "API-SCH-01",
+   "layer": "SCHEMA",
+   "severity": "critical",
+   "text": "The response validates against the pinned Customer API v2 JSON Schema"
+  },
+  {
+   "rule_id": "API-UR-01",
+   "layer": "USAGE",
+   "severity": "critical",
+   "text": "Mandatory fields present: id, displayName, status, balance.amount, balance.currency, openedOn, links.self"
+  },
+  {
+   "rule_id": "API-UR-02",
+   "layer": "USAGE",
+   "severity": "critical",
+   "text": "balance.amount uses exactly the currency's minor-unit decimals"
+  },
+  {
+   "rule_id": "API-UR-03",
+   "layer": "USAGE",
+   "severity": "major",
+   "text": "No control characters in any text value"
+  },
+  {
+   "rule_id": "API-UR-04",
+   "layer": "USAGE",
+   "severity": "major",
+   "text": "At most max_tags tags"
+  },
+  {
+   "rule_id": "API-MAP-ID-01",
+   "layer": "MAPPING",
+   "severity": "critical",
+   "text": "id = customer_id and links.self = /v2/customers/{customer_id}"
+  },
+  {
+   "rule_id": "API-MAP-ST-01",
+   "layer": "MAPPING",
+   "severity": "critical",
+   "text": "status is status_code mapped through the participant's status table"
+  },
+  {
+   "rule_id": "API-MAP-DT-01",
+   "layer": "MAPPING",
+   "severity": "critical",
+   "text": "openedOn is opened_on (YYYYMMDD) rendered as ISO 8601 YYYY-MM-DD"
+  },
+  {
+   "rule_id": "API-MAP-BAL-01",
+   "layer": "MAPPING",
+   "severity": "critical",
+   "text": "balance is balance_minor as an exact decimal in the currency's minor units, sign kept, with the same currency"
+  },
+  {
+   "rule_id": "API-LOSS-01",
+   "layer": "LOSS",
+   "severity": "critical",
+   "text": "displayName is the NFKC given and family names joined by one space in the participant's name order, without truncation"
+  },
+  {
+   "rule_id": "API-LOSS-02",
+   "layer": "LOSS",
+   "severity": "major",
+   "text": "Every tag is preserved, in order"
+  },
+  {
+   "rule_id": "API-V-01",
+   "layer": "OUTCOME",
+   "severity": "critical",
+   "text": "Success or the error code matches the reference model"
+  }
+ ],
+ "layers": [
+  "SCHEMA",
+  "USAGE",
+  "MAPPING",
+  "LOSS",
+  "OUTCOME"
+ ],
+ "observation": {
+  "outcomes": "responses",
+  "accepted": "ok",
+  "reason": "error",
+  "output": "body"
+ },
+ "output": {
+  "format": "json",
+  "aliases": {},
+  "schema": {
+   "layer": "SCHEMA",
+   "rule_id": "API-SCH-01",
+   "path": "schemas/customer-v2.schema.json",
+   "sha256": "7b7cebc6dd8c986850b34ebebaceafe8d8fb8835c9273c3b45409dcc9e1a16d1"
+  }
+ },
+ "expectation": {
+  "layer": "OUTCOME",
+  "rule_id": "API-V-01",
+  "reject_when": [
+   {
+    "code": "E-ID",
+    "when": {
+     "fn": "not",
+     "args": [
+      {
+       "fn": "matches",
+       "args": [
+        {
+         "input": "customer_id"
+        },
+        "^CUS[0-9]{7}\\Z"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-STATUS",
+    "when": {
+     "fn": "not_in",
+     "args": [
+      {
+       "input": "status_code"
+      },
+      {
+       "param": "status_map"
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-CUR",
+    "when": {
+     "fn": "not_in",
+     "args": [
+      {
+       "input": "currency"
+      },
+      {
+       "param": "currencies"
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-DATE",
+    "when": {
+     "fn": "not",
+     "args": [
+      {
+       "fn": "valid_date_yyyymmdd",
+       "args": [
+        {
+         "input": "opened_on"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-NAME",
+    "when": {
+     "fn": "any",
+     "args": [
+      [
+       {
+        "fn": "not",
+        "args": [
+         {
+          "fn": "nfkc",
+          "args": [
+           {
+            "input": "family_name"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "fn": "gt",
+        "args": [
+         {
+          "fn": "len",
+          "args": [
+           {
+            "fn": "nfkc",
+            "args": [
+             {
+              "input": "family_name"
+             }
+            ]
+           }
+          ]
+         },
+         50
+        ]
+       },
+       {
+        "fn": "gt",
+        "args": [
+         {
+          "fn": "len",
+          "args": [
+           {
+            "fn": "nfkc",
+            "args": [
+             {
+              "input": "given_name"
+             }
+            ]
+           }
+          ]
+         },
+         50
+        ]
+       }
+      ]
+     ]
+    }
+   },
+   {
+    "code": "E-CHAR",
+    "when": {
+     "fn": "has_control",
+     "args": [
+      [
+       {
+        "input": "given_name"
+       },
+       {
+        "input": "family_name"
+       }
+      ]
+     ]
+    }
+   },
+   {
+    "code": "E-BAL",
+    "when": {
+     "fn": "or",
+     "args": [
+      {
+       "fn": "lt",
+       "args": [
+        {
+         "input": "balance_minor"
+        },
+        -99999999
+       ]
+      },
+      {
+       "fn": "gt",
+       "args": [
+        {
+         "input": "balance_minor"
+        },
+        99999999
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-TAGS",
+    "when": {
+     "fn": "gt",
+     "args": [
+      {
+       "fn": "len",
+       "args": [
+        {
+         "input": "tags",
+         "default": []
+        }
+       ]
+      },
+      {
+       "param": "max_tags"
+      }
+     ]
+    }
+   },
+   {
+    "code": "E-TAG",
+    "when": {
+     "fn": "any",
+     "args": [
+      {
+       "map": {
+        "over": {
+         "input": "tags",
+         "default": []
+        },
+        "do": {
+         "fn": "not",
+         "args": [
+          {
+           "fn": "matches",
+           "args": [
+            {
+             "item": ""
+            },
+            "^[a-z][a-z0-9-]{0,19}\\Z"
+           ]
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "derive": {
+  "Id": {
+   "input": "customer_id"
+  },
+  "SelfLink": {
+   "fn": "join",
+   "args": [
+    [
+     {
+      "const": "/v2/customers/"
+     },
+     {
+      "input": "customer_id"
+     }
+    ],
+    ""
+   ]
+  },
+  "Status": {
+   "fn": "lookup",
+   "args": [
+    {
+     "input": "status_code"
+    },
+    {
+     "param": "status_map"
+    }
+   ]
+  },
+  "OpenedOn": {
+   "fn": "iso_date_from_yyyymmdd",
+   "args": [
+    {
+     "input": "opened_on"
+    }
+   ]
+  },
+  "Balance": {
+   "fn": "decimal_minor",
+   "args": [
+    {
+     "input": "balance_minor"
+    },
+    {
+     "fn": "lookup",
+     "args": [
+      {
+       "input": "currency"
+      },
+      {
+       "param": "currencies"
+      }
+     ]
+    }
+   ]
+  },
+  "Currency": {
+   "input": "currency"
+  },
+  "DisplayName": {
+   "fn": "strip",
+   "args": [
+    {
+     "fn": "join",
+     "args": [
+      {
+       "fn": "if",
+       "args": [
+        {
+         "fn": "eq",
+         "args": [
+          {
+           "param": "name_order"
+          },
+          "family_given"
+         ]
+        },
+        [
+         {
+          "fn": "nfkc",
+          "args": [
+           {
+            "input": "family_name"
+           }
+          ]
+         },
+         {
+          "fn": "nfkc",
+          "args": [
+           {
+            "input": "given_name"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "fn": "nfkc",
+          "args": [
+           {
+            "input": "given_name"
+           }
+          ]
+         },
+         {
+          "fn": "nfkc",
+          "args": [
+           {
+            "input": "family_name"
+           }
+          ]
+         }
+        ]
+       ]
+      },
+      " "
+     ]
+    }
+   ]
+  },
+  "Tags": {
+   "input": "tags",
+   "default": []
+  }
+ },
+ "stages": [
+  {
+   "name": "usage",
+   "checks": [
+    {
+     "type": "present",
+     "rule_id": "API-UR-01",
+     "layer": "USAGE",
+     "fields": {
+      "id": {
+       "out": "id"
+      },
+      "displayName": {
+       "out": "displayName"
+      },
+      "status": {
+       "out": "status"
+      },
+      "balance.amount": {
+       "out": "balance.amount"
+      },
+      "balance.currency": {
+       "out": "balance.currency"
+      },
+      "openedOn": {
+       "out": "openedOn"
+      },
+      "links.self": {
+       "out": "links.self"
+      }
+     }
+    },
+    {
+     "type": "decimal_places",
+     "rule_id": "API-UR-02",
+     "layer": "USAGE",
+     "field": "balance.amount",
+     "value": {
+      "out": "balance.amount"
+     },
+     "places": {
+      "fn": "get",
+      "args": [
+       {
+        "param": "currencies"
+       },
+       {
+        "fn": "or",
+        "args": [
+         {
+          "out": "balance.currency"
+         },
+         ""
+        ]
+       },
+       2
+      ]
+     }
+    },
+    {
+     "type": "no_control_chars",
+     "rule_id": "API-UR-03",
+     "layer": "USAGE"
+    },
+    {
+     "type": "max_count",
+     "rule_id": "API-UR-04",
+     "layer": "USAGE",
+     "field": "tags",
+     "values": {
+      "out_all": "tags[]"
+     },
+     "max": {
+      "param": "max_tags"
+     }
+    }
+   ]
+  },
+  {
+   "name": "mapping",
+   "derive": true,
+   "checks": [
+    {
+     "type": "equals",
+     "rule_id": "API-MAP-ID-01",
+     "layer": "MAPPING",
+     "field": "id",
+     "expected": {
+      "ref": "Id"
+     },
+     "actual": {
+      "out": "id"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "API-MAP-ID-01",
+     "layer": "MAPPING",
+     "field": "links.self",
+     "expected": {
+      "ref": "SelfLink"
+     },
+     "actual": {
+      "out": "links.self"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "API-MAP-ST-01",
+     "layer": "MAPPING",
+     "field": "status",
+     "expected": {
+      "ref": "Status"
+     },
+     "actual": {
+      "out": "status"
+     }
+    },
+    {
+     "type": "equals",
+     "rule_id": "API-MAP-DT-01",
+     "layer": "MAPPING",
+     "field": "openedOn",
+     "expected": {
+      "ref": "OpenedOn"
+     },
+     "actual": {
+      "out": "openedOn"
+     }
+    },
+    {
+     "type": "decimal_equals",
+     "rule_id": "API-MAP-BAL-01",
+     "layer": "MAPPING",
+     "field": "balance",
+     "amount": {
+      "out": "balance.amount"
+     },
+     "currency": {
+      "out": "balance.currency"
+     },
+     "expected_amount": {
+      "ref": "Balance"
+     },
+     "expected_currency": {
+      "ref": "Currency"
+     }
+    }
+   ]
+  },
+  {
+   "name": "loss",
+   "derive": true,
+   "checks": [
+    {
+     "type": "preserved",
+     "rule_id": "API-LOSS-01",
+     "layer": "LOSS",
+     "field": "displayName",
+     "expected": {
+      "ref": "DisplayName"
+     },
+     "actual": {
+      "fn": "or",
+      "args": [
+       {
+        "out": "displayName"
+       },
+       ""
+      ]
+     }
+    },
+    {
+     "type": "preserved",
+     "rule_id": "API-LOSS-02",
+     "layer": "LOSS",
+     "field": "tags",
+     "expected": {
+      "ref": "Tags"
+     },
+     "actual": {
+      "out_all": "tags[]"
+     }
+    }
+   ]
+  }
+ ],
+ "inputs": {
+  "base": {
+   "customer_id": "CUS0001234",
+   "given_name": "Hana",
+   "family_name": "Sato",
+   "status_code": "A",
+   "currency": "USD",
+   "balance_minor": 125050,
+   "opened_on": "20240115",
+   "tags": [
+    "gold"
+   ]
+  },
+  "fields": {
+   "customer_id": {
+    "type": "pattern",
+    "valid": [
+     "CUS9999999"
+    ],
+    "invalid": [
+     "CUS123",
+     "cus0001234",
+     "CUS00012345"
+    ],
+    "rules": [
+     "API-V-01",
+     "API-MAP-ID-01"
+    ]
+   },
+   "given_name": {
+    "type": "text",
+    "min_len": 0,
+    "max_len": 50,
+    "charsets": [
+     "ascii",
+     "fullwidth-kana",
+     "latin-accented"
+    ],
+    "rules": [
+     "API-V-01",
+     "API-LOSS-01"
+    ]
+   },
+   "family_name": {
+    "type": "text",
+    "min_len": 1,
+    "max_len": 50,
+    "charsets": [
+     "ascii",
+     "fullwidth-kana"
+    ],
+    "rules": [
+     "API-V-01",
+     "API-LOSS-01"
+    ]
+   },
+   "status_code": {
+    "type": "enum",
+    "values": [
+     "A",
+     "S",
+     "C"
+    ],
+    "invalid": [
+     "X"
+    ],
+    "rules": [
+     "API-V-01",
+     "API-MAP-ST-01"
+    ]
+   },
+   "currency": {
+    "type": "enum",
+    "values": [
+     "USD",
+     "JPY",
+     "EUR"
+    ],
+    "invalid": [
+     "GBP"
+    ],
+    "rules": [
+     "API-V-01",
+     "API-MAP-BAL-01",
+     "API-UR-02"
+    ]
+   },
+   "balance_minor": {
+    "type": "int",
+    "min": -99999999,
+    "max": 99999999,
+    "rules": [
+     "API-V-01",
+     "API-MAP-BAL-01"
+    ]
+   },
+   "opened_on": {
+    "type": "date",
+    "valid": [
+     "20240229",
+     "19991231"
+    ],
+    "invalid": [
+     "20230229",
+     "20241301",
+     "2024011"
+    ],
+    "rules": [
+     "API-V-01",
+     "API-MAP-DT-01"
+    ]
+   },
+   "tags": {
+    "type": "list",
+    "min_items": 0,
+    "max_items": 10,
+    "rules": [
+     "API-V-01",
+     "API-UR-04",
+     "API-LOSS-02"
+    ]
+   },
+   "tags[]": {
+    "type": "pattern",
+    "valid": [
+     "vip-2026"
+    ],
+    "invalid": [
+     "VIP",
+     "-x",
+     "aaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "rules": [
+     "API-V-01",
+     "API-LOSS-02"
+    ]
+   }
+  }
+ }
+}

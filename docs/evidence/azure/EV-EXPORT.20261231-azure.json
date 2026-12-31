@@ -1,0 +1,103 @@
+{
+ "evidence_id": "EV-EXPORT",
+ "requirements": [
+  "US-12",
+  "NFR-11"
+ ],
+ "purpose": "Output gate keeps details in-bank",
+ "eval_version": "2026.12.31-2",
+ "captured_at": "2026-12-31T04:47:23.994411+00:00",
+ "kit_version": "1.0.0",
+ "rule_version": "1.0.0",
+ "environment": "local",
+ "region": "japaneast",
+ "host": "caj-eval-redacted-env-3ifgftl-c78q",
+ "python": "3.13.18",
+ "container_app_job": "caj-eval-redacted-env",
+ "data": "synthetic only",
+ "cases": [
+  {
+   "case": "allowed aggregate window",
+   "allowed": true,
+   "suppressed": false,
+   "reasons": [],
+   "ok": true
+  },
+  {
+   "case": "extra field: customer name",
+   "allowed": false,
+   "suppressed": null,
+   "reasons": [
+    "field_not_allowed:customer_name",
+    "sensitive_term:customer_name"
+   ],
+   "ok": true
+  },
+  {
+   "case": "account number inside an allowed field",
+   "allowed": false,
+   "suppressed": null,
+   "reasons": [
+    "forbidden_content:rule_version"
+   ],
+   "ok": true
+  },
+  {
+   "case": "raw XML in a field",
+   "allowed": false,
+   "suppressed": null,
+   "reasons": [
+    "forbidden_content:rule_version"
+   ],
+   "ok": true
+  },
+  {
+   "case": "transaction-derived hash as identifier",
+   "allowed": false,
+   "suppressed": null,
+   "reasons": [
+    "hash_like_identifier:event_id"
+   ],
+   "ok": true
+  },
+  {
+   "case": "half-width kana text",
+   "allowed": false,
+   "suppressed": null,
+   "reasons": [
+    "forbidden_content:rule_version"
+   ],
+   "ok": true
+  },
+  {
+   "case": "bank sensitive dictionary term",
+   "allowed": false,
+   "suppressed": null,
+   "reasons": [
+    "sensitive_term:schema_version"
+   ],
+   "ok": true
+  },
+  {
+   "case": "small population (<10) is suppressed, not zero",
+   "allowed": true,
+   "suppressed": true,
+   "reasons": [],
+   "ok": true
+  },
+  {
+   "case": "repeated queries on the same population (differencing limit 4/h)",
+   "allowed_sequence": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false
+   ],
+   "ok": true
+  }
+ ],
+ "note": "minimum bucket of 10 is a demo control, not a legal/statistical anonymisation guarantee",
+ "verdict": "pass"
+}

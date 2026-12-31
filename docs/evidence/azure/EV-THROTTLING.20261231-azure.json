@@ -1,0 +1,152 @@
+{
+ "evidence_id": "EV-THROTTLING",
+ "requirements": [
+  "US-21",
+  "NFR-14"
+ ],
+ "purpose": "Model requests by HTTP status, and processed tokens, during the measurements. HTTP 429 means that the service refused the request",
+ "captured_at": "2026-12-31T08:20:23+00:00",
+ "environment": "azure",
+ "source": "Azure Monitor, metrics AzureOpenAIRequests (split by ModelDeploymentName and StatusCode) and TokenTransaction (split by ModelDeploymentName) of the AI Services account",
+ "capacity_thousand_tokens_per_minute": {
+  "gpt-6.3-astra": 200,
+  "gpt-6.2-sol": 200,
+  "gpt-6-luna": 200,
+  "gpt-5.4-mini": 200,
+  "gpt-4.1-mini": 100,
+  "gpt-4o": 50
+ },
+ "windows": {
+  "acceptance, one agent at a time": {
+   "from": "2026-12-31T04:46:00Z",
+   "to": "2026-12-31T05:58:00Z",
+   "requests": {
+    "gpt-4.1-mini": {
+     "200": 214
+    },
+    "gpt-4o": {
+     "200": 210,
+     "429": 213
+    },
+    "gpt-6.3-astra": {
+     "200": 418
+    }
+   },
+   "processed_tokens_per_minute": {
+    "gpt-6.3-astra": 40269,
+    "gpt-4.1-mini": 12144,
+    "gpt-4o": 12053
+   }
+  },
+  "end-to-end rounds 2 to 5 with AI": {
+   "from": "2026-12-31T06:04:00Z",
+   "to": "2026-12-31T06:33:00Z",
+   "requests": {
+    "gpt-6.3-astra": {
+     "200": 216
+    }
+   },
+   "processed_tokens_per_minute": {
+    "gpt-6.3-astra": 41998
+   }
+  },
+  "comparison until the refusals": {
+   "from": "2026-12-31T06:43:00Z",
+   "to": "2026-12-31T07:23:00Z",
+   "requests": {
+    "gpt-4.1-mini": {
+     "200": 667,
+     "429": 143
+    },
+    "gpt-5.4-mini": {
+     "200": 974,
+     "429": 229
+    },
+    "gpt-6-luna": {
+     "200": 893,
+     "429": 54
+    },
+    "gpt-6.2-sol": {
+     "200": 930,
+     "400": 2,
+     "429": 307
+    },
+    "gpt-6.3-astra": {
+     "200": 761
+    }
+   },
+   "processed_tokens_per_minute": {
+    "gpt-5.4-mini": 201474,
+    "gpt-6.2-sol": 194959,
+    "gpt-6-luna": 192778,
+    "gpt-6.3-astra": 141914,
+    "gpt-4.1-mini": 68269
+   }
+  },
+  "comparison during the refusals": {
+   "from": "2026-12-31T07:23:00Z",
+   "to": "2026-12-31T07:46:00Z",
+   "requests": {
+    "gpt-4.1-mini": {
+     "200": 60,
+     "429": 14
+    },
+    "gpt-5.4-mini": {
+     "200": 472,
+     "429": 104
+    },
+    "gpt-6-luna": {
+     "200": 542,
+     "429": 16
+    },
+    "gpt-6.2-sol": {
+     "200": 459,
+     "429": 156
+    },
+    "gpt-6.3-astra": {
+     "200": 87,
+     "429": 253
+    }
+   },
+   "processed_tokens_per_minute": {
+    "gpt-6-luna": 209775,
+    "gpt-6.2-sol": 172580,
+    "gpt-5.4-mini": 169215,
+    "gpt-6.3-astra": 21422,
+    "gpt-4.1-mini": 10762
+   }
+  },
+  "comparison afterwards": {
+   "from": "2026-12-31T07:46:00Z",
+   "to": "2026-12-31T08:00:00Z",
+   "requests": {
+    "gpt-5.4-mini": {
+     "200": 236
+    },
+    "gpt-6-luna": {
+     "200": 145
+    },
+    "gpt-6.2-sol": {
+     "200": 233,
+     "400": 1
+    },
+    "gpt-6.3-astra": {
+     "200": 166,
+     "429": 36
+    }
+   },
+   "processed_tokens_per_minute": {
+    "gpt-6.2-sol": 143243,
+    "gpt-5.4-mini": 134427,
+    "gpt-6.3-astra": 89300,
+    "gpt-6-luna": 86247
+   }
+  }
+ },
+ "limitations": [
+  "the client repeats a throttled request, so a 429 does not always stop an agent; stopped runs are counted in EV-MODEL and EV-HOLDOUT",
+  "a window can include a few requests of other work, for example alert explanations",
+  "the service counts an estimate for each request against the quota, not the processed tokens; the reason for the refusals is not known"
+ ],
+ "verdict": "measured"
+}

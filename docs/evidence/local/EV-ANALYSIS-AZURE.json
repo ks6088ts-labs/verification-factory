@@ -1,0 +1,2500 @@
+{
+ "evidence_id": "EV-ANALYSIS-AZURE",
+ "requirements": [
+  "US-09",
+  "US-21"
+ ],
+ "purpose": "Uncertainty, course, waiting time and cost of the AI comparison and the end-to-end rounds inside the deployed environment",
+ "environment": "computed locally from records made on Azure",
+ "data": "synthetic only",
+ "sources": {
+  "EV-HOLDOUT.20261231-azure": {
+   "captured_at": "2026-12-31T07:59:09.960694+00:00",
+   "host": "caj-eval-redacted-env-4ttexap-5dmq"
+  },
+  "EV-HOLDOUT-GPT-6-2-SOL.20261231-azure": {
+   "captured_at": "2026-12-31T07:39:40.063088+00:00",
+   "host": "caj-eval-redacted-env-4uszn7h-xqt6"
+  },
+  "EV-HOLDOUT-GPT-6-LUNA.20261231-azure": {
+   "captured_at": "2026-12-31T07:44:32.232409+00:00",
+   "host": "caj-eval-redacted-env-fveie4w-x52r"
+  },
+  "EV-HOLDOUT-GPT-5-4-MINI.20261231-azure": {
+   "captured_at": "2026-12-31T07:36:06.587713+00:00",
+   "host": "caj-eval-redacted-env-v3v35io-7dzg"
+  },
+  "EV-HOLDOUT-GPT-4-1-MINI.20261231-azure": {
+   "captured_at": "2026-12-31T07:25:18.772623+00:00",
+   "host": "caj-eval-redacted-env-5zipepi-lpk6"
+  }
+ },
+ "decision": {
+  "model": "gpt-6.3-astra",
+  "rule": {
+   "unit": "one generated defect; each method's score is its mean detection probability on that defect",
+   "budget": "every method first runs the same 28-probe sweep; the AI-free methods then get exactly as many further tests as the agent used in the same run",
+   "ai_advantage": "mean difference >= 0.10 against EVERY AI-free method, and one-sided sign test over defects p < 0.05",
+   "otherwise": "no advantage shown; the agent stays removable"
+  },
+  "detection_rate": {
+   "ai": 0.52,
+   "random": 0.496,
+   "derived": 0.336
+  },
+  "comparison": {
+   "random": {
+    "mean_difference": 0.024,
+    "ai_better": 20,
+    "ai_worse": 7,
+    "p_one_sided": 0.0096
+   },
+   "derived": {
+    "mean_difference": 0.184,
+    "ai_better": 21,
+    "ai_worse": 5,
+    "p_one_sided": 0.0012
+   }
+  },
+  "ai_advantage": false
+ },
+ "method": {
+  "unit": "one defect; its score is the mean over the repetitions",
+  "interval": "95% percentile bootstrap over defects, 20000 resamples, seed 20261231",
+  "status": "the views listed in the plan were fixed before the runs; the view without refusals, the waiting times and the end-to-end figures were added afterwards; none of them changes the verdict of the decision rule",
+  "required_lead": 0.1
+ },
+ "defects": {
+  "total": 40,
+  "hard_for_random_choice": [
+   "H03",
+   "H05",
+   "H06",
+   "H07",
+   "H18",
+   "H22",
+   "H26",
+   "H28",
+   "H36",
+   "H38",
+   "H39",
+   "H40"
+  ]
+ },
+ "models": {
+  "gpt-6.3-astra": {
+   "defects": 40,
+   "runs": 200,
+   "runs_that_found_the_defect": 104,
+   "defects_found_in_every_run": 19,
+   "defects_found_in_no_run": 16,
+   "detection": {
+    "ai": {
+     "mean": 0.52,
+     "ci95": [
+      0.37,
+      0.665
+     ]
+    },
+    "random": {
+     "mean": 0.496,
+     "ci95": [
+      0.367,
+      0.622
+     ]
+    },
+    "derived": {
+     "mean": 0.336,
+     "ci95": [
+      0.212,
+      0.461
+     ]
+    }
+   },
+   "lead_of_ai": {
+    "random": {
+     "mean": 0.024,
+     "ci95": [
+      -0.015,
+      0.063
+     ],
+     "margin_reached": false
+    },
+    "derived": {
+     "mean": 0.184,
+     "ci95": [
+      0.049,
+      0.328
+     ],
+     "margin_reached": true
+    }
+   },
+   "largest_possible_lead_over_random": 0.504,
+   "extra_tests_mean": 36.0,
+   "tokens_mean": 118603,
+   "seconds_mean": 42.8,
+   "cost_usd_per_run": 0.3938,
+   "cost_usd_per_run_that_found_the_defect": 0.7574,
+   "hard_for_random_choice": {
+    "defects": 12,
+    "runs": 60,
+    "runs_that_found_the_defect": 21,
+    "defects_found_in_every_run": 3,
+    "defects_found_in_no_run": 6,
+    "detection": {
+     "ai": {
+      "mean": 0.35,
+      "ci95": [
+       0.117,
+       0.6
+      ]
+     },
+     "random": {
+      "mean": 0.322,
+      "ci95": [
+       0.163,
+       0.486
+      ]
+     },
+     "derived": {
+      "mean": 0.491,
+      "ci95": [
+       0.263,
+       0.708
+      ]
+     }
+    },
+    "lead_of_ai": {
+     "random": {
+      "mean": 0.028,
+      "ci95": [
+       -0.082,
+       0.138
+      ],
+      "margin_reached": false
+     },
+     "derived": {
+      "mean": -0.141,
+      "ci95": [
+       -0.322,
+       0.017
+      ],
+      "margin_reached": false
+     }
+    },
+    "largest_possible_lead_over_random": 0.678,
+    "extra_tests_mean": 35.8,
+    "tokens_mean": 118984,
+    "seconds_mean": 39.7,
+    "cost_usd_per_run": 0.3904,
+    "cost_usd_per_run_that_found_the_defect": 1.1154
+   },
+   "waiting": {
+    "model_calls": 939,
+    "call_seconds": {
+     "p50": 5.7,
+     "p95": 12.3
+    },
+    "agent_run_seconds": {
+     "p50": 45.7,
+     "p95": 72.3
+    }
+   },
+   "runs_whose_model_refused_the_request": 83,
+   "defects_without_a_refusal": {
+    "defects": 22,
+    "runs": 110,
+    "runs_that_found_the_defect": 97,
+    "defects_found_in_every_run": 19,
+    "defects_found_in_no_run": 1,
+    "detection": {
+     "ai": {
+      "mean": 0.882,
+      "ci95": [
+       0.745,
+       1.0
+      ]
+     },
+     "random": {
+      "mean": 0.822,
+      "ci95": [
+       0.725,
+       0.906
+      ]
+     },
+     "derived": {
+      "mean": 0.541,
+      "ci95": [
+       0.364,
+       0.712
+      ]
+     }
+    },
+    "lead_of_ai": {
+     "random": {
+      "mean": 0.059,
+      "ci95": [
+       -0.002,
+       0.118
+      ],
+      "margin_reached": false
+     },
+     "derived": {
+      "mean": 0.34,
+      "ci95": [
+       0.102,
+       0.571
+      ],
+      "margin_reached": true
+     }
+    },
+    "largest_possible_lead_over_random": 0.178,
+    "extra_tests_mean": 59.9,
+    "tokens_mean": 60724,
+    "seconds_mean": 47.9,
+    "cost_usd_per_run": 0.6561,
+    "cost_usd_per_run_that_found_the_defect": 0.744
+   },
+   "runs_with_error": 83,
+   "runs_stopped_by_limit": {
+    "usage_unknown": 83
+   },
+   "runs_without_extra_tests": 76
+  },
+  "gpt-6.2-sol": {
+   "defects": 40,
+   "runs": 200,
+   "runs_that_found_the_defect": 139,
+   "defects_found_in_every_run": 14,
+   "defects_found_in_no_run": 0,
+   "detection": {
+    "ai": {
+     "mean": 0.695,
+     "ci95": [
+      0.6,
+      0.785
+     ]
+    },
+    "random": {
+     "mean": 0.739,
+     "ci95": [
+      0.663,
+      0.811
+     ]
+    },
+    "derived": {
+     "mean": 0.506,
+     "ci95": [
+      0.393,
+      0.613
+     ]
+    }
+   },
+   "lead_of_ai": {
+    "random": {
+     "mean": -0.044,
+     "ci95": [
+      -0.089,
+      -0.0
+     ],
+     "margin_reached": false
+    },
+    "derived": {
+     "mean": 0.189,
+     "ci95": [
+      0.052,
+      0.33
+     ],
+     "margin_reached": true
+    }
+   },
+   "largest_possible_lead_over_random": 0.261,
+   "extra_tests_mean": 46.7,
+   "tokens_mean": 78364,
+   "seconds_mean": 31.6,
+   "cost_usd_per_run": 0.1521,
+   "cost_usd_per_run_that_found_the_defect": 0.2188,
+   "hard_for_random_choice": {
+    "defects": 12,
+    "runs": 60,
+    "runs_that_found_the_defect": 26,
+    "defects_found_in_every_run": 0,
+    "defects_found_in_no_run": 0,
+    "detection": {
+     "ai": {
+      "mean": 0.433,
+      "ci95": [
+       0.3,
+       0.583
+      ]
+     },
+     "random": {
+      "mean": 0.457,
+      "ci95": [
+       0.364,
+       0.548
+      ]
+     },
+     "derived": {
+      "mean": 0.655,
+      "ci95": [
+       0.569,
+       0.745
+      ]
+     }
+    },
+    "lead_of_ai": {
+     "random": {
+      "mean": -0.024,
+      "ci95": [
+       -0.136,
+       0.081
+      ],
+      "margin_reached": false
+     },
+     "derived": {
+      "mean": -0.221,
+      "ci95": [
+       -0.359,
+       -0.074
+      ],
+      "margin_reached": false
+     }
+    },
+    "largest_possible_lead_over_random": 0.543,
+    "extra_tests_mean": 44.9,
+    "tokens_mean": 74887,
+    "seconds_mean": 30.0,
+    "cost_usd_per_run": 0.1443,
+    "cost_usd_per_run_that_found_the_defect": 0.333
+   },
+   "waiting": {
+    "model_calls": 1254,
+    "call_seconds": {
+     "p50": 3.3,
+     "p95": 10.8
+    },
+    "agent_run_seconds": {
+     "p50": 31.8,
+     "p95": 50.2
+    }
+   },
+   "runs_whose_model_refused_the_request": 24,
+   "defects_without_a_refusal": {
+    "defects": 19,
+    "runs": 95,
+    "runs_that_found_the_defect": 74,
+    "defects_found_in_every_run": 10,
+    "defects_found_in_no_run": 0,
+    "detection": {
+     "ai": {
+      "mean": 0.779,
+      "ci95": [
+       0.632,
+       0.905
+      ]
+     },
+     "random": {
+      "mean": 0.796,
+      "ci95": [
+       0.677,
+       0.9
+      ]
+     },
+     "derived": {
+      "mean": 0.632,
+      "ci95": [
+       0.484,
+       0.765
+      ]
+     }
+    },
+    "lead_of_ai": {
+     "random": {
+      "mean": -0.017,
+      "ci95": [
+       -0.087,
+       0.049
+      ],
+      "margin_reached": false
+     },
+     "derived": {
+      "mean": 0.147,
+      "ci95": [
+       -0.046,
+       0.351
+      ],
+      "margin_reached": true
+     }
+    },
+    "largest_possible_lead_over_random": 0.204,
+    "extra_tests_mean": 48.0,
+    "tokens_mean": 59733,
+    "seconds_mean": 32.5,
+    "cost_usd_per_run": 0.1608,
+    "cost_usd_per_run_that_found_the_defect": 0.2065
+   },
+   "runs_with_error": 25,
+   "runs_stopped_by_limit": {
+    "usage_unknown": 24,
+    "plans": 1
+   },
+   "runs_without_extra_tests": 6
+  },
+  "gpt-6-luna": {
+   "defects": 40,
+   "runs": 200,
+   "runs_that_found_the_defect": 104,
+   "defects_found_in_every_run": 7,
+   "defects_found_in_no_run": 2,
+   "detection": {
+    "ai": {
+     "mean": 0.52,
+     "ci95": [
+      0.425,
+      0.615
+     ]
+    },
+    "random": {
+     "mean": 0.737,
+     "ci95": [
+      0.66,
+      0.809
+     ]
+    },
+    "derived": {
+     "mean": 0.477,
+     "ci95": [
+      0.371,
+      0.579
+     ]
+    }
+   },
+   "lead_of_ai": {
+    "random": {
+     "mean": -0.217,
+     "ci95": [
+      -0.287,
+      -0.152
+     ],
+     "margin_reached": false
+    },
+    "derived": {
+     "mean": 0.043,
+     "ci95": [
+      -0.091,
+      0.185
+     ],
+     "margin_reached": false
+    }
+   },
+   "largest_possible_lead_over_random": 0.263,
+   "extra_tests_mean": 43.4,
+   "tokens_mean": 61775,
+   "seconds_mean": 34.3,
+   "cost_usd_per_run": 0.0087,
+   "cost_usd_per_run_that_found_the_defect": 0.0168,
+   "hard_for_random_choice": {
+    "defects": 12,
+    "runs": 60,
+    "runs_that_found_the_defect": 18,
+    "defects_found_in_every_run": 0,
+    "defects_found_in_no_run": 1,
+    "detection": {
+     "ai": {
+      "mean": 0.3,
+      "ci95": [
+       0.2,
+       0.4
+      ]
+     },
+     "random": {
+      "mean": 0.429,
+      "ci95": [
+       0.345,
+       0.509
+      ]
+     },
+     "derived": {
+      "mean": 0.615,
+      "ci95": [
+       0.527,
+       0.71
+      ]
+     }
+    },
+    "lead_of_ai": {
+     "random": {
+      "mean": -0.129,
+      "ci95": [
+       -0.22,
+       -0.041
+      ],
+      "margin_reached": false
+     },
+     "derived": {
+      "mean": -0.315,
+      "ci95": [
+       -0.403,
+       -0.235
+      ],
+      "margin_reached": false
+     }
+    },
+    "largest_possible_lead_over_random": 0.571,
+    "extra_tests_mean": 41.2,
+    "tokens_mean": 57343,
+    "seconds_mean": 30.1,
+    "cost_usd_per_run": 0.0081,
+    "cost_usd_per_run_that_found_the_defect": 0.0269
+   },
+   "waiting": {
+    "model_calls": 1408,
+    "call_seconds": {
+     "p50": 4.8,
+     "p95": 9.0
+    },
+    "agent_run_seconds": {
+     "p50": 33.3,
+     "p95": 48.3
+    }
+   },
+   "runs_whose_model_refused_the_request": 0,
+   "defects_without_a_refusal": {
+    "defects": 40,
+    "runs": 200,
+    "runs_that_found_the_defect": 104,
+    "defects_found_in_every_run": 7,
+    "defects_found_in_no_run": 2,
+    "detection": {
+     "ai": {
+      "mean": 0.52,
+      "ci95": [
+       0.425,
+       0.615
+      ]
+     },
+     "random": {
+      "mean": 0.737,
+      "ci95": [
+       0.66,
+       0.809
+      ]
+     },
+     "derived": {
+      "mean": 0.477,
+      "ci95": [
+       0.371,
+       0.579
+      ]
+     }
+    },
+    "lead_of_ai": {
+     "random": {
+      "mean": -0.217,
+      "ci95": [
+       -0.287,
+       -0.152
+      ],
+      "margin_reached": false
+     },
+     "derived": {
+      "mean": 0.043,
+      "ci95": [
+       -0.091,
+       0.185
+      ],
+      "margin_reached": false
+     }
+    },
+    "largest_possible_lead_over_random": 0.263,
+    "extra_tests_mean": 43.4,
+    "tokens_mean": 61775,
+    "seconds_mean": 34.3,
+    "cost_usd_per_run": 0.0087,
+    "cost_usd_per_run_that_found_the_defect": 0.0168
+   },
+   "runs_with_error": 10,
+   "runs_stopped_by_limit": {
+    "plans": 10
+   },
+   "runs_without_extra_tests": 0
+  },
+  "gpt-5.4-mini": {
+   "defects": 40,
+   "runs": 200,
+   "runs_that_found_the_defect": 60,
+   "defects_found_in_every_run": 1,
+   "defects_found_in_no_run": 12,
+   "detection": {
+    "ai": {
+     "mean": 0.3,
+     "ci95": [
+      0.215,
+      0.39
+     ]
+    },
+    "random": {
+     "mean": 0.604,
+     "ci95": [
+      0.526,
+      0.68
+     ]
+    },
+    "derived": {
+     "mean": 0.348,
+     "ci95": [
+      0.264,
+      0.431
+     ]
+    }
+   },
+   "lead_of_ai": {
+    "random": {
+     "mean": -0.304,
+     "ci95": [
+      -0.363,
+      -0.244
+     ],
+     "margin_reached": false
+    },
+    "derived": {
+     "mean": -0.048,
+     "ci95": [
+      -0.174,
+      0.08
+     ],
+     "margin_reached": false
+    }
+   },
+   "largest_possible_lead_over_random": 0.396,
+   "extra_tests_mean": 27.5,
+   "tokens_mean": 59427,
+   "seconds_mean": 29.3,
+   "cost_usd_per_run": 0.066,
+   "cost_usd_per_run_that_found_the_defect": 0.2198,
+   "hard_for_random_choice": {
+    "defects": 12,
+    "runs": 60,
+    "runs_that_found_the_defect": 7,
+    "defects_found_in_every_run": 0,
+    "defects_found_in_no_run": 8,
+    "detection": {
+     "ai": {
+      "mean": 0.117,
+      "ci95": [
+       0.017,
+       0.233
+      ]
+     },
+     "random": {
+      "mean": 0.316,
+      "ci95": [
+       0.248,
+       0.382
+      ]
+     },
+     "derived": {
+      "mean": 0.456,
+      "ci95": [
+       0.365,
+       0.558
+      ]
+     }
+    },
+    "lead_of_ai": {
+     "random": {
+      "mean": -0.199,
+      "ci95": [
+       -0.283,
+       -0.101
+      ],
+      "margin_reached": false
+     },
+     "derived": {
+      "mean": -0.34,
+      "ci95": [
+       -0.486,
+       -0.179
+      ],
+      "margin_reached": false
+     }
+    },
+    "largest_possible_lead_over_random": 0.684,
+    "extra_tests_mean": 28.0,
+    "tokens_mean": 59884,
+    "seconds_mean": 28.8,
+    "cost_usd_per_run": 0.0636,
+    "cost_usd_per_run_that_found_the_defect": 0.5452
+   },
+   "waiting": {
+    "model_calls": 1314,
+    "call_seconds": {
+     "p50": 3.7,
+     "p95": 10.1
+    },
+    "agent_run_seconds": {
+     "p50": 28.9,
+     "p95": 43.6
+    }
+   },
+   "runs_whose_model_refused_the_request": 5,
+   "defects_without_a_refusal": {
+    "defects": 35,
+    "runs": 175,
+    "runs_that_found_the_defect": 56,
+    "defects_found_in_every_run": 1,
+    "defects_found_in_no_run": 9,
+    "detection": {
+     "ai": {
+      "mean": 0.32,
+      "ci95": [
+       0.229,
+       0.417
+      ]
+     },
+     "random": {
+      "mean": 0.623,
+      "ci95": [
+       0.541,
+       0.704
+      ]
+     },
+     "derived": {
+      "mean": 0.371,
+      "ci95": [
+       0.279,
+       0.462
+      ]
+     }
+    },
+    "lead_of_ai": {
+     "random": {
+      "mean": -0.303,
+      "ci95": [
+       -0.369,
+       -0.237
+      ],
+      "margin_reached": false
+     },
+     "derived": {
+      "mean": -0.051,
+      "ci95": [
+       -0.19,
+       0.093
+      ],
+      "margin_reached": false
+     }
+    },
+    "largest_possible_lead_over_random": 0.377,
+    "extra_tests_mean": 28.2,
+    "tokens_mean": 56244,
+    "seconds_mean": 30.1,
+    "cost_usd_per_run": 0.0682,
+    "cost_usd_per_run_that_found_the_defect": 0.2132
+   },
+   "runs_with_error": 46,
+   "runs_stopped_by_limit": {
+    "plans": 41,
+    "usage_unknown": 5
+   },
+   "runs_without_extra_tests": 5
+  },
+  "gpt-4.1-mini": {
+   "defects": 40,
+   "runs": 200,
+   "runs_that_found_the_defect": 17,
+   "defects_found_in_every_run": 0,
+   "defects_found_in_no_run": 30,
+   "detection": {
+    "ai": {
+     "mean": 0.085,
+     "ci95": [
+      0.035,
+      0.14
+     ]
+    },
+    "random": {
+     "mean": 0.268,
+     "ci95": [
+      0.219,
+      0.319
+     ]
+    },
+    "derived": {
+     "mean": 0.114,
+     "ci95": [
+      0.083,
+      0.148
+     ]
+    }
+   },
+   "lead_of_ai": {
+    "random": {
+     "mean": -0.183,
+     "ci95": [
+      -0.233,
+      -0.134
+     ],
+     "margin_reached": false
+    },
+    "derived": {
+     "mean": -0.029,
+     "ci95": [
+      -0.093,
+      0.042
+     ],
+     "margin_reached": false
+    }
+   },
+   "largest_possible_lead_over_random": 0.732,
+   "extra_tests_mean": 8.7,
+   "tokens_mean": 14467,
+   "seconds_mean": 11.6,
+   "cost_usd_per_run": 0.008,
+   "cost_usd_per_run_that_found_the_defect": 0.0936,
+   "hard_for_random_choice": {
+    "defects": 12,
+    "runs": 60,
+    "runs_that_found_the_defect": 1,
+    "defects_found_in_every_run": 0,
+    "defects_found_in_no_run": 11,
+    "detection": {
+     "ai": {
+      "mean": 0.017,
+      "ci95": [
+       0.0,
+       0.05
+      ]
+     },
+     "random": {
+      "mean": 0.105,
+      "ci95": [
+       0.077,
+       0.135
+      ]
+     },
+     "derived": {
+      "mean": 0.153,
+      "ci95": [
+       0.107,
+       0.209
+      ]
+     }
+    },
+    "lead_of_ai": {
+     "random": {
+      "mean": -0.088,
+      "ci95": [
+       -0.131,
+       -0.037
+      ],
+      "margin_reached": false
+     },
+     "derived": {
+      "mean": -0.136,
+      "ci95": [
+       -0.2,
+       -0.08
+      ],
+      "margin_reached": false
+     }
+    },
+    "largest_possible_lead_over_random": 0.895,
+    "extra_tests_mean": 8.6,
+    "tokens_mean": 14228,
+    "seconds_mean": 11.7,
+    "cost_usd_per_run": 0.0078,
+    "cost_usd_per_run_that_found_the_defect": 0.469
+   },
+   "waiting": {
+    "model_calls": 705,
+    "call_seconds": {
+     "p50": 2.2,
+     "p95": 8.6
+    },
+    "agent_run_seconds": {
+     "p50": 10.3,
+     "p95": 27.6
+    }
+   },
+   "runs_whose_model_refused_the_request": 0,
+   "defects_without_a_refusal": {
+    "defects": 40,
+    "runs": 200,
+    "runs_that_found_the_defect": 17,
+    "defects_found_in_every_run": 0,
+    "defects_found_in_no_run": 30,
+    "detection": {
+     "ai": {
+      "mean": 0.085,
+      "ci95": [
+       0.035,
+       0.14
+      ]
+     },
+     "random": {
+      "mean": 0.268,
+      "ci95": [
+       0.219,
+       0.319
+      ]
+     },
+     "derived": {
+      "mean": 0.114,
+      "ci95": [
+       0.083,
+       0.148
+      ]
+     }
+    },
+    "lead_of_ai": {
+     "random": {
+      "mean": -0.183,
+      "ci95": [
+       -0.233,
+       -0.134
+      ],
+      "margin_reached": false
+     },
+     "derived": {
+      "mean": -0.029,
+      "ci95": [
+       -0.093,
+       0.042
+      ],
+      "margin_reached": false
+     }
+    },
+    "largest_possible_lead_over_random": 0.732,
+    "extra_tests_mean": 8.7,
+    "tokens_mean": 14467,
+    "seconds_mean": 11.6,
+    "cost_usd_per_run": 0.008,
+    "cost_usd_per_run_that_found_the_defect": 0.0936
+   },
+   "runs_with_error": 44,
+   "runs_stopped_by_limit": {
+    "plans": 44
+   },
+   "runs_without_extra_tests": 56
+  }
+ },
+ "refusals": {
+  "what_happened": "from about 07:23 to 07:45 UTC the service refused about three quarters of the requests of the primary model (HTTP 429), while it processed about a tenth of the quota (EV-THROTTLING); the cause is not known",
+  "defects_with_a_refused_run": {
+   "gpt-6.3-astra": [
+    "H20",
+    "H21",
+    "H22",
+    "H23",
+    "H24",
+    "H25",
+    "H26",
+    "H27",
+    "H28",
+    "H29",
+    "H30",
+    "H31",
+    "H32",
+    "H33",
+    "H34",
+    "H38",
+    "H39",
+    "H40"
+   ],
+   "gpt-6.2-sol": [
+    "H03",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H11",
+    "H14",
+    "H15",
+    "H16",
+    "H17",
+    "H19",
+    "H20",
+    "H24",
+    "H25",
+    "H26",
+    "H27",
+    "H28",
+    "H30",
+    "H32",
+    "H34",
+    "H37"
+   ],
+   "gpt-6-luna": [],
+   "gpt-5.4-mini": [
+    "H07",
+    "H14",
+    "H21",
+    "H30",
+    "H39"
+   ],
+   "gpt-4.1-mini": []
+  },
+  "status": "the view without these defects was chosen after the run and only describes; the decision counts every recorded run",
+  "repeat": "a repeat of these defects was prepared (COMPLETION_PLAN) and stopped after a few minutes, before it wrote a record"
+ },
+ "course": {
+  "all_defects": {
+   "ai": [
+    0.0,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.045,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.055,
+    0.055,
+    0.065,
+    0.075,
+    0.085,
+    0.09,
+    0.09,
+    0.09,
+    0.12,
+    0.13,
+    0.155,
+    0.17,
+    0.18,
+    0.18,
+    0.19,
+    0.205,
+    0.24,
+    0.27,
+    0.31,
+    0.335,
+    0.34,
+    0.36,
+    0.375,
+    0.4,
+    0.43,
+    0.435,
+    0.435,
+    0.435,
+    0.44,
+    0.45,
+    0.45,
+    0.46,
+    0.465,
+    0.47,
+    0.48,
+    0.48,
+    0.485,
+    0.49,
+    0.495,
+    0.5,
+    0.505,
+    0.51,
+    0.52,
+    0.52,
+    0.52,
+    0.52,
+    0.52,
+    0.52,
+    0.52
+   ],
+   "random": [
+    0.0,
+    0.0284,
+    0.0548,
+    0.0792,
+    0.102,
+    0.1232,
+    0.143,
+    0.1615,
+    0.1789,
+    0.1951,
+    0.2104,
+    0.2248,
+    0.2384,
+    0.2511,
+    0.2631,
+    0.2744,
+    0.2852,
+    0.2954,
+    0.3052,
+    0.3145,
+    0.3233,
+    0.3318,
+    0.3398,
+    0.3476,
+    0.355,
+    0.3618,
+    0.3684,
+    0.3747,
+    0.3808,
+    0.3866,
+    0.3922,
+    0.3976,
+    0.4028,
+    0.4078,
+    0.4127,
+    0.4173,
+    0.4218,
+    0.4262,
+    0.4303,
+    0.4343,
+    0.4382,
+    0.442,
+    0.4457,
+    0.4492,
+    0.4526,
+    0.456,
+    0.4592,
+    0.4623,
+    0.4654,
+    0.4683,
+    0.4712,
+    0.4739,
+    0.4766,
+    0.4793,
+    0.4818,
+    0.4843,
+    0.4867,
+    0.4891,
+    0.4913,
+    0.4936,
+    0.4957
+   ],
+   "derived": [
+    0.0,
+    0.0086,
+    0.0171,
+    0.0255,
+    0.0337,
+    0.0418,
+    0.0498,
+    0.0577,
+    0.0655,
+    0.0731,
+    0.0807,
+    0.0881,
+    0.0955,
+    0.1025,
+    0.1095,
+    0.1164,
+    0.1232,
+    0.1299,
+    0.1364,
+    0.1429,
+    0.1493,
+    0.1556,
+    0.1618,
+    0.168,
+    0.174,
+    0.1797,
+    0.1854,
+    0.191,
+    0.1965,
+    0.2019,
+    0.2072,
+    0.2125,
+    0.2176,
+    0.2227,
+    0.2278,
+    0.2327,
+    0.2376,
+    0.2424,
+    0.2471,
+    0.2518,
+    0.2564,
+    0.2609,
+    0.2653,
+    0.2697,
+    0.2741,
+    0.2783,
+    0.2826,
+    0.2867,
+    0.2908,
+    0.2948,
+    0.2988,
+    0.3028,
+    0.3066,
+    0.3105,
+    0.3142,
+    0.318,
+    0.3217,
+    0.3253,
+    0.3289,
+    0.3324,
+    0.3358
+   ]
+  },
+  "defects_without_a_refusal": {
+   "ai": [
+    0.0,
+    0.0727,
+    0.0727,
+    0.0727,
+    0.0727,
+    0.0727,
+    0.0727,
+    0.0818,
+    0.0909,
+    0.0909,
+    0.0909,
+    0.0909,
+    0.1,
+    0.1,
+    0.1182,
+    0.1364,
+    0.1545,
+    0.1636,
+    0.1636,
+    0.1636,
+    0.2091,
+    0.2273,
+    0.2727,
+    0.3,
+    0.3182,
+    0.3182,
+    0.3364,
+    0.3455,
+    0.4091,
+    0.4636,
+    0.5091,
+    0.5455,
+    0.5545,
+    0.5909,
+    0.6182,
+    0.6636,
+    0.7182,
+    0.7273,
+    0.7273,
+    0.7273,
+    0.7364,
+    0.7545,
+    0.7545,
+    0.7727,
+    0.7818,
+    0.7909,
+    0.8091,
+    0.8091,
+    0.8182,
+    0.8273,
+    0.8364,
+    0.8455,
+    0.8545,
+    0.8636,
+    0.8818,
+    0.8818,
+    0.8818,
+    0.8818,
+    0.8818,
+    0.8818,
+    0.8818
+   ],
+   "random": [
+    0.0,
+    0.0485,
+    0.0933,
+    0.1347,
+    0.1731,
+    0.2088,
+    0.242,
+    0.273,
+    0.3019,
+    0.3289,
+    0.3542,
+    0.378,
+    0.4003,
+    0.4213,
+    0.4412,
+    0.4599,
+    0.4776,
+    0.4944,
+    0.5103,
+    0.5254,
+    0.5398,
+    0.5535,
+    0.5665,
+    0.579,
+    0.5909,
+    0.6023,
+    0.6132,
+    0.6237,
+    0.6337,
+    0.6433,
+    0.6526,
+    0.6615,
+    0.67,
+    0.6783,
+    0.6862,
+    0.6939,
+    0.7013,
+    0.7084,
+    0.7153,
+    0.722,
+    0.7284,
+    0.7346,
+    0.7406,
+    0.7465,
+    0.7521,
+    0.7576,
+    0.7629,
+    0.768,
+    0.773,
+    0.7778,
+    0.7825,
+    0.787,
+    0.7914,
+    0.7957,
+    0.7999,
+    0.8039,
+    0.8079,
+    0.8117,
+    0.8154,
+    0.819,
+    0.8225
+   ],
+   "derived": [
+    0.0,
+    0.0138,
+    0.0274,
+    0.0408,
+    0.054,
+    0.067,
+    0.0798,
+    0.0924,
+    0.1048,
+    0.117,
+    0.1291,
+    0.1409,
+    0.1526,
+    0.1641,
+    0.1754,
+    0.1865,
+    0.1974,
+    0.2082,
+    0.2188,
+    0.2293,
+    0.2396,
+    0.2497,
+    0.2596,
+    0.2694,
+    0.2791,
+    0.2885,
+    0.2979,
+    0.3071,
+    0.3161,
+    0.325,
+    0.3338,
+    0.3424,
+    0.3508,
+    0.3592,
+    0.3674,
+    0.3755,
+    0.3834,
+    0.3912,
+    0.3989,
+    0.4065,
+    0.414,
+    0.4213,
+    0.4285,
+    0.4357,
+    0.4427,
+    0.4496,
+    0.4563,
+    0.463,
+    0.4696,
+    0.4761,
+    0.4825,
+    0.4888,
+    0.495,
+    0.5011,
+    0.5071,
+    0.5131,
+    0.519,
+    0.5247,
+    0.5304,
+    0.536,
+    0.5414
+   ]
+  },
+  "ai_stays_ahead_of_random_from_test": 36,
+  "random_tests_needed_for_the_final_rate_of_ai": 83,
+  "shape": {
+   "status": "chosen after the runs; describes only. The tests that the agent chose were not saved, so their order is inferred from the first test that failed",
+   "tests_per_plan": 12,
+   "first_finds_per_plan": [
+    11,
+    24,
+    44,
+    11,
+    7
+   ],
+   "share_of_remaining_found_per_plan": {
+    "ai": [
+     0.1,
+     0.242,
+     0.587,
+     0.355,
+     0.35
+    ],
+    "random": [
+     0.4,
+     0.318,
+     0.27,
+     0.24,
+     0.218
+    ]
+   },
+   "first_find_by_kind": {
+    "name_or_address, accented letters only": {
+     "defects": 8,
+     "runs": 40,
+     "runs_that_found_the_defect": 27,
+     "earliest": 15,
+     "median": 33
+    },
+    "name_or_address, kana as well": {
+     "defects": 9,
+     "runs": 45,
+     "runs_that_found_the_defect": 45,
+     "earliest": 15,
+     "median": 30
+    },
+    "payment_note, accented letters only": {
+     "defects": 2,
+     "runs": 10,
+     "runs_that_found_the_defect": 10,
+     "earliest": 21,
+     "median": 23.5
+    },
+    "payment_note, kana as well": {
+     "defects": 3,
+     "runs": 15,
+     "runs_that_found_the_defect": 15,
+     "earliest": 1,
+     "median": 1
+    }
+   },
+   "easy_defects": {
+    "definition": "at least 16 tests of the grid detect the defect",
+    "payment_note": {
+     "defects": 3,
+     "random_tests_for_an_even_chance": [
+      5,
+      6,
+      7
+     ],
+     "earliest": 1,
+     "median": 1
+    },
+    "name_or_address": {
+     "defects": 4,
+     "random_tests_for_an_even_chance": [
+      6,
+      6,
+      11,
+      13
+     ],
+     "earliest": 15,
+     "median": 28.0
+    }
+   },
+   "ascii_tests_of_the_grid_that_detect_any_defect": 0,
+   "median_tests_of_the_grid_that_detect_a_defect": 12.0,
+   "share_of_spread_between_defects": {
+    "agent": 0.847,
+    "random_order": {
+     "median": 0.367,
+     "p97_5": 0.525,
+     "simulations": 1000,
+     "seed": 20261231
+    }
+   },
+   "first_finds_per_plan_by_model": {
+    "gpt-6.3-astra": [
+     11,
+     24,
+     44,
+     11,
+     7
+    ],
+    "gpt-6.2-sol": [
+     24,
+     38,
+     8,
+     3,
+     1
+    ],
+    "gpt-6-luna": [
+     31,
+     15,
+     41,
+     15,
+     2
+    ],
+    "gpt-5.4-mini": [
+     21,
+     18,
+     14,
+     3,
+     0
+    ],
+    "gpt-4.1-mini": [
+     13,
+     3,
+     1,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "end_to_end": {
+  "hybrid": {
+   "rounds": 5,
+   "rounds_passed": 4,
+   "errors_of_failed_rounds": [
+    "wave control status (remediation): status expected 'Approved', got 'Suspended'"
+   ],
+   "runs": 15,
+   "runs_with_the_expected_verdict": 15,
+   "seconds_until_the_expert_can_review": {
+    "p50": 78,
+    "max": 103
+   },
+   "seconds_from_resume_to_verdict": {
+    "p50": 92,
+    "max": 122
+   },
+   "tokens_mean": 102375,
+   "cost_usd_per_run": 1.201,
+   "records": [
+    "EV-CLOUD-E2E-AI-2.20261231-azure",
+    "EV-CLOUD-E2E-AI-3.20261231-azure",
+    "EV-CLOUD-E2E-AI-4.20261231-azure",
+    "EV-CLOUD-E2E-AI-5.20261231-azure",
+    "EV-CLOUD-E2E.20261231-azure"
+   ]
+  },
+  "baseline": {
+   "rounds": 5,
+   "rounds_passed": 3,
+   "errors_of_failed_rounds": [
+    "wave control status (remediation): status expected 'Approved', got 'Suspended'"
+   ],
+   "runs": 15,
+   "runs_with_the_expected_verdict": 15,
+   "seconds_until_the_expert_can_review": {
+    "p50": 28,
+    "max": 52
+   },
+   "seconds_from_resume_to_verdict": {
+    "p50": 35,
+    "max": 56
+   },
+   "tokens_mean": 0,
+   "cost_usd_per_run": 0.0,
+   "records": [
+    "EV-CLOUD-E2E-NO-AI-1.20261231-azure",
+    "EV-CLOUD-E2E-NO-AI-2.20261231-azure",
+    "EV-CLOUD-E2E-NO-AI-3.20261231-azure",
+    "EV-CLOUD-E2E-NO-AI-4.20261231-azure",
+    "EV-CLOUD-E2E-NO-AI-5.20261231-azure"
+   ]
+  }
+ },
+ "discussion": {
+  "status": "chosen after the runs; describes only",
+  "by_rarity": {
+   "workstation": [
+    {
+     "grid_tests_that_detect_it": [
+      1,
+      5
+     ],
+     "defects": 0,
+     "runs": 0,
+     "runs_that_found_the_defect": 0
+    },
+    {
+     "grid_tests_that_detect_it": [
+      6,
+      15
+     ],
+     "defects": 15,
+     "runs": 45,
+     "runs_that_found_the_defect": 42,
+     "ai": 0.933,
+     "random": 0.859
+    },
+    {
+     "grid_tests_that_detect_it": [
+      16,
+      331
+     ],
+     "defects": 5,
+     "runs": 15,
+     "runs_that_found_the_defect": 15,
+     "ai": 1.0,
+     "random": 0.996
+    }
+   ],
+   "azure_without_refusals": [
+    {
+     "grid_tests_that_detect_it": [
+      1,
+      5
+     ],
+     "defects": 3,
+     "runs": 15,
+     "runs_that_found_the_defect": 2,
+     "ai": 0.133,
+     "random": 0.33
+    },
+    {
+     "grid_tests_that_detect_it": [
+      6,
+      15
+     ],
+     "defects": 12,
+     "runs": 60,
+     "runs_that_found_the_defect": 60,
+     "ai": 1.0,
+     "random": 0.846
+    },
+    {
+     "grid_tests_that_detect_it": [
+      16,
+      331
+     ],
+     "defects": 7,
+     "runs": 35,
+     "runs_that_found_the_defect": 35,
+     "ai": 1.0,
+     "random": 0.994
+    }
+   ]
+  },
+  "defects_missed_in_most_runs": [
+   {
+    "id": "H03",
+    "field": "debtor_name",
+    "effect": "drop_accents",
+    "limit": 115,
+    "charset": "accented",
+    "grid": "2/331",
+    "derived": "1/79",
+    "found_in_runs": "1/5"
+   },
+   {
+    "id": "H06",
+    "field": "creditor_name",
+    "effect": "drop_accents",
+    "limit": 102,
+    "charset": "accented",
+    "grid": "2/331",
+    "derived": "1/79",
+    "found_in_runs": "1/5"
+   },
+   {
+    "id": "H18",
+    "field": "debtor_name",
+    "effect": "drop_accents",
+    "limit": 112,
+    "charset": "accented",
+    "grid": "2/331",
+    "derived": "1/79",
+    "found_in_runs": "0/5"
+   }
+  ],
+  "whole_derived_suite_first": {
+   "workstation": {
+    "defects": 20,
+    "whole_derived_suite": 9,
+    "agent_in_every_run": 17,
+    "whole_derived_suite_or_agent_in_every_run": 19,
+    "expected_detection": {
+     "whole_derived_suite_then_agent": 0.983,
+     "whole_derived_suite_then_random": 0.964
+    }
+   },
+   "azure_without_refusals": {
+    "defects": 22,
+    "whole_derived_suite": 14,
+    "agent_in_every_run": 19,
+    "whole_derived_suite_or_agent_in_every_run": 22,
+    "expected_detection": {
+     "whole_derived_suite_then_agent": 1.0,
+     "whole_derived_suite_then_random": 0.979
+    }
+   }
+  },
+  "defects_that_every_model_could_test": {
+   "ids": [
+    "H01",
+    "H02",
+    "H04",
+    "H09",
+    "H10",
+    "H12",
+    "H13",
+    "H18",
+    "H35",
+    "H36"
+   ],
+   "random_with_60_tests": {
+    "mean": 0.887,
+    "by_defect": {
+     "H01": 1.0,
+     "H02": 0.954,
+     "H04": 0.913,
+     "H09": 1.0,
+     "H10": 0.975,
+     "H12": 0.999,
+     "H13": 1.0,
+     "H18": 0.33,
+     "H35": 1.0,
+     "H36": 0.702
+    },
+    "curve": [
+     0.0,
+     0.0728,
+     0.1386,
+     0.1982,
+     0.2521,
+     0.301,
+     0.3454,
+     0.3858,
+     0.4225,
+     0.456,
+     0.4865,
+     0.5145,
+     0.54,
+     0.5635,
+     0.585,
+     0.6048,
+     0.6231,
+     0.6399,
+     0.6555,
+     0.6699,
+     0.6833,
+     0.6957,
+     0.7073,
+     0.7181,
+     0.7282,
+     0.7376,
+     0.7465,
+     0.7548,
+     0.7626,
+     0.77,
+     0.7769,
+     0.7835,
+     0.7897,
+     0.7956,
+     0.8012,
+     0.8066,
+     0.8116,
+     0.8165,
+     0.8211,
+     0.8255,
+     0.8297,
+     0.8337,
+     0.8376,
+     0.8413,
+     0.8448,
+     0.8482,
+     0.8515,
+     0.8547,
+     0.8577,
+     0.8607,
+     0.8635,
+     0.8662,
+     0.8689,
+     0.8714,
+     0.8739,
+     0.8763,
+     0.8786,
+     0.8809,
+     0.883,
+     0.8852,
+     0.8872
+    ]
+   },
+   "random_with_60_tests_on_all_defects": 0.828,
+   "random_tests_for_an_even_chance": {
+    "H01": 5,
+    "H02": 15,
+    "H04": 19,
+    "H09": 6,
+    "H10": 13,
+    "H12": 7,
+    "H13": 6,
+    "H18": 97,
+    "H35": 6,
+    "H36": 36
+   },
+   "whole_derived_suite_finds": [
+    "H02",
+    "H04",
+    "H10",
+    "H13",
+    "H18",
+    "H35",
+    "H36"
+   ],
+   "gaps_between_neighbouring_models": {
+    "status": "chosen after the runs; describes only, without a correction for several comparisons",
+    "gpt-6.3-astra minus gpt-6.2-sol": {
+     "after_24_tests": {
+      "mean": -0.36,
+      "ci95": [
+       -0.6,
+       -0.14
+      ],
+      "repetitions_with_the_first_ahead": 0,
+      "repetitions_with_the_second_ahead": 5
+     },
+     "after_60_tests": {
+      "mean": 0.02,
+      "ci95": [
+       -0.12,
+       0.14
+      ],
+      "repetitions_with_the_first_ahead": 1,
+      "repetitions_with_the_second_ahead": 1
+     }
+    },
+    "gpt-6.2-sol minus gpt-6-luna": {
+     "after_24_tests": {
+      "mean": 0.46,
+      "ci95": [
+       0.2,
+       0.74
+      ],
+      "repetitions_with_the_first_ahead": 5,
+      "repetitions_with_the_second_ahead": 0
+     },
+     "after_60_tests": {
+      "mean": 0.16,
+      "ci95": [
+       0.02,
+       0.32
+      ],
+      "repetitions_with_the_first_ahead": 4,
+      "repetitions_with_the_second_ahead": 0
+     }
+    },
+    "gpt-6-luna minus gpt-5.4-mini": {
+     "after_24_tests": {
+      "mean": -0.04,
+      "ci95": [
+       -0.24,
+       0.16
+      ],
+      "repetitions_with_the_first_ahead": 1,
+      "repetitions_with_the_second_ahead": 2
+     },
+     "after_60_tests": {
+      "mean": 0.28,
+      "ci95": [
+       0.06,
+       0.5
+      ],
+      "repetitions_with_the_first_ahead": 4,
+      "repetitions_with_the_second_ahead": 1
+     }
+    },
+    "gpt-5.4-mini minus gpt-4.1-mini": {
+     "after_24_tests": {
+      "mean": 0.22,
+      "ci95": [
+       0.06,
+       0.42
+      ],
+      "repetitions_with_the_first_ahead": 5,
+      "repetitions_with_the_second_ahead": 0
+     },
+     "after_60_tests": {
+      "mean": 0.28,
+      "ci95": [
+       0.08,
+       0.5
+      ],
+      "repetitions_with_the_first_ahead": 4,
+      "repetitions_with_the_second_ahead": 0
+     }
+    }
+   },
+   "models": {
+    "gpt-6.3-astra": {
+     "ai": 0.9,
+     "random": 0.887,
+     "extra_tests_mean": 59.7,
+     "runs": 50,
+     "runs_that_found_the_defect": 45,
+     "lead_over_random_with_60_tests": {
+      "mean": 0.013,
+      "ci95": [
+       -0.085,
+       0.101
+      ]
+     },
+     "found_in_runs": {
+      "H01": "5/5",
+      "H02": "5/5",
+      "H04": "5/5",
+      "H09": "5/5",
+      "H10": "5/5",
+      "H12": "5/5",
+      "H13": "5/5",
+      "H18": "0/5",
+      "H35": "5/5",
+      "H36": "5/5"
+     },
+     "first_find": {
+      "payment_note": {
+       "runs_that_found_the_defect": 15,
+       "earliest": 1,
+       "median": 1
+      },
+      "address": {
+       "runs_that_found_the_defect": 10,
+       "earliest": 20,
+       "median": 28.5
+      }
+     },
+     "curve": [
+      0.0,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.18,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.22,
+      0.22,
+      0.26,
+      0.26,
+      0.28,
+      0.3,
+      0.3,
+      0.3,
+      0.4,
+      0.4,
+      0.42,
+      0.42,
+      0.42,
+      0.42,
+      0.46,
+      0.48,
+      0.56,
+      0.64,
+      0.72,
+      0.76,
+      0.76,
+      0.78,
+      0.8,
+      0.8,
+      0.8,
+      0.8,
+      0.8,
+      0.8,
+      0.8,
+      0.82,
+      0.82,
+      0.82,
+      0.82,
+      0.84,
+      0.86,
+      0.86,
+      0.86,
+      0.86,
+      0.86,
+      0.86,
+      0.86,
+      0.88,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9
+     ]
+    },
+    "gpt-6.2-sol": {
+     "ai": 0.88,
+     "random": 0.857,
+     "extra_tests_mean": 48.8,
+     "runs": 50,
+     "runs_that_found_the_defect": 44,
+     "lead_over_random_with_60_tests": {
+      "mean": -0.007,
+      "ci95": [
+       -0.065,
+       0.043
+      ]
+     },
+     "found_in_runs": {
+      "H01": "5/5",
+      "H02": "4/5",
+      "H04": "5/5",
+      "H09": "5/5",
+      "H10": "4/5",
+      "H12": "5/5",
+      "H13": "5/5",
+      "H18": "2/5",
+      "H35": "5/5",
+      "H36": "4/5"
+     },
+     "first_find": {
+      "payment_note": {
+       "runs_that_found_the_defect": 15,
+       "earliest": 1,
+       "median": 4
+      },
+      "address": {
+       "runs_that_found_the_defect": 10,
+       "earliest": 7,
+       "median": 19.0
+      }
+     },
+     "curve": [
+      0.0,
+      0.06,
+      0.12,
+      0.12,
+      0.22,
+      0.26,
+      0.28,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.36,
+      0.42,
+      0.5,
+      0.6,
+      0.66,
+      0.7,
+      0.76,
+      0.76,
+      0.78,
+      0.78,
+      0.8,
+      0.8,
+      0.8,
+      0.8,
+      0.82,
+      0.82,
+      0.82,
+      0.82,
+      0.82,
+      0.84,
+      0.84,
+      0.84,
+      0.84,
+      0.84,
+      0.86,
+      0.86,
+      0.88,
+      0.88,
+      0.88,
+      0.88,
+      0.88,
+      0.88,
+      0.88,
+      0.88,
+      0.88,
+      0.88,
+      0.88,
+      0.88,
+      0.88,
+      0.88,
+      0.88,
+      0.88,
+      0.88,
+      0.88,
+      0.88
+     ]
+    },
+    "gpt-6-luna": {
+     "ai": 0.72,
+     "random": 0.833,
+     "extra_tests_mean": 44.0,
+     "runs": 50,
+     "runs_that_found_the_defect": 36,
+     "lead_over_random_with_60_tests": {
+      "mean": -0.167,
+      "ci95": [
+       -0.265,
+       -0.078
+      ]
+     },
+     "found_in_runs": {
+      "H01": "5/5",
+      "H02": "3/5",
+      "H04": "4/5",
+      "H09": "5/5",
+      "H10": "3/5",
+      "H12": "5/5",
+      "H13": "3/5",
+      "H18": "1/5",
+      "H35": "4/5",
+      "H36": "3/5"
+     },
+     "first_find": {
+      "payment_note": {
+       "runs_that_found_the_defect": 15,
+       "earliest": 1,
+       "median": 6
+      },
+      "address": {
+       "runs_that_found_the_defect": 7,
+       "earliest": 29,
+       "median": 31
+      }
+     },
+     "curve": [
+      0.0,
+      0.04,
+      0.04,
+      0.06,
+      0.12,
+      0.14,
+      0.18,
+      0.2,
+      0.24,
+      0.24,
+      0.28,
+      0.28,
+      0.28,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.32,
+      0.32,
+      0.32,
+      0.32,
+      0.32,
+      0.32,
+      0.32,
+      0.34,
+      0.34,
+      0.38,
+      0.4,
+      0.48,
+      0.52,
+      0.58,
+      0.62,
+      0.64,
+      0.66,
+      0.66,
+      0.66,
+      0.68,
+      0.68,
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      0.72,
+      0.72,
+      0.72,
+      0.72,
+      0.72,
+      0.72,
+      0.72,
+      0.72,
+      0.72,
+      0.72,
+      0.72,
+      0.72,
+      0.72
+     ]
+    },
+    "gpt-5.4-mini": {
+     "ai": 0.44,
+     "random": 0.739,
+     "extra_tests_mean": 27.2,
+     "runs": 50,
+     "runs_that_found_the_defect": 22,
+     "lead_over_random_with_60_tests": {
+      "mean": -0.447,
+      "ci95": [
+       -0.611,
+       -0.284
+      ]
+     },
+     "found_in_runs": {
+      "H01": "2/5",
+      "H02": "1/5",
+      "H04": "0/5",
+      "H09": "4/5",
+      "H10": "3/5",
+      "H12": "5/5",
+      "H13": "4/5",
+      "H18": "0/5",
+      "H35": "2/5",
+      "H36": "1/5"
+     },
+     "first_find": {
+      "payment_note": {
+       "runs_that_found_the_defect": 11,
+       "earliest": 1,
+       "median": 8
+      },
+      "address": {
+       "runs_that_found_the_defect": 6,
+       "earliest": 9,
+       "median": 24.5
+      }
+     },
+     "curve": [
+      0.0,
+      0.04,
+      0.04,
+      0.04,
+      0.06,
+      0.06,
+      0.1,
+      0.1,
+      0.14,
+      0.18,
+      0.22,
+      0.22,
+      0.24,
+      0.26,
+      0.32,
+      0.32,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.36,
+      0.36,
+      0.36,
+      0.36,
+      0.36,
+      0.36,
+      0.36,
+      0.36,
+      0.36,
+      0.38,
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.42,
+      0.42,
+      0.42,
+      0.42,
+      0.42,
+      0.42,
+      0.44,
+      0.44,
+      0.44,
+      0.44,
+      0.44,
+      0.44,
+      0.44,
+      0.44,
+      0.44,
+      0.44,
+      0.44,
+      0.44,
+      0.44,
+      0.44,
+      0.44,
+      0.44
+     ]
+    },
+    "gpt-4.1-mini": {
+     "ai": 0.16,
+     "random": 0.359,
+     "extra_tests_mean": 8.6,
+     "runs": 50,
+     "runs_that_found_the_defect": 8,
+     "lead_over_random_with_60_tests": {
+      "mean": -0.727,
+      "ci95": [
+       -0.903,
+       -0.521
+      ]
+     },
+     "found_in_runs": {
+      "H01": "1/5",
+      "H02": "0/5",
+      "H04": "0/5",
+      "H09": "2/5",
+      "H10": "0/5",
+      "H12": "4/5",
+      "H13": "0/5",
+      "H18": "1/5",
+      "H35": "0/5",
+      "H36": "0/5"
+     },
+     "first_find": {
+      "payment_note": {
+       "runs_that_found_the_defect": 7,
+       "earliest": 1,
+       "median": 3
+      },
+      "address": {
+       "runs_that_found_the_defect": 0,
+       "earliest": null,
+       "median": null
+      }
+     },
+     "curve": [
+      0.0,
+      0.06,
+      0.06,
+      0.08,
+      0.08,
+      0.08,
+      0.08,
+      0.12,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16,
+      0.16
+     ]
+    }
+   }
+  },
+  "faulty_build_end_to_end": {
+   "build": "gw-b-1.3",
+   "hybrid": {
+    "rounds": 5,
+    "extra_tests": [
+     86,
+     88
+    ],
+    "extra_tests_that_failed": [
+     24,
+     25,
+     26
+    ],
+    "defects_named_in_every_round": [
+     "MAP-NAME-01 Cdtr/Nm",
+     "MAP-NAME-01 Dbtr/Nm",
+     "MAP-RMT-01 RmtInf"
+    ],
+    "defects_named_in_any_round": [
+     "MAP-NAME-01 Cdtr/Nm",
+     "MAP-NAME-01 Dbtr/Nm",
+     "MAP-RMT-01 RmtInf"
+    ]
+   },
+   "baseline": {
+    "rounds": 5,
+    "extra_tests": [
+     28
+    ],
+    "extra_tests_that_failed": [
+     5
+    ],
+    "defects_named_in_every_round": [
+     "MAP-RMT-01 RmtInf"
+    ],
+    "defects_named_in_any_round": [
+     "MAP-RMT-01 RmtInf"
+    ]
+   },
+   "second_defect_alone": {
+    "build": "gw-b-1.3n",
+    "mandatory_tests_that_notice_it": "0/200",
+    "fixed_sweep_tests_that_notice_it": "0/28",
+    "grid_tests_that_notice_it": "50/331",
+    "chance_that_60_random_tests_notice_it": 1.0
+   }
+  }
+ },
+ "limitations": [
+  "40 defects of one family (silent loss in text and identifiers), made by a generator that the author of the system wrote",
+  "refused requests stopped 83 of 200 runs of the primary model, 24 of gpt-6.2-sol and 5 of gpt-5.4-mini",
+  "only the primary model was registered for the decision; the figures of the other models are descriptive",
+  "5 repetitions per defect, fewer than the 10 that guidance for randomised algorithms asks for",
+  "random choice draws from a grid of 331 tests that the author designed; its result is calculated, not run",
+  "costs are list prices without the discount for cached input tokens; the comparison counts the test agent only",
+  "waiting times leave out refused runs, and hold for two agents at a time per model, and for one at a time with gpt-4.1-mini",
+  "one account held every human role in the end-to-end rounds, and the script answered for the people at once"
+ ],
+ "verdict": "measured"
+}

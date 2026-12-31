@@ -1,0 +1,2383 @@
+{
+ "B001": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B002": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B003": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B004": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B005": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B006": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B007": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B008": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B009": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B010": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B011": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B012": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B013": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B014": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B015": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B016": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B017": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B018": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B019": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B020": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B021": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B022": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B023": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B024": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B025": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B026": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B027": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B028": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B029": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B030": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B031": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B032": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B033": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B034": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B035": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B036": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B037": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B038": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B039": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B040": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B041": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B042": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B043": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B044": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B045": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B046": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B047": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B048": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B049": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "B050": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C001": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C002": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C003": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C004": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C005": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C006": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C007": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C008": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C009": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C010": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C011": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C012": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C013": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C014": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C015": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C016": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C017": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C018": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C019": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C020": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ID-01",
+   "MAP-AMT-01",
+   "MAP-AGT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C021": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-AMT-01",
+   "UR-03"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C022": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-AMT-01",
+   "UR-03"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C023": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-AMT-01",
+   "UR-03"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C024": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-AMT-01",
+   "UR-03"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C025": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-AMT-01",
+   "UR-03"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C026": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-AMT-01",
+   "UR-03"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C027": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-AMT-01",
+   "UR-03"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C028": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-AMT-01",
+   "UR-03"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C029": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-AMT-01",
+   "UR-03"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C030": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-AMT-01",
+   "UR-03"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C031": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-CHG-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C032": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-CHG-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C033": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-CHG-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C034": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-CHG-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C035": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-CHG-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C036": {
+  "critical": false,
+  "rule_ids": [
+   "MAP-PURP-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C037": {
+  "critical": false,
+  "rule_ids": [
+   "MAP-PURP-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C038": {
+  "critical": false,
+  "rule_ids": [
+   "MAP-PURP-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C039": {
+  "critical": false,
+  "rule_ids": [
+   "MAP-PURP-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C040": {
+  "critical": false,
+  "rule_ids": [
+   "MAP-PURP-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C041": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C042": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C043": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C044": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C045": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C046": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C047": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C048": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C049": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C050": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C051": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C052": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C053": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C054": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C055": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C056": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C057": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C058": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C059": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C060": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C061": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "UR-02"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AM03"
+   }
+  ]
+ },
+ "C062": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "UR-02"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AM03"
+   }
+  ]
+ },
+ "C063": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "UR-02"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AM03"
+   }
+  ]
+ },
+ "C064": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "UR-02"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AM03"
+   }
+  ]
+ },
+ "C065": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "UR-02"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AM03"
+   }
+  ]
+ },
+ "C066": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AM12"
+   }
+  ]
+ },
+ "C067": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AM12"
+   }
+  ]
+ },
+ "C068": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AM12"
+   }
+  ]
+ },
+ "C069": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AM12"
+   }
+  ]
+ },
+ "C070": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AM12"
+   }
+  ]
+ },
+ "C071": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AM02"
+   }
+  ]
+ },
+ "C072": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AM02"
+   }
+  ]
+ },
+ "C073": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AM02"
+   }
+  ]
+ },
+ "C074": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AC01"
+   }
+  ]
+ },
+ "C075": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AC01"
+   }
+  ]
+ },
+ "C076": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AC01"
+   }
+  ]
+ },
+ "C077": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AC01"
+   }
+  ]
+ },
+ "C078": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "AC01"
+   }
+  ]
+ },
+ "C079": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "RC01"
+   }
+  ]
+ },
+ "C080": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "RC01"
+   }
+  ]
+ },
+ "C081": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "RC01"
+   }
+  ]
+ },
+ "C082": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "RC01"
+   }
+  ]
+ },
+ "C083": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "RC01"
+   }
+  ]
+ },
+ "C084": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "MAP-DT-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "DT01"
+   }
+  ]
+ },
+ "C085": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "MAP-DT-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "DT01"
+   }
+  ]
+ },
+ "C086": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "MAP-DT-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "DT01"
+   }
+  ]
+ },
+ "C087": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "MAP-DT-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "DT01"
+   }
+  ]
+ },
+ "C088": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "MAP-DT-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "DT01"
+   }
+  ]
+ },
+ "C089": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "RR02"
+   }
+  ]
+ },
+ "C090": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "RR02"
+   }
+  ]
+ },
+ "C091": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "RR02"
+   }
+  ]
+ },
+ "C092": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "RR03"
+   }
+  ]
+ },
+ "C093": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "RR03"
+   }
+  ]
+ },
+ "C094": {
+  "critical": true,
+  "rule_ids": [
+   "V-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "RR03"
+   }
+  ]
+ },
+ "C095": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "UR-04"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "CH16"
+   }
+  ]
+ },
+ "C096": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "UR-04"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "CH16"
+   }
+  ]
+ },
+ "C097": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "UR-04"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "CH16"
+   }
+  ]
+ },
+ "C098": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "MAP-CHG-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "CH16"
+   }
+  ]
+ },
+ "C099": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "MAP-CHG-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "CH16"
+   }
+  ]
+ },
+ "C100": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "MAP-CHG-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "CH16"
+   }
+  ]
+ },
+ "C101": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C102": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C103": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C104": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C105": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C106": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "CH16"
+   }
+  ]
+ },
+ "C107": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "CH16"
+   }
+  ]
+ },
+ "C108": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "CH16"
+   }
+  ]
+ },
+ "C109": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "CH16"
+   }
+  ]
+ },
+ "C110": {
+  "critical": true,
+  "rule_ids": [
+   "V-01",
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": false,
+    "reject_reason": "CH16"
+   }
+  ]
+ },
+ "C111": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C112": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C113": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C114": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C115": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01",
+   "UR-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C116": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ADR-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C117": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ADR-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C118": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ADR-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C119": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ADR-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C120": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-ADR-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C121": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C122": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C123": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C124": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C125": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-NAME-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C126": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C127": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C128": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C129": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C130": {
+  "critical": true,
+  "rule_ids": [
+   "MAP-RMT-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C131": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   },
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C132": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   },
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C133": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   },
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C134": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   },
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C135": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-01"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   },
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C136": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-02"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   },
+   {
+    "accepted": false,
+    "reject_reason": "DUPL"
+   }
+  ]
+ },
+ "C137": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-02"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   },
+   {
+    "accepted": false,
+    "reject_reason": "DUPL"
+   }
+  ]
+ },
+ "C138": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-02"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   },
+   {
+    "accepted": false,
+    "reject_reason": "DUPL"
+   }
+  ]
+ },
+ "C139": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-02"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   },
+   {
+    "accepted": false,
+    "reject_reason": "DUPL"
+   }
+  ]
+ },
+ "C140": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-03"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C141": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-03"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C142": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-03"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C143": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-03"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C144": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-04"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C145": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-04"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C146": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-04"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C147": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-04"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C148": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   },
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C149": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   },
+   {
+    "accepted": true
+   }
+  ]
+ },
+ "C150": {
+  "critical": true,
+  "rule_ids": [
+   "RPL-05"
+  ],
+  "steps": [
+   {
+    "accepted": true
+   },
+   {
+    "accepted": true
+   }
+  ]
+ }
+}
